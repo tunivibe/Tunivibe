@@ -1,0 +1,23 @@
+name: 3afsa
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aafsa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aafsa_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-aafsa}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ keeps its data under /var/lib/postgresql/<major>/
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

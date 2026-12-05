@@ -1,0 +1,112 @@
+# Architecture
+
+> **Last updated:** 2026-12-05
+
+## Overview
+
+```mermaid
+flowchart LR
+    customer([Customer's browser]) --> web["Web store<br/>Nuxt · port 3000"]
+    admin([Admin's browser]) --> dash["Dashboard<br/>Vue + Vite · port 5173"]
+    web -- "HTTP / JSON" --> api["API<br/>NestJS · port 4000"]
+    dash -- "HTTP / JSON" --> api
+    api -- "Prisma" --> db[("PostgreSQL 18")]
+```
+
+- The **web store** renders pages on its server first (server-side rendering), so it calls the API both from the Nuxt server and from the customer's browser.
+- The **dashboard** is a single-page app: it runs only in the browser and calls the API from there.
+- The **API** is the only part that talks to the database.
+
+## Apps
+
+| App | Folder | Stack | Dev URL | Purpose |
+|-----|--------|-------|---------|---------|
+| Web store | `apps/web` | Nuxt 4, Vue 3, Pinia | http://localhost:3000 | Where customers browse and buy |
+| Dashboard | `apps/dashboard` | Vue 3 + Vite, Vue Router, Pinia | http://localhost:5173 | Where the team runs the business |
+| API | `apps/api` | NestJS 12, Prisma 7 | http://localhost:4000/api | Business logic and data |
+| Database | `docker-compose.yml` | PostgreSQL 18 (Docker) | localhost:5432 | Stores everything |
+
+## Repository layout
+
+```
+AafsaPlatform/
+├── apps/
+│   ├── api/                 NestJS API
+│   │   ├── prisma/          database schema (schema.prisma) and migrations
+│   │   ├── src/             modules: one folder per module
+│   │   └── test/            end-to-end tests
+│   ├── web/                 Nuxt web store
+│   │   └── app/             pages, components, layouts
+│   └── dashboard/           Vue + Vite admin dashboard
+│       └── src/             views, router, stores, lib
+├── docs/                    this documentation
+├── docker-compose.yml       local PostgreSQL
+├── package.json             root scripts (dev, build, lint, test, db:*)
+├── pnpm-workspace.yaml      workspace + allowed install scripts
+└── turbo.json               how tasks run across apps
+```
+
+## Tech stack
+
+Versions installed on 2026-12-05.
+
+| Tool | Version | Used for |
+|------|---------|----------|
+| Node.js | 26.14 (LTS) | Runs everything |
+| pnpm | 12.26 | Package manager, workspaces |
+| Turborepo | 2.11 | Runs `dev`, `build`, `lint`, `test` across apps |
+| TypeScript | 6.0 | All three apps (see [decisions](decisions.md#d-007--typescript-pinned-to-60)) |
+| Nuxt | 4.7 | Web store |
+| Vue | 3.5 | Web store and dashboard |
+| Vue Router | 5.6 | Dashboard routing (Nuxt uses its own file-based routing) |
+| Pinia | 4.1 | State (cart, user session, ...) in store and dashboard |
+| Vite | 8.4 | Dashboard build and dev server |
+| NestJS | 12.6 | API framework |
+| Prisma | 7.10 | Database access and migrations |
+| @nestjs/swagger | 12.1 | Live API reference at `/api/docs` |
+| prisma-markdown | 4.0 | Generates the database diagram in [database.md](database.md) |
+| PostgreSQL | 18.7 | Database |
+| Vitest | 4.1 | Unit tests (API and dashboard) |
+| ESLint / oxlint | 10.16 / 1.82 | Linting |
+
+## How the apps talk to the API
+
+- All API routes start with `/api` (for example `GET /api/health`).
+- The API only accepts browser requests from the addresses listed in `CORS_ORIGINS` (the store and the dashboard).
+- The web store reads the API address from `NUXT_PUBLIC_API_BASE`; the dashboard from `VITE_API_BASE_URL`.
+- Every endpoint is listed, with its request and response, in the live API reference at http://localhost:4000/api/docs (raw OpenAPI JSON at `/api/docs-json`). It is generated from the NestJS code, so it is always current.
+
+## Configuration
+
+Each app has its own `.env` file (not committed) and a `.env.example` (committed) that lists every variable.
+
+| App | Variable | Meaning | Local value |
+|-----|----------|---------|-------------|
+| API | `PORT` | Port the API listens on | `4000` |
+| API | `API_DOCS` | `true` forces the API reference on (it is on by default except when `NODE_ENV=production`) | empty |
+| API | `DATABASE_URL` | PostgreSQL connection string | see `apps/api/.env.example` |
+| API | `CORS_ORIGINS` | Browser addresses allowed to call the API, comma-separated | `http://localhost:3000,http://localhost:5173` |
+| Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
+| Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
+
+## Database
+
+- Schema: `apps/api/prisma/schema.prisma`. No models yet.
+- Migrations: `apps/api/prisma/migrations/` (created by `pnpm db:migrate`).
+- The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
+- The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
+- See [modules/api-database.md](modules/api-database.md).
+
+## Not decided yet
+
+These will become entries in [decisions.md](decisions.md) when we choose:
+
+- How customers and admins sign in (authentication and roles)
+- How request data is validated, and whether the store, dashboard and API share types
+- Styling and UI components for the store and the dashboard
+- Where product images are stored
+- The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
+- How the store handles its two languages (French and English: translation library, URLs per language)
+- Hosting and deployment
+
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English ([vision](vision.md)).
