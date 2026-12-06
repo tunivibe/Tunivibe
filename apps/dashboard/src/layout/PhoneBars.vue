@@ -188,7 +188,7 @@ watch(
   cursor: pointer;
 }
 
-/* The current tab, as in the design: the text colour and a short red line on top */
+/* The current tab, as in the design: the text colour and a short burgundy line on top */
 .phone__tab[aria-current='page'],
 .phone__tab[aria-expanded='true'] {
   color: var(--tv-text);

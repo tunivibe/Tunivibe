@@ -35,7 +35,7 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 | **Variant** | One colour and one size of a product, with its own stock. | `Variant` | Design |
 | **SKU** | The unique code of a variant, used to count stock. | `Variant.sku` | Proposed |
 | **Stock** | How many pieces of a variant are left. At 0 the size is sold out; a product is sold out when all its variants are at 0. | `Variant.stock` | Design |
-| **Low stock** | A size with few pieces left, shown in red in the dashboard. The threshold is still to choose (the design shows 3 or fewer). | | Design |
+| **Low stock** | A size with few pieces left, shown in the warning colour in the dashboard ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). The threshold is still to choose (the design shows 3 or fewer). | | Design |
 
 ## Orders and payment
 

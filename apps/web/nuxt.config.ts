@@ -18,7 +18,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'TUNIVIBE',
-      // The design's stand-in tab icon: the logo's red "T" on black, drawn as a shape
+      // The tab icon: the logo's "T" in bone on burgundy (D-024), drawn as a shape
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },

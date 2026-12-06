@@ -1,20 +1,25 @@
 /*
  * The TUNIVIBE look, light version (D-017, D-021).
  * Variables are named by role, so the dark version only redefines their values.
- * Values come from the design: docs/features/groundwork.md.
+ * Sizes and fonts come from the design (docs/features/groundwork.md); the colours are
+ * the owner's palette, burgundy and bone (D-024, docs/brand.md).
  */
 :root {
   /* Colours */
   --tv-page: #EDE6DA;
-  --tv-text: #0B0B0B;
-  --tv-text-muted: #3A3A3A;
-  --tv-border: #3A3A3A;
-  --tv-divider: #A8A29A;
-  --tv-photo: #D6CFC2;
-  --tv-action: #B3221A;
+  --tv-text: #342B29;
+  --tv-text-muted: #5F514C;
+  --tv-border: #5F514C;
+  --tv-divider: #AFA598;
+  --tv-photo: #DCD3C3;
+  --tv-action: #722F37;
   --tv-on-action: #EDE6DA;
-  --tv-accent: #C9281E;
-  --tv-focus: #0B0B0B;
+  --tv-accent: #722F37;
+  --tv-error: #B93A32;
+  --tv-warning: #955816;
+  --tv-success: #4E6A41;
+  --tv-info: #426387;
+  --tv-focus: #342B29;
 
   /* Fonts */
   --tv-font-display: 'Sedgwick Ave Display', cursive;

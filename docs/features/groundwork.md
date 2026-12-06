@@ -238,4 +238,5 @@ Nothing new. The dashboard is still open to anyone who can reach it until team s
   - While a phone menu is open, the page behind doesn't scroll; after choosing a link in it, the focus goes to the page content.
   - Addresses that only start like `/api` (such as `/api-docs`) are redirected like any other, and a language in capitals (`/FR/homme`) goes to its lowercase address.
   - While a phone menu is open, the page behind it can't be reached with the keyboard, Escape closes it wherever the focus is, and choosing any link closes it, even the page you are already on (found by hand and in review, now tested).
+  - **Later the same day, the colours changed:** the reds, the black and the greys in the Design part above were replaced by the burgundy and bone palette ([D-024](../decisions.md#d-024--the-palette-is-burgundy-and-bone)). The current values are in [brand.md](../brand.md#colours).
 - **Modules:** [ui](../modules/ui.md), [web-frame](../modules/web-frame.md), [dashboard-frame](../modules/dashboard-frame.md)

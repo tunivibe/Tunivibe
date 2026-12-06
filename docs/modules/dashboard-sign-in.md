@@ -4,7 +4,7 @@
 
 ## Responsible for
 
-- The three pages that work without signing in: `/connexion`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe?jeton=…`, in their own layout (the red TUNIVIBE panel on a computer, a red band above the form below 900px wide).
+- The three pages that work without signing in: `/connexion`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe?jeton=…`, in their own layout (the burgundy TUNIVIBE panel on a computer, a burgundy band above the form below 900px wide).
 - The guard: every other page needs a signed-in team member. A signed-out visitor goes to `/connexion?suite=<page>`, and comes back to that page after signing in.
 - `apiFetch`, the dashboard's only way to call the API: it sends the cookies, and on a 401 renews the sign-in once and retries. If renewing fails while a member is signed in (removed, or password changed on another device), the dashboard forgets the member and opens `/connexion?suite=<page>` (`onSignedOut`, registered by the router).
 - Who is signed in (`useSessionStore`), shown with "Se déconnecter" in the side menu and in the phone's "Plus" panel.

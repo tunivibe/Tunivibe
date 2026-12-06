@@ -4,6 +4,13 @@ import { resetEmail, welcomeEmail } from './templates.js';
 const link = 'http://localhost:5173/nouveau-mot-de-passe?jeton=abc';
 
 describe('e-mail templates', () => {
+  it('uses the brand colours', () => {
+    const { html } = welcomeEmail('Sadek', link);
+    expect(html).toContain('background:#EDE6DA;color:#342B29');
+    expect(html).toContain('background:#722F37;color:#EDE6DA');
+    expect(html).toContain('color:#5F514C');
+  });
+
   it('welcomes a new team member', () => {
     const email = welcomeEmail('Sadek', link);
     expect(email.subject).toBe("Bienvenue dans l'équipe TUNIVIBE");

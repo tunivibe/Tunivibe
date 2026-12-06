@@ -20,7 +20,7 @@ How TUNIVIBE looks and speaks. We use it to design the web store and the dashboa
 
 Every screen of the web store and the dashboard, in a dark and a light version, for computers and phones: [TUNIVIBE Design](https://claude.ai/artifact/C2pwobDknMtdH6BtRCHDzJ) on claude.ai (private to the owner's account). Its `DESIGN.md` file holds the detailed rules: layout, components, motion.
 
-The build follows the design, except in five places where the owner decided differently on 2026-12-06:
+The build follows the design, except in six places where the owner decided differently on 2026-12-06:
 
 | Topic | The design | What we build |
 |-------|------------|---------------|
@@ -29,6 +29,7 @@ The build follows the design, except in five places where the owner decided diff
 | Hoodie texts | In English | In French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)) |
 | Dashboard language | English | French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)) |
 | Default look | Dark, with a light version of every screen | Light; the dark version comes in Phase 4 ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)) |
+| Colours | Two reds, black and bone | Burgundy, bone and dark brown, with four status colours ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)) |
 
 Values in the design that are samples, not decisions: every `[PLACEHOLDER]`, the numbers, "Drop 001", the colours Black, White and Grey, the sizes S to XL, and the photos (stand-ins from Unsplash).
 
@@ -47,30 +48,33 @@ Three to five words that describe TUNIVIBE. *(to decide)*
 
 - The word **TUNIVIBE** as live text in the Google font **Sedgwick Ave Display**, on one line. There is no image file.
 - Typed in capitals in the page, never made capital by styling. In this font the capital I has a dot, so the logo reads "TUNiViBE": that is intended.
-- **One colour only:** bone on black, black on bone, or bone on red. No outline, shadow, gradient, rotation or stretching.
+- **One colour only:** dark brown on bone, bone on dark brown, or bone on burgundy. No outline, shadow, gradient, rotation or stretching.
 - **Space and size:** free space around it at least the height of the "T"; never smaller than about 17px high. In the header: 32px on a computer, 28px on a phone, centred.
-- **Browser tab icon:** a red "T" on black, as a stand-in. *(to decide)*
+- **Browser tab icon:** the logo's "T" in bone on burgundy.
 
 ### Colours
 
-| Name | Hex | Used for |
-|------|-----|----------|
-| Black | `#0B0B0B` | Page background; text on light backgrounds |
-| Bone | `#EDE6DA` | Text on black, the story section, selected states. Used instead of pure white everywhere |
-| Red | `#C9281E` | The one red section of the home page, error borders, link focus |
-| Deep red | `#B3221A` | Every button, and tags with small text |
-| Sand | `#D6CFC2` | Behind product photos; secondary text on black |
-| Grey | `#A8A29A` | Small labels on black, input borders |
-| Line | `#3A3A3A` | Borders on black |
+*Decided by the owner ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). The design's reds and black are no longer used.*
 
-- Never red text smaller than 24px on black.
-- Errors are bone text with a red dot, a red field border and a red alert border.
+| Name | Hex | Used for | Variable |
+|------|-----|----------|----------|
+| Burgundy | `#722F37` | The brand colour: buttons, tags, the sign-in panel, the large section of the home page, the line under links, the current tab on a phone | `--tv-action`, `--tv-accent` |
+| Bone | `#EDE6DA` | Page background; text on burgundy and on dark brown. Used instead of pure white everywhere | `--tv-page`, `--tv-on-action` |
+| Dark brown | `#342B29` | Text, the logo, selected items, a button when you point at it, the focus outline | `--tv-text`, `--tv-focus` |
+| Soft brown | `#5F514C` | Secondary text, borders of fields | `--tv-text-muted`, `--tv-border` |
+| Sand | `#DCD3C3` | Behind product photos | `--tv-photo` |
+| Line | `#AFA598` | Dividing lines | `--tv-divider` |
+| Error | `#B93A32` | What failed, what can't be done, and "sold out" | `--tv-error` |
+| Warning | `#955816` | What needs attention soon, such as low stock | `--tv-warning` |
+| Success | `#4E6A41` | What worked, what is available | `--tv-success` |
+| Info | `#426387` | Neutral news | `--tv-info` |
+
+- **Readable:** every text colour above reaches a contrast of at least 4.5 on bone, even in small text. The tests of `@tunivibe/ui` check it.
+- **Status colours** are only for statuses, never for decoration, and always come with a word: some people can't tell them apart.
+- **Status messages** are dark brown text with a dot and a border in the status colour; a field in error has an error border.
 - Colour swatches of a hoodie show its real colour.
-- **Light version, the default ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)):** the same screens with the page colours swapped:
-  - bone page and black text; Line `#3A3A3A` for secondary text and input borders; Grey `#A8A29A` for dividers
-  - photos stay on sand; the tape label turns black with bone text; buttons and tags stay deep red with bone text
-  - what sits on a photo or on red keeps its dark colours: the home page hero, captions on photos, the red section, the film; the story section turns black
-- **Dark version** (Phase 4): the colours as listed in the table above.
+- **Where the design shows other colours** (its light version): its red and deep red become burgundy, or error for errors; its black becomes dark brown, including the tape label and the story section. What sits on a photo or on burgundy keeps bone text: the home page hero, the captions on photos, the burgundy section, the film.
+- **Dark version** (Phase 4, [D-017](decisions.md#d-017--the-light-version-is-the-default-look)): its colours are still to choose. Burgundy is too dark on black; `#A04A53` is a starting point. *(to decide)*
 
 ### Fonts
 
@@ -91,8 +95,8 @@ One set, "Sharp": a 24px grid, 1.5px lines, square ends and corners, so the logo
 
 ### Signature details
 
-- **Tape label:** a hoodie's line sits on a small bone label with black Sedgwick Ave text, tilted 1.5 degrees, on its card and its page. A hoodie without a line has no label; in the dashboard it reads "No line".
-- **The red section** of the home page: "Some hoodies carry a line.", with one line shown large.
+- **Tape label:** a hoodie's line sits on a small dark brown label with bone Sedgwick Ave text, tilted 1.5 degrees, on its card and its page. A hoodie without a line has no label; in the dashboard it reads "No line".
+- **The burgundy section** of the home page: "Some hoodies carry a line.", with one line shown large.
 - **The footer** ends with the logo set across the full width of the page.
 
 ### Photography

@@ -17,7 +17,8 @@ Vue (peer dependency) and the Fontsource packages, which serve the fonts from ou
 ## Watch out for
 
 - The apps use the package as source: Nuxt lists it under `build.transpile`, Vite compiles it directly. There is no build step.
-- CSS variables are named by role (`--tv-page`, `--tv-text`, `--tv-action`...), not by colour, so the dark version (Phase 4) only redefines their values. Use the variables, never the hex codes, in the apps.
+- CSS variables are named by role (`--tv-page`, `--tv-text`, `--tv-action`...), not by colour, so the dark version (Phase 4) only redefines their values. Use the variables, never the hex codes, in the apps. The e-mails and the two `favicon.svg` files can't use variables: change them by hand when the palette changes ([D-024](../decisions.md#d-024--the-palette-is-burgundy-and-bone)).
+- Errors, warnings, successes and information have their own variables (`--tv-error`, `--tv-warning`, `--tv-success`, `--tv-info`): never use `--tv-accent` for them. A test checks that every text colour is readable on the page.
 - The icons are copied from the design ([the icon shapes](../features/groundwork.md#the-icon-shapes)); add a new one in `src/icons.ts`, drawn on the same 24px grid.
 - `TvLogo` sets its font size inline (never under 22px). To change it with a media query, the app's CSS needs `!important`.
 - `TvButton` renders the component passed in `as` (for example `NuxtLink` or `RouterLink`) with the other attributes, a link when given `href`, otherwise a button.

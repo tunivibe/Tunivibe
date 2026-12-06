@@ -24,7 +24,7 @@
   position: relative;
   margin: 0;
   padding: 12px 14px 12px 32px;
-  border: 1px solid var(--tv-accent);
+  border: 1px solid var(--tv-error);
   border-radius: var(--tv-radius);
 }
 
@@ -36,7 +36,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--tv-accent);
+  background: var(--tv-error);
 }
 
 .auth-field {
@@ -62,7 +62,7 @@
 }
 
 .auth-field input[aria-invalid='true'] {
-  border-color: var(--tv-accent);
+  border-color: var(--tv-error);
 }
 
 .auth-field__hint,

@@ -104,7 +104,7 @@ async function signOut() {
 }
 
 .side__link:hover {
-  background: rgba(11, 11, 11, 0.06);
+  background: color-mix(in srgb, var(--tv-text) 6%, transparent);
 }
 
 /* The name on its own line, so a usual name is never cut */

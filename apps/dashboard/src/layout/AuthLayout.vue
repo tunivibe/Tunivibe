@@ -52,7 +52,7 @@ import './auth-forms.css'
   padding: 56px;
 }
 
-/* On a phone the red panel becomes a band above the form */
+/* On a phone the burgundy panel becomes a band above the form */
 @media (max-width: 900px) {
   .auth {
     grid-template-columns: 1fr;

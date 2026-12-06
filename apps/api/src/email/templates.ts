@@ -16,12 +16,12 @@ function escapeHtml(value: string): string {
 
 function layout(paragraphs: string[], link: string, button: string): string {
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px">${p}</p>`).join('');
-  return `<!doctype html><html lang="fr"><body style="margin:0;padding:32px 16px;background:#EDE6DA;color:#0B0B0B;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
+  return `<!doctype html><html lang="fr"><body style="margin:0;padding:32px 16px;background:#EDE6DA;color:#342B29;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
 <div style="max-width:480px;margin:0 auto">
 <p style="margin:0 0 24px;font-size:28px;font-weight:bold;letter-spacing:1px">TUNIVIBE</p>
 ${body}
-<p style="margin:24px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 24px;background:#B3221A;color:#EDE6DA;font-weight:bold;text-decoration:none;border-radius:2px">${button}</a></p>
-<p style="margin:0;font-size:14px;color:#3A3A3A">Si le bouton ne marche pas, copie ce lien dans ton navigateur :<br>${escapeHtml(link)}</p>
+<p style="margin:24px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 24px;background:#722F37;color:#EDE6DA;font-weight:bold;text-decoration:none;border-radius:2px">${button}</a></p>
+<p style="margin:0;font-size:14px;color:#5F514C">Si le bouton ne marche pas, copie ce lien dans ton navigateur :<br>${escapeHtml(link)}</p>
 </div></body></html>`;
 }
 

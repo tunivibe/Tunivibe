@@ -222,3 +222,12 @@ The dashboard's sign-in uses tokens rather than sessions looked up on each reque
 - Request data is checked with **Zod** schemas kept in a shared package, `@tunivibe/schemas`. The API checks every request body with them; the dashboard and the store use the same schemas in their forms, so a rule is written once.
 - **Why:** one rule for the form and the API, with types that follow.
 - **Gave up:** `class-validator` (the NestJS default), whose rules can't be shared with the two Vue apps.
+
+## D-024 · The palette is burgundy and bone
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+- **Burgundy `#722F37` is the brand colour**, in place of the design's two reds. The background stays bone (`#EDE6DA`), the text is a warm dark brown (`#342B29`) instead of black, and errors, warnings, successes and information each have their own colour. The full list is in [brand.md](brand.md#colours).
+- **Why:** the owner didn't like the design's red. Burgundy goes better with the bone and is easier to read on it, and errors no longer look like buttons.
+- **What it means:** the design on claude.ai still shows the old colours; the [brand page](brand.md#colours) says what replaces them. The dark version (Phase 4) needs its own values, because burgundy is too dark on black.
+- **Gave up:** other reds (pomegranate, harissa, oxblood), other colours (deep blue, olive, saffron), and a darker background (`#E3DCCB`), which made the status colours harder to read.
