@@ -1,0 +1,72 @@
+/**
+ * The dashboard's way to call the API (features/team-sign-in.md): it sends the
+ * sign-in cookies, and when the 15-minute access token has run out it renews the
+ * sign-in once and retries. Tabs take turns to renew, so two tabs waking up at
+ * the same time don't trip the API's stolen-token protection.
+ */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly body: unknown,
+  ) {
+    super(`API answered ${status}`)
+  }
+}
+
+const apiBase = () => import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api'
+
+/** Calls that must never trigger a renewal: they are the sign-in itself. */
+const NO_RENEWAL = ['/auth/sign-in', '/auth/refresh', '/auth/sign-out', '/auth/password']
+
+function send(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(`${apiBase()}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      accept: 'application/json',
+      ...(init.body ? { 'content-type': 'application/json' } : {}),
+      ...init.headers,
+    },
+  })
+}
+
+async function readBody(response: Response): Promise<unknown> {
+  if (response.status === 204) return undefined
+  const text = await response.text()
+  if (!text) return undefined
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
+/** Inside the turn: maybe another tab has already renewed, so check first. */
+async function renewInTurn(): Promise<boolean> {
+  if ((await send('/auth/me')).ok) return true
+  return (await send('/auth/refresh', { method: 'POST' })).ok
+}
+
+let renewing: Promise<boolean> | null = null
+
+/** Renews the sign-in; calls in the same tab share one renewal. */
+export function refreshSession(): Promise<boolean> {
+  renewing ??= (
+    typeof navigator !== 'undefined' && navigator.locks
+      ? navigator.locks.request('tv-refresh', renewInTurn)
+      : renewInTurn()
+  ).finally(() => {
+    renewing = null
+  })
+  return renewing
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  let response = await send(path, init)
+  if (response.status === 401 && !NO_RENEWAL.some((prefix) => path.startsWith(prefix))) {
+    if (await refreshSession()) response = await send(path, init)
+  }
+  const body = await readBody(response)
+  if (!response.ok) throw new ApiError(response.status, body)
+  return body as T
+}

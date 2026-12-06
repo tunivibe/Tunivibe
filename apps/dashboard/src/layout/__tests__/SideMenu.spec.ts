@@ -2,12 +2,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppRouter } from '@/router'
+import { signedInPinia } from '@/test-utils/session'
 import SideMenu from '../SideMenu.vue'
 
 async function mountAt(path: string) {
+  const pinia = signedInPinia()
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
-  const wrapper = mount(SideMenu, { global: { plugins: [router] } })
+  const wrapper = mount(SideMenu, { global: { plugins: [router, pinia] } })
   await flushPromises()
   return wrapper
 }

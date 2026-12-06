@@ -1,11 +1,19 @@
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
 import { sections } from '@/layout/sections'
+import { useSessionStore } from '@/stores/session'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** The section's name, shown as the page title and in the browser tab. */
+    /** The page's name, shown as its title and in the browser tab. */
     title?: string
+    /** Open without signing in (the sign-in pages). */
+    public?: boolean
   }
+}
+
+/** After signing in, go back only to a page of the dashboard, never to another site. */
+export function safeNext(value: unknown): string {
+  return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/commandes'
 }
 
 export function createAppRouter(history: RouterHistory): Router {
@@ -19,8 +27,34 @@ export function createAppRouter(history: RouterHistory): Router {
         component: () => import('@/views/EmptySection.vue'),
         meta: { title: section.label },
       })),
+      {
+        path: '/connexion',
+        name: 'connexion',
+        component: () => import('@/views/SignInView.vue'),
+        meta: { title: 'Connexion', public: true },
+      },
+      {
+        path: '/mot-de-passe-oublie',
+        name: 'mot-de-passe-oublie',
+        component: () => import('@/views/ForgotPasswordView.vue'),
+        meta: { title: 'Mot de passe oublié', public: true },
+      },
+      {
+        path: '/nouveau-mot-de-passe',
+        name: 'nouveau-mot-de-passe',
+        component: () => import('@/views/NewPasswordView.vue'),
+        meta: { title: 'Nouveau mot de passe', public: true },
+      },
       { path: '/:pathMatch(.*)*', redirect: '/commandes' },
     ],
+  })
+
+  // Every page except the sign-in pages needs a signed-in team member
+  router.beforeEach(async (to) => {
+    if (to.meta.public) return true
+    const session = useSessionStore()
+    await session.load()
+    return session.member ? true : { name: 'connexion', query: { suite: to.fullPath } }
   })
 
   router.afterEach((to) => {

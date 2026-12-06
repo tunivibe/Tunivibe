@@ -1,17 +1,21 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, type Router } from 'vue-router'
+import type { Pinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createAppRouter } from '@/router'
+import { signedInPinia } from '@/test-utils/session'
 import PhoneBars from '../PhoneBars.vue'
 
 describe('PhoneBars', () => {
   let router: Router
+  let pinia: Pinia
   let w: VueWrapper
 
   beforeEach(async () => {
+    pinia = signedInPinia()
     router = createAppRouter(createMemoryHistory())
     await router.push('/commandes')
-    w = mount(PhoneBars, { global: { plugins: [router] }, attachTo: document.body })
+    w = mount(PhoneBars, { global: { plugins: [router, pinia] }, attachTo: document.body })
     await flushPromises()
   })
 

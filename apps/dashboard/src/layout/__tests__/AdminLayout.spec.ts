@@ -3,13 +3,15 @@ import { createMemoryHistory, RouterView } from 'vue-router'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import { createAppRouter } from '@/router'
+import { signedInPinia } from '@/test-utils/session'
 import AdminLayout from '../AdminLayout.vue'
 
 async function mountAt(path: string) {
+  const pinia = signedInPinia()
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
   const w = mount(AdminLayout, {
-    global: { plugins: [router] },
+    global: { plugins: [router, pinia] },
     slots: { default: () => h(RouterView) },
     attachTo: document.body,
   })

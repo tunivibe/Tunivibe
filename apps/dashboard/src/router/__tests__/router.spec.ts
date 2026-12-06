@@ -1,8 +1,13 @@
 import { createMemoryHistory } from 'vue-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { signedInPinia } from '@/test-utils/session'
 import { createAppRouter } from '../index'
 
 describe('router', () => {
+  beforeEach(() => {
+    signedInPinia()
+  })
+
   it('opens Commandes from /', async () => {
     const router = createAppRouter(createMemoryHistory())
     await router.push('/')
