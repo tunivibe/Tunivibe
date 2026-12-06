@@ -9,10 +9,13 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "1.0.3",
+    "@tunivibe/ui": "workspace:*",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
     "vue": "^3.5.46",
@@ -20,8 +23,12 @@
   },
   "devDependencies": {
     "@nuxt/eslint": "1.17.0",
+    "@nuxt/test-utils": "^4.4.0",
+    "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",
+    "happy-dom": "^21.0.4",
     "typescript": "~6.0.3",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.3.14"
   }
 }

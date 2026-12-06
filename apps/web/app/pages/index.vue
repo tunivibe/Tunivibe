@@ -1,19 +1,14 @@
-<script setup lang="ts">
-// Placeholder home page: confirms the web store can reach the API.
-// Replace it once we design the store.
-const { public: { apiBase } } = useRuntimeConfig()
-
-const { data: health, error } = await useFetch<{ status: string; database: string }>(
-  `${apiBase}/health`,
-  { server: true },
-)
-</script>
-
 <template>
-  <main>
-    <h1>TUNIVIBE</h1>
-    <p>Web store: environment ready.</p>
-    <p v-if="health">API: {{ health.status }} · database: {{ health.database }}</p>
-    <p v-else-if="error">API not reachable at {{ apiBase }}</p>
-  </main>
+  <h1 class="visually-hidden">TUNIVIBE</h1>
 </template>
+
+<style scoped>
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+</style>
