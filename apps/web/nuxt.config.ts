@@ -4,6 +4,8 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxtjs/i18n'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  // Sends nothing to Nuxt. Without this line, `nuxt dev` asks the question and waits: under `pnpm dev` the store never starts
+  telemetry: false,
 
   devServer: {
     port: 3000,
