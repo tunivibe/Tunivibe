@@ -161,6 +161,7 @@ On the server, the [addresses](#hosting) give these values:
   - **Releases:** a merge into `develop` updates the dev site; a merge into `production` updates the live site.
   - **Backups:** the database is saved to a file several times a day, and Contabo's Auto Backup copies the whole server off it once a day, kept for 10 days.
   - **Emails:** sent through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)).
+  - **Before going live** (from [team sign-in](features/team-sign-in.md)): the API must trust exactly one proxy hop (`trust proxy` = 1), so the sign-in throttle counts each visitor's own address; `NODE_ENV=production` so the cookies are `Secure`; Brevo's DNS records on `tuni-vibe.com`; the dev site's password must cover the dev store and dashboard, not the dev API; and the team commands (`nest build` first) need the API's dev dependencies, or a variant that runs `node dist/cli/team.js` directly.
 
 ## Not decided yet
 

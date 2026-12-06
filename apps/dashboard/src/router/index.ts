@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
 import { sections } from '@/layout/sections'
+import { onSignedOut } from '@/lib/api'
 import { useSessionStore } from '@/stores/session'
 
 declare module 'vue-router' {
@@ -55,6 +56,15 @@ export function createAppRouter(history: RouterHistory): Router {
     const session = useSessionStore()
     await session.load()
     return session.member ? true : { name: 'connexion', query: { suite: to.fullPath } }
+  })
+
+  // The sign-in ended while the dashboard was open: back to the sign-in page, then to this page
+  onSignedOut(() => {
+    const session = useSessionStore()
+    if (!session.member) return // signing in, or the guard is already asking
+    session.forget()
+    const current = router.currentRoute.value
+    if (!current.meta.public) void router.push({ name: 'connexion', query: { suite: current.fullPath } })
   })
 
   router.afterEach((to) => {

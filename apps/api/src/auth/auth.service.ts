@@ -38,6 +38,12 @@ export class PausedException extends HttpException {
 
 const invalidCredentials = () => new UnauthorizedException('Invalid e-mail or password');
 
+/**
+ * The refresh token was replaced a moment ago (another tab, or a lost reply): refused
+ * quietly, and the browser keeps the cookies the other request has just set.
+ */
+export class ReplacedTokenException extends UnauthorizedException {}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -63,7 +69,7 @@ export class AuthService {
     const stored = member?.passwordHash ?? (await UNKNOWN_MEMBER_HASH);
     const passwordMatches = await verifyPassword(password, stored);
     if (!member || member.disabledAt || !member.passwordHash || !passwordMatches) {
-      await this.recordFailure(emailHash, throttle?.failures ?? 0, now);
+      await this.recordFailure(emailHash, now);
       throw invalidCredentials();
     }
 
@@ -71,11 +77,19 @@ export class AuthService {
     return { member, tokens: await this.openSession(member.id, userAgent) };
   }
 
-  private async recordFailure(emailHash: string, failuresSoFar: number, now: Date): Promise<void> {
-    const failures = failuresSoFar + 1;
-    const paused = failures >= MAX_FAILURES;
-    const data = { failures: paused ? 0 : failures, lockedUntil: paused ? new Date(now.getTime() + PAUSE_MS) : null };
-    await this.prisma.signInThrottle.upsert({ where: { emailHash }, create: { emailHash, ...data }, update: data });
+  /** Counts in the database itself, so wrong passwords sent at the same time all count. */
+  private async recordFailure(emailHash: string, now: Date): Promise<void> {
+    const { failures } = await this.prisma.signInThrottle.upsert({
+      where: { emailHash },
+      create: { emailHash, failures: 1 },
+      update: { failures: { increment: 1 } },
+    });
+    if (failures >= MAX_FAILURES) {
+      await this.prisma.signInThrottle.update({
+        where: { emailHash },
+        data: { failures: 0, lockedUntil: new Date(now.getTime() + PAUSE_MS) },
+      });
+    }
   }
 
   private async openSession(teamMemberId: string, userAgent?: string): Promise<AuthTokens> {
@@ -110,8 +124,9 @@ export class AuthService {
     const hash = sha256(parsed.secret);
     if (safeEqual(hash, session.refreshTokenHash)) {
       const secret = newSecret();
-      await this.prisma.teamSession.update({
-        where: { id: session.id },
+      // Only if the token is still the current one: of two renewals at the same moment, one wins
+      const { count } = await this.prisma.teamSession.updateMany({
+        where: { id: session.id, refreshTokenHash: session.refreshTokenHash, revokedAt: null },
         data: {
           previousTokenHash: session.refreshTokenHash,
           refreshTokenHash: sha256(secret),
@@ -120,6 +135,7 @@ export class AuthService {
           expiresAt: new Date(now.getTime() + REFRESH_TTL_MS),
         },
       });
+      if (count === 0) throw new ReplacedTokenException();
       return {
         access: await this.jwt.signAsync({ sub: session.teamMemberId, sid: session.id }),
         refresh: formatRefreshToken(session.id, secret),
@@ -131,10 +147,9 @@ export class AuthService {
       safeEqual(hash, session.previousTokenHash) &&
       session.rotatedAt !== null &&
       now.getTime() - session.rotatedAt.getTime() <= REPLACED_TOKEN_GRACE_MS;
-    if (!justReplaced) {
-      this.logger.warn(`A replaced refresh token came back: ending every session of member ${session.teamMemberId}`);
-      await this.endAllSessions(session.teamMemberId, now);
-    }
+    if (justReplaced) throw new ReplacedTokenException();
+    this.logger.warn(`A replaced refresh token came back: ending every session of member ${session.teamMemberId}`);
+    await this.endAllSessions(session.teamMemberId, now);
     throw new UnauthorizedException();
   }
 

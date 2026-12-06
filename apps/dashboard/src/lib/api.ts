@@ -61,10 +61,18 @@ export function refreshSession(): Promise<boolean> {
   return renewing
 }
 
+let signedOut: (() => void) | null = null
+
+/** What to do when renewing fails: the sign-in has ended (member removed, password changed elsewhere). */
+export function onSignedOut(handler: () => void): void {
+  signedOut = handler
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let response = await send(path, init)
   if (response.status === 401 && !NO_RENEWAL.some((prefix) => path.startsWith(prefix))) {
     if (await refreshSession()) response = await send(path, init)
+    if (response.status === 401) signedOut?.()
   }
   const body = await readBody(response)
   if (!response.ok) throw new ApiError(response.status, body)

@@ -48,9 +48,36 @@ describe('Team members (e2e)', () => {
     expect(email.sent[0]!.text).toContain('http://localhost:5173/nouveau-mot-de-passe?jeton=');
   });
 
-  it('refuses an address already used, whatever its case', async () => {
-    await team.add('Sadek', 'sadek@example.tn');
+  it('refuses an address already used by a member with a password, whatever its case', async () => {
+    const member = await team.add('Sadek', 'sadek@example.tn');
+    await prisma.teamMember.update({ where: { id: member.id }, data: { passwordHash: 'scrypt$x' } });
     await expect(team.add('Autre', 'SADEK@example.tn')).rejects.toThrow(/existe déjà/);
+  });
+
+  it('refuses the address of a removed member', async () => {
+    await team.add('Sadek', 'sadek@example.tn');
+    await team.remove('sadek@example.tn');
+    await expect(team.add('Sadek', 'sadek@example.tn')).rejects.toThrow(/existe déjà/);
+  });
+
+  it('keeps the account when the welcome e-mail fails, and says how to send it again', async () => {
+    email.failNext = true;
+    await expect(team.add('Sadek', 'sadek@example.tn')).rejects.toThrow(
+      /Compte créé pour sadek@example\.tn, mais l'e-mail de bienvenue n'est pas parti \(Brevo is down\)\. Relance team:add/,
+    );
+    expect(await prisma.teamMember.count({ where: { email: 'sadek@example.tn' } })).toBe(1);
+  });
+
+  it('sends a new welcome link when the member has not chosen a password yet', async () => {
+    const member = await team.add('Sadek', 'sadek@example.tn');
+    const again = await team.add('Sadek', 'SADEK@example.tn');
+    expect(again.id).toBe(member.id);
+    expect(email.sent).toHaveLength(2);
+    const links = await prisma.passwordLink.findMany({ where: { teamMemberId: member.id }, orderBy: { createdAt: 'asc' } });
+    expect(links.map((link) => [link.purpose, link.usedAt === null])).toEqual([
+      ['welcome', false],
+      ['welcome', true],
+    ]);
   });
 
   it('removes a member: disabled, and every session ended', async () => {

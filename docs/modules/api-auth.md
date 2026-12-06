@@ -29,12 +29,12 @@
 
 ## Watch out for
 
-- **New dashboard routes go under `/api/admin/`** and use `@UseGuards(TeamMemberGuard)`. The guard checks the database on every request, so a removed member is shut out at once, without waiting for the token to expire.
+- **New dashboard routes go under `/api/admin/`** and use `@UseGuards(TeamMemberGuard)`. The guard checks the database on every request, so a removed member is shut out at once, without waiting for the token to expire. It also refuses (403) any request, `GET` included, whose `Origin` isn't `DASHBOARD_URL`: the store shares the site, so the team's cookies would travel with its requests too.
 - **Same answer for every failure.** A wrong password and an unknown address both give 401, and both take the same time (an unknown address is checked against a fixed dummy hash). The password-link route always answers 204. Keep it that way: any difference tells strangers which addresses have an account.
-- **A replayed refresh token ends every session of that member**, unless it is the one replaced less than 60 seconds ago (two tabs, or a lost reply), which is quietly refused.
-- **Pauses are counted per typed address** (its SHA-256 hash in `SignInThrottle`), so a pause doesn't reveal whether the address has an account. Choosing a new password lifts it, and rows unused for 24 hours are deleted.
+- **A replayed refresh token ends every session of that member**, unless it is the one replaced less than 60 seconds ago (two tabs, or a lost reply), which is quietly refused without clearing the cookies (`ReplacedTokenException`). Of two renewals arriving at the same moment, only one replaces the token: the update is conditional on the token still being the current one.
+- **Pauses are counted per typed address** (its SHA-256 hash in `SignInThrottle`), so a pause doesn't reveal whether the address has an account. The count is incremented in the database, so wrong passwords sent at the same time all count. Choosing a new password lifts it, and rows unused for 24 hours are deleted.
 - **`SameOriginGuard`** refuses (403) a `POST` to `/api/auth/*` whose `Origin` isn't `DASHBOARD_URL`. `GET` requests, and requests with no `Origin` (curl, tests), are let through: browsers always send `Origin` with a `POST`.
 - **The commands run the compiled API** (`nest build && node dist/cli/team.js`), because NestJS needs decorator data that tsx can't produce. Run them from the repository root:
   `pnpm --filter @tunivibe/api team:add --name "Prénom Nom" --email adresse@exemple.com` and `... team:remove --email adresse@exemple.com`.
-  Removing a member disables the account, ends its sessions and its unused links; it deletes nothing.
-- **Behind Caddy on the server**, Express must trust the proxy's `X-Forwarded-For`, or every visitor shares one throttle counter. This is left to the "Going live" feature.
+  Running `team:add` again for a member who hasn't chosen a password yet sends a new welcome link (the old one stops working). If the e-mail can't be sent, the command says so in French and the account is kept. Removing a member disables the account, ends its sessions and its unused links; it deletes nothing.
+- **Behind Caddy on the server**, Express must trust exactly one proxy hop (`app.set('trust proxy', 1)`, not `true`, so `X-Forwarded-For` can't be forged), or every visitor shares one throttle counter. This is left to the "Going live" feature ([architecture](../architecture.md#hosting)).

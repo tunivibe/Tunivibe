@@ -31,13 +31,23 @@ export class TeamService {
     const email = emailSchema.parse(rawEmail);
     const cleanName = name.trim();
     if (!cleanName) throw new Error('Indique un nom (--name "Prénom Nom").');
-    if (await this.prisma.teamMember.findUnique({ where: { email } })) {
+    const existing = await this.prisma.teamMember.findUnique({ where: { email } });
+    // A member who hasn't chosen a password yet gets a new welcome link instead
+    if (existing && (existing.passwordHash || existing.disabledAt)) {
       throw new Error(`Un compte existe déjà pour ${email}.`);
     }
 
-    const member = await this.prisma.teamMember.create({ data: { name: cleanName, email } });
+    const member = existing ?? (await this.prisma.teamMember.create({ data: { name: cleanName, email } }));
     const secret = await this.createPasswordLink(member.id, 'welcome');
-    await this.email.send({ to: email, ...welcomeEmail(cleanName, this.passwordLinkUrl(secret)) });
+    try {
+      await this.email.send({ to: email, ...welcomeEmail(member.name, this.passwordLinkUrl(secret)) });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `Compte créé pour ${email}, mais l'e-mail de bienvenue n'est pas parti (${reason}). Relance team:add avec la même adresse pour le renvoyer.`,
+        { cause: error },
+      );
+    }
     return member;
   }
 

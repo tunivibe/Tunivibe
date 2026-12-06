@@ -49,7 +49,7 @@ Run these from the repository root.
 | `pnpm lint` | Lints every app |
 | `pnpm test` | Runs unit tests (API, dashboard, store and shared packages) |
 | `pnpm --filter @tunivibe/api test:e2e` | Runs the API's end-to-end tests on their own database (`TEST_DATABASE_URL`, created by the tests) |
-| `pnpm --filter @tunivibe/api team:add --name "Prénom Nom" --email adresse@exemple.com` | Adds a team member and e-mails them a link to choose their password (printed in the terminal when `BREVO_API_KEY` is empty) |
+| `pnpm --filter @tunivibe/api team:add --name "Prénom Nom" --email adresse@exemple.com` | Adds a team member and e-mails them a link to choose their password (printed in the terminal when `BREVO_API_KEY` is empty). Run it again to send a new link to a member who hasn't chosen a password yet |
 | `pnpm --filter @tunivibe/api team:remove --email adresse@exemple.com` | Removes a team member's access at once |
 | `pnpm db:up` / `pnpm db:down` | Starts / stops PostgreSQL |
 | `pnpm db:migrate` | Creates and applies a Prisma migration after editing `apps/api/prisma/schema.prisma`, and regenerates the client and [database.md](docs/database.md) |

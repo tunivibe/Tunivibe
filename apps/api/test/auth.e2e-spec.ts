@@ -4,6 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { AuthService } from '../src/auth/auth.service.js';
 import { hashPassword } from '../src/auth/passwords.js';
 import { sha256 } from '../src/auth/tokens.js';
 import { EmailService } from '../src/email/email.service.js';
@@ -114,6 +115,15 @@ describe('Team sign-in (e2e)', () => {
       expect(await prisma.signInThrottle.findUnique({ where: { emailHash: sha256('ancien@example.tn') } })).toBeNull();
     });
 
+    it('counts wrong passwords sent at the same time', async () => {
+      await createMember();
+      const server = app.getHttpServer();
+      await Promise.all(
+        Array.from({ length: 5 }, () => request(server).post('/api/auth/sign-in').send({ email: 'sadek@example.tn', password: 'mauvais' })),
+      );
+      await request(server).post('/api/auth/sign-in').send({ email: 'sadek@example.tn', password: PASSWORD }).expect(423);
+    });
+
     it('refuses a sign-in coming from another website', async () => {
       await createMember();
       await request(app.getHttpServer())
@@ -147,6 +157,38 @@ describe('Team sign-in (e2e)', () => {
       await request(server).post('/api/auth/refresh').set('Cookie', second).expect(204);
     });
 
+    it('renews once when the same token arrives twice at once, and keeps the member signed in', async () => {
+      const member = await createMember();
+      const server = app.getHttpServer();
+      const signIn = await request(server).post('/api/auth/sign-in').send({ email: 'sadek@example.tn', password: PASSWORD }).expect(200);
+      const first = cookie(signIn, 'tv_refresh')!.split(';')[0]!;
+      const answers = await Promise.all([
+        request(server).post('/api/auth/refresh').set('Cookie', first),
+        request(server).post('/api/auth/refresh').set('Cookie', first),
+      ]);
+      expect(answers.map((answer) => answer.status).sort()).toEqual([204, 401]);
+      const winner = answers.find((answer) => answer.status === 204)!;
+      const loser = answers.find((answer) => answer.status === 401)!;
+      // The refused one must not wipe the cookies the other one has just set
+      expect(cookie(loser, 'tv_refresh')).toBeUndefined();
+      expect(cookie(loser, 'tv_access')).toBeUndefined();
+
+      const second = cookie(winner, 'tv_refresh')!.split(';')[0]!;
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 16 * 60_000 });
+      await request(server).post('/api/auth/refresh').set('Cookie', second).expect(204);
+      const sessions = await prisma.teamSession.findMany({ where: { teamMemberId: member.id } });
+      expect(sessions.every((session) => session.revokedAt === null)).toBe(true);
+    });
+
+    it('lets only one of two renewals running at the same moment replace the token', async () => {
+      await createMember();
+      const signIn = await request(app.getHttpServer()).post('/api/auth/sign-in').send({ email: 'sadek@example.tn', password: PASSWORD }).expect(200);
+      const first = decodeURIComponent(cookie(signIn, 'tv_refresh')!.split(';')[0]!.slice('tv_refresh='.length));
+      const auth = app.get(AuthService);
+      const results = await Promise.allSettled([auth.refresh(first), auth.refresh(first)]);
+      expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+    });
+
     it('ends every session when a replaced token comes back after 60 seconds', async () => {
       const member = await createMember();
       const server = app.getHttpServer();
@@ -178,6 +220,14 @@ describe('Team sign-in (e2e)', () => {
       await prisma.teamMember.update({ where: { id: member.id }, data: { disabledAt: new Date() } });
       await agent.get('/api/admin/ping').expect(401);
       await agent.get('/api/auth/me').expect(401);
+    });
+
+    it('refuses the dashboard routes to other websites, whatever the method', async () => {
+      await createMember();
+      const agent = await signedIn();
+      await agent.get('/api/admin/ping').set('Origin', 'http://localhost:3000').expect(403);
+      await agent.get('/api/auth/me').set('Origin', 'https://autre-site.example').expect(403);
+      await agent.get('/api/admin/ping').set('Origin', 'http://localhost:5173').expect(200);
     });
 
     it('keeps the dashboard routes closed without a token', async () => {

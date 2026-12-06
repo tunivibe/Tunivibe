@@ -45,7 +45,7 @@ async function main(): Promise<void> {
     const team = app.get(TeamService);
     if (command === 'add') {
       const member = await team.add(option(args, 'name') ?? '', email);
-      console.log(`Compte créé pour ${member.name} (${member.email}) : un e-mail de bienvenue a été envoyé.`);
+      console.log(`Lien de bienvenue envoyé à ${member.name} (${member.email}) : il fonctionne pendant 7 jours.`);
     } else {
       const member = await team.remove(email);
       console.log(`Accès retiré pour ${member.name} (${member.email}).`);

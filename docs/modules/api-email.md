@@ -23,5 +23,5 @@ Deciding when to send: the modules that need an e-mail call `send`. The order e-
 
 - **A key in `apps/api/.env` sends real e-mails**, even on a computer. To try the flows without sending anything, start the API with `BREVO_API_KEY=` in front of the command; an empty value in the environment overrides the file.
 - **Brevo needs its DNS records on `tuni-vibe.com`** before e-mails from `noreply@tuni-vibe.com` are delivered reliably. Setting them up and testing real e-mails is part of the "Going live" feature.
-- `send` throws if Brevo refuses. The reset request still answers 204 and logs the error. `team:add` stops with the error, but the account is already created: the new member gets a link with "Mot de passe oublié ?".
+- `send` throws if Brevo refuses. The reset request still answers 204 and logs the error. `team:add` says the account was created but the e-mail didn't go, and running it again with the same address sends a new welcome link.
 - The end-to-end tests replace the service with `test/helpers/email-recorder.ts`, which keeps the sent e-mails so a test can read the link.

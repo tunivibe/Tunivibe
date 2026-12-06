@@ -11,7 +11,7 @@ import {
 import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { ENV, type Env } from '../config/env.js';
-import { AuthService, toPublicMember, type PublicMember } from './auth.service.js';
+import { AuthService, ReplacedTokenException, toPublicMember, type PublicMember } from './auth.service.js';
 import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies } from './cookies.js';
 import { SameOriginGuard } from './same-origin.guard.js';
 import { TeamMemberGuard, type RequestWithMember } from './team-member.guard.js';
@@ -43,7 +43,8 @@ export class AuthController {
     try {
       setAuthCookies(res, await this.auth.refresh(req.cookies?.[REFRESH_COOKIE]), this.env.cookieSecure);
     } catch (error) {
-      clearAuthCookies(res, this.env.cookieSecure);
+      // A token replaced a moment ago: the newer cookies, set by the other request, must stay
+      if (!(error instanceof ReplacedTokenException)) clearAuthCookies(res, this.env.cookieSecure);
       throw error;
     }
   }

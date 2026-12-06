@@ -35,6 +35,12 @@ export const useSessionStore = defineStore('session', () => {
     member.value = await apiFetch<TeamMember>('/auth/password', { method: 'POST', body: JSON.stringify(input) })
   }
 
+  /** The API says the sign-in has ended: forget the member without asking it anything. */
+  function forget(): void {
+    member.value = null
+    loading = null
+  }
+
   async function signOut(): Promise<void> {
     try {
       await apiFetch('/auth/sign-out', { method: 'POST' })
@@ -44,5 +50,5 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  return { member, load, signIn, setPassword, signOut }
+  return { member, load, signIn, setPassword, forget, signOut }
 })
