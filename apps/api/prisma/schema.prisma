@@ -21,4 +21,94 @@ datasource db {
   provider = "postgresql"
 }
 
-// Models (products, orders, customers, ...) go here once we design the app.
+/// A member of the TUNIVIBE team who can sign in to the dashboard (features/team-sign-in.md)
+model TeamMember {
+  /// Unique id
+  id           String         @id @default(uuid()) @db.Uuid
+  /// First and last name, shown in the dashboard's menu
+  name         String
+  /// Sign-in address, stored trimmed and in lower case
+  email        String         @unique
+  /// scrypt hash of the password; empty until the member chooses one from their welcome e-mail
+  passwordHash String?
+  /// When the member was removed from the team; a disabled member can't sign in
+  disabledAt   DateTime?
+  /// When the account was created
+  createdAt    DateTime       @default(now())
+  /// When the account last changed
+  updatedAt    DateTime       @updatedAt
+  /// The member's signed-in devices
+  sessions     TeamSession[]
+  /// The member's welcome and reset links
+  passwordLinks PasswordLink[]
+}
+
+/// One signed-in device of a team member, holding its refresh token (hashed)
+model TeamSession {
+  /// Unique id, also the first part of the refresh token
+  id                String     @id @default(uuid()) @db.Uuid
+  /// The team member this session belongs to
+  teamMemberId      String     @db.Uuid
+  /// The team member this session belongs to
+  teamMember        TeamMember @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the current refresh token's secret
+  refreshTokenHash  String     @unique
+  /// SHA-256 of the secret it replaced, tolerated for 60 seconds (two tabs refreshing at once)
+  previousTokenHash String?
+  /// When the refresh token was last replaced
+  rotatedAt         DateTime?
+  /// When the session ends unless used again (30 days after its last use)
+  expiresAt         DateTime
+  /// When the session was last used
+  lastUsedAt        DateTime   @default(now())
+  /// When the session was ended (sign-out, new password, removal or a replayed token)
+  revokedAt         DateTime?
+  /// The browser that signed in, for the member's information
+  userAgent         String?
+  /// When the session started
+  createdAt         DateTime   @default(now())
+
+  @@index([teamMemberId])
+}
+
+/// Why a password link was sent
+enum PasswordLinkPurpose {
+  /// First password of a new team member, valid 7 days
+  welcome
+  /// Forgotten password, valid 1 hour
+  reset
+}
+
+/// A one-time link, sent by e-mail, to choose a password
+model PasswordLink {
+  /// Unique id
+  id           String              @id @default(uuid()) @db.Uuid
+  /// The team member the link is for
+  teamMemberId String              @db.Uuid
+  /// The team member the link is for
+  teamMember   TeamMember          @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the secret in the link
+  tokenHash    String              @unique
+  /// Welcome (first password) or reset (forgotten password)
+  purpose      PasswordLinkPurpose
+  /// When the link stops working
+  expiresAt    DateTime
+  /// When the link was used, or replaced by a newer one
+  usedAt       DateTime?
+  /// When the link was sent
+  createdAt    DateTime            @default(now())
+
+  @@index([teamMemberId])
+}
+
+/// Wrong sign-in attempts per typed address, to pause an address after 5 in a row
+model SignInThrottle {
+  /// SHA-256 of the typed address (trimmed, lower case), so strangers' addresses are never stored in clear
+  emailHash   String    @id
+  /// Wrong passwords in a row
+  failures    Int       @default(0)
+  /// Until when the address is paused
+  lockedUntil DateTime?
+  /// Last attempt; rows unused for 24 hours are deleted
+  updatedAt   DateTime  @updatedAt
+}
