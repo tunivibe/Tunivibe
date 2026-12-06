@@ -1,7 +1,10 @@
 import type { PrismaService } from '../../src/prisma/prisma.service.js';
 
-/** Empties the sign-in tables between tests. */
+/** Empties every table between tests, children first. */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
+  await prisma.photo.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.colour.deleteMany();
   await prisma.passwordLink.deleteMany();
   await prisma.teamSession.deleteMany();
   await prisma.signInThrottle.deleteMany();

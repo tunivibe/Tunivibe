@@ -44,8 +44,61 @@ erDiagram
   DateTime lockedUntil "nullable"
   DateTime updatedAt
 }
+"Product" {
+  String id PK
+  String name
+  String slug UK "nullable"
+  Int priceMillimes "nullable"
+  Audience audience
+  ProductStatus status
+  String line "nullable"
+  String lineSource
+  String summary
+  String description
+  String fit
+  String care
+  Size sizes
+  String searchText
+  Int version
+  String recentSaveIds
+  DateTime firstLiveAt "nullable"
+  DateTime createdAt
+  DateTime updatedAt
+}
+"Colour" {
+  String id PK
+  String nameFr
+  String nameEn
+  String nameKey UK
+  String hex
+  DateTime createdAt
+}
+"ProductColour" {
+  String id PK
+  String productId FK
+  String colourId FK
+  Int position
+}
+"Variant" {
+  String id PK
+  String productColourId FK
+  Size size
+  Int stock
+}
+"Photo" {
+  String id PK
+  String productColourId FK "nullable"
+  Int position
+  Int width
+  Int height
+  DateTime createdAt
+}
 "TeamSession" }o--|| "TeamMember" : teamMember
 "PasswordLink" }o--|| "TeamMember" : teamMember
+"ProductColour" }o--|| "Product" : product
+"ProductColour" }o--|| "Colour" : colour
+"Variant" }o--|| "ProductColour" : productColour
+"Photo" }o--o| "ProductColour" : productColour
 ```
 
 ### `TeamMember`
@@ -103,3 +156,77 @@ Properties as follows:
 - `failures`: Wrong passwords in a row
 - `lockedUntil`: Until when the address is paused
 - `updatedAt`: Last attempt; rows unused for 24 hours are deleted
+
+### `Product`
+
+One hoodie as shown in the store (features/hoodies.md). Its texts are in French only (D-015)
+
+Properties as follows:
+
+- `id`: Unique id, chosen by the page that creates the hoodie
+- `name`: Name shown to customers
+- `slug`: End of its address on the store; given the first time it goes online, then never changed
+- `priceMillimes`: Price in millimes (1 TND = 1,000 millimes); empty in an unfinished draft
+- `audience`: Who it is for
+- `status`: Draft or online
+- `line`: The text printed on it, empty when it carries no line
+- `lineSource`: Where the line comes from: the song, the artist or the street
+- `summary`: One or two sentences under the price ("En bref")
+- `description`: Full description and fabric
+- `fit`: Size and fit
+- `care`: Washing and drying
+- `sizes`: The sizes it comes in, in every colour
+- `searchText`: Name and line without capitals or accents, for the dashboard's search
+- `version`: Goes up at every save that changes something other than stock numbers, to notice two people editing
+- `recentSaveIds`: Ids of the last 10 saves, so the same save received twice is applied once
+- `firstLiveAt`: When it first went online
+- `createdAt`: When it was added
+- `updatedAt`: When it last changed
+
+### `Colour`
+
+A colour of the list shared by all hoodies, so customers can filter by colour
+
+Properties as follows:
+
+- `id`: Unique id
+- `nameFr`: French name
+- `nameEn`: English name, for the store in English
+- `nameKey`: French name without capitals or accents, so the list has each colour once
+- `hex`: The colour itself, as #RRGGBB
+- `createdAt`: When it was added
+
+### `ProductColour`
+
+One colour of one hoodie
+
+Properties as follows:
+
+- `id`: Unique id
+- `productId`: The hoodie
+- `colourId`: The colour
+- `position`: Its place among the hoodie's colours, from 0; the first one gives the main photo
+
+### `Variant`
+
+One colour and one size of a hoodie, with its own stock
+
+Properties as follows:
+
+- `id`: Unique id
+- `productColourId`: The colour of the hoodie
+- `size`: The size
+- `stock`: Pieces left to sell; a piece already ordered no longer counts (D-025). Never below 0
+
+### `Photo`
+
+A photo of a hoodie in one colour; its files are in PHOTOS_DIR, named after its id
+
+Properties as follows:
+
+- `id`: Unique id, also the start of its file names
+- `productColourId`: The colour it shows; empty until the hoodie is saved (deleted after 24 hours)
+- `position`: Its place among the colour's photos, from 0
+- `width`: Width of the photo once upright, in pixels
+- `height`: Height of the photo once upright, in pixels
+- `createdAt`: When it was sent

@@ -166,7 +166,7 @@ describe('Team sign-in (e2e)', () => {
         request(server).post('/api/auth/refresh').set('Cookie', first),
         request(server).post('/api/auth/refresh').set('Cookie', first),
       ]);
-      expect(answers.map((answer) => answer.status).sort()).toEqual([204, 401]);
+      expect(answers.map((answer) => answer.status).sort((a, b) => a - b)).toEqual([204, 401]);
       const winner = answers.find((answer) => answer.status === 204)!;
       const loser = answers.find((answer) => answer.status === 401)!;
       // The refused one must not wipe the cookies the other one has just set

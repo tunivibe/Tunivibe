@@ -24,21 +24,21 @@ datasource db {
 /// A member of the TUNIVIBE team who can sign in to the dashboard (features/team-sign-in.md)
 model TeamMember {
   /// Unique id
-  id           String         @id @default(uuid()) @db.Uuid
+  id            String         @id @default(uuid()) @db.Uuid
   /// First and last name, shown in the dashboard's menu
-  name         String
+  name          String
   /// Sign-in address, stored trimmed and in lower case
-  email        String         @unique
+  email         String         @unique
   /// scrypt hash of the password; empty until the member chooses one from their welcome e-mail
-  passwordHash String?
+  passwordHash  String?
   /// When the member was removed from the team; a disabled member can't sign in
-  disabledAt   DateTime?
+  disabledAt    DateTime?
   /// When the account was created
-  createdAt    DateTime       @default(now())
+  createdAt     DateTime       @default(now())
   /// When the account last changed
-  updatedAt    DateTime       @updatedAt
+  updatedAt     DateTime       @updatedAt
   /// The member's signed-in devices
-  sessions     TeamSession[]
+  sessions      TeamSession[]
   /// The member's welcome and reset links
   passwordLinks PasswordLink[]
 }
@@ -111,4 +111,161 @@ model SignInThrottle {
   lockedUntil DateTime?
   /// Last attempt; rows unused for 24 hours are deleted
   updatedAt   DateTime  @updatedAt
+}
+
+/// Who a hoodie is for (D-025)
+enum Audience {
+  /// Shown to men
+  men
+  /// Shown to women
+  women
+  /// The same cut for everyone: shown to men and to women
+  unisex
+}
+
+/// Whether customers can see a hoodie
+enum ProductStatus {
+  /// Hidden from customers
+  draft
+  /// On the shop
+  live
+}
+
+/// The sizes a hoodie can come in
+enum Size {
+  /// XS
+  xs
+  /// S
+  s
+  /// M
+  m
+  /// L
+  l
+  /// XL
+  xl
+  /// XXL
+  xxl
+}
+
+/// One hoodie as shown in the store (features/hoodies.md). Its texts are in French only (D-015)
+model Product {
+  /// Unique id, chosen by the page that creates the hoodie
+  id            String          @id @db.Uuid
+  /// Name shown to customers
+  name          String
+  /// End of its address on the store; given the first time it goes online, then never changed
+  slug          String?         @unique
+  /// Price in millimes (1 TND = 1,000 millimes); empty in an unfinished draft
+  priceMillimes Int?
+  /// Who it is for
+  audience      Audience        @default(unisex)
+  /// Draft or online
+  status        ProductStatus   @default(draft)
+  /// The text printed on it, empty when it carries no line
+  line          String?
+  /// Where the line comes from: the song, the artist or the street
+  lineSource    String          @default("")
+  /// One or two sentences under the price ("En bref")
+  summary       String          @default("")
+  /// Full description and fabric
+  description   String          @default("")
+  /// Size and fit
+  fit           String          @default("")
+  /// Washing and drying
+  care          String          @default("")
+  /// The sizes it comes in, in every colour
+  sizes         Size[]
+  /// Name and line without capitals or accents, for the dashboard's search
+  searchText    String          @default("")
+  /// Goes up at every save that changes something other than stock numbers, to notice two people editing
+  version       Int             @default(1)
+  /// Ids of the last 10 saves, so the same save received twice is applied once
+  recentSaveIds String[]
+  /// When it first went online
+  firstLiveAt   DateTime?
+  /// When it was added
+  createdAt     DateTime        @default(now())
+  /// When it last changed
+  updatedAt     DateTime        @updatedAt
+  /// Its colours, each with its photos and stock
+  colours       ProductColour[]
+
+  @@index([createdAt])
+}
+
+/// A colour of the list shared by all hoodies, so customers can filter by colour
+model Colour {
+  /// Unique id
+  id        String          @id @default(uuid()) @db.Uuid
+  /// French name
+  nameFr    String
+  /// English name, for the store in English
+  nameEn    String
+  /// French name without capitals or accents, so the list has each colour once
+  nameKey   String          @unique
+  /// The colour itself, as #RRGGBB
+  hex       String
+  /// When it was added
+  createdAt DateTime        @default(now())
+  /// The hoodies that have this colour
+  products  ProductColour[]
+}
+
+/// One colour of one hoodie
+model ProductColour {
+  /// Unique id
+  id        String    @id @default(uuid()) @db.Uuid
+  /// The hoodie
+  productId String    @db.Uuid
+  /// The hoodie
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// The colour
+  colourId  String    @db.Uuid
+  /// The colour; it can't be removed from the list while a hoodie has it
+  colour    Colour    @relation(fields: [colourId], references: [id], onDelete: Restrict)
+  /// Its place among the hoodie's colours, from 0; the first one gives the main photo
+  position  Int
+  /// Its photos
+  photos    Photo[]
+  /// Its sizes, with their stock
+  variants  Variant[]
+
+  @@unique([productId, colourId])
+  @@index([colourId])
+}
+
+/// One colour and one size of a hoodie, with its own stock
+model Variant {
+  /// Unique id
+  id              String        @id @default(uuid()) @db.Uuid
+  /// The colour of the hoodie
+  productColourId String        @db.Uuid
+  /// The colour of the hoodie
+  productColour   ProductColour @relation(fields: [productColourId], references: [id], onDelete: Cascade)
+  /// The size
+  size            Size
+  /// Pieces left to sell; a piece already ordered no longer counts (D-025). Never below 0
+  stock           Int           @default(0)
+
+  @@unique([productColourId, size])
+}
+
+/// A photo of a hoodie in one colour; its files are in PHOTOS_DIR, named after its id
+model Photo {
+  /// Unique id, also the start of its file names
+  id              String         @id @db.Uuid
+  /// The colour it shows; empty until the hoodie is saved (deleted after 24 hours)
+  productColourId String?        @db.Uuid
+  /// The colour it shows
+  productColour   ProductColour? @relation(fields: [productColourId], references: [id], onDelete: SetNull)
+  /// Its place among the colour's photos, from 0
+  position        Int            @default(0)
+  /// Width of the photo once upright, in pixels
+  width           Int
+  /// Height of the photo once upright, in pixels
+  height          Int
+  /// When it was sent
+  createdAt       DateTime       @default(now())
+
+  @@index([productColourId])
 }
