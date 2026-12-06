@@ -39,4 +39,10 @@ describe('the store in French and English', () => {
     expect(english).toContain('rel="alternate"')
     expect(english).toContain('href="http://localhost:3000/en/our-story"')
   })
+
+  it('renders the frame in English', async () => {
+    const html = await $fetch<string>('/en/')
+    expect(html).toContain('New drop')
+    expect(html).toContain('Terms of sale')
+  })
 })

@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import { TvIcon } from '@tunivibe/ui'
+
+const { t, locale, locales } = useI18n()
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+const route = useRoute()
+const { main } = useStoreLinks()
+
+const open = ref(false)
+const button = useTemplateRef<HTMLButtonElement>('button')
+
+async function close() {
+  open.value = false
+  await nextTick()
+  button.value?.focus()
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    open.value = false
+  },
+)
+</script>
+
+<template>
+  <div class="phone-menu">
+    <button
+      ref="button"
+      class="phone-menu__button"
+      type="button"
+      aria-controls="phone-menu"
+      :aria-expanded="open ? 'true' : 'false'"
+      :aria-label="open ? t('header.close') : t('header.menu')"
+      @click="open = !open"
+    >
+      <TvIcon :name="open ? 'close' : 'menu'" />
+    </button>
+
+    <div v-show="open" id="phone-menu" class="phone-menu__panel" @keydown.esc="close">
+      <nav class="phone-menu__links" :aria-label="t('header.menu')">
+        <NuxtLink v-for="link in main" :key="link.name" class="phone-menu__link" :to="localePath(link.name)">
+          {{ t(link.label) }}
+        </NuxtLink>
+      </nav>
+      <div class="phone-menu__foot">
+        <span class="phone-menu__label">{{ t('header.language') }}</span>
+        <div class="phone-menu__languages">
+          <NuxtLink
+            v-for="language in locales"
+            :key="language.code"
+            class="phone-menu__language"
+            :to="switchLocalePath(language.code)"
+            :hreflang="language.code"
+            :lang="language.code"
+            :aria-current="language.code === locale ? 'true' : undefined"
+          >
+            {{ language.name }}
+          </NuxtLink>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.phone-menu__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.phone-menu__panel {
+  position: fixed;
+  top: var(--site-header-height, 73px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 28px;
+  background: var(--tv-page);
+  border-top: 1px solid var(--tv-divider);
+  overflow-y: auto;
+  animation: phone-menu-in var(--tv-dur-enter) var(--tv-ease) both;
+}
+
+.phone-menu__links {
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  border-bottom: 1px solid var(--tv-divider);
+  color: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.phone-menu__link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--tv-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.phone-menu__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.phone-menu__label {
+  font-size: var(--tv-size-small);
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+
+.phone-menu__languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phone-menu__language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.phone-menu__language[aria-current='true'] {
+  background: var(--tv-text);
+  border-color: var(--tv-text);
+  color: var(--tv-page);
+}
+
+@keyframes phone-menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+</style>

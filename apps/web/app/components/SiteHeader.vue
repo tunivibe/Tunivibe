@@ -1,0 +1,182 @@
+<script setup lang="ts">
+import { TvIcon, TvLogo } from '@tunivibe/ui'
+
+const { t, locale, locales } = useI18n()
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+const { main } = useStoreLinks()
+</script>
+
+<template>
+  <header class="site-header">
+    <div class="site-header__in">
+      <PhoneMenu class="site-header__phone" />
+
+      <NuxtLink class="site-header__logo" :to="localePath('index')" :aria-label="t('header.home')">
+        <TvLogo :size="32" class="site-header__logo-text" />
+      </NuxtLink>
+
+      <nav class="site-header__nav" :aria-label="t('header.mainMenu')">
+        <NuxtLink v-for="link in main" :key="link.name" class="site-header__link" :to="localePath(link.name)">
+          {{ t(link.label) }}
+        </NuxtLink>
+      </nav>
+
+      <div class="site-header__tools">
+        <nav class="site-header__languages" :aria-label="t('header.language')">
+          <NuxtLink
+            v-for="language in locales"
+            :key="language.code"
+            class="site-header__language"
+            :to="switchLocalePath(language.code)"
+            :hreflang="language.code"
+            :lang="language.code"
+            :aria-label="language.name"
+            :aria-current="language.code === locale ? 'true' : undefined"
+          >
+            {{ language.code.toUpperCase() }}
+          </NuxtLink>
+        </nav>
+        <NuxtLink class="site-header__icon" :to="localePath('sac')" :aria-label="t('header.bag')">
+          <TvIcon name="bag" />
+        </NuxtLink>
+      </div>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+.site-header {
+  --site-header-height: 73px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--tv-page);
+  border-bottom: 1px solid var(--tv-divider);
+}
+
+.site-header__in {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px 32px;
+  max-width: var(--tv-content-width);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0 var(--tv-gutter);
+}
+
+.site-header__phone {
+  display: none;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.site-header__logo {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-header__nav {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px 32px;
+}
+
+.site-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+  transition: text-decoration-color var(--tv-dur-hover) var(--tv-ease);
+}
+
+.site-header__link:hover {
+  text-decoration-color: var(--tv-divider);
+}
+
+.site-header__link[aria-current='page'] {
+  text-decoration-color: var(--tv-accent);
+}
+
+.site-header__tools {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-header__languages {
+  display: flex;
+  margin-right: 8px;
+}
+
+.site-header__language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--tv-text-muted);
+  font-size: var(--tv-size-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header__language[aria-current='true'] {
+  color: var(--tv-text);
+}
+
+.site-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+}
+
+/* Below 940px wide the header switches to its phone layout. */
+@media (max-width: 940px) {
+  .site-header__phone {
+    display: block;
+  }
+
+  .site-header__nav,
+  .site-header__languages {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    --site-header-height: 61px;
+  }
+
+  .site-header__in {
+    gap: 8px 12px;
+    min-height: 60px;
+  }
+
+  /* The logo sets its size inline; on small phones the design uses 28px */
+  .site-header__logo-text {
+    font-size: 28px !important;
+  }
+}
+</style>

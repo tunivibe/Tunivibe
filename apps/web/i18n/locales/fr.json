@@ -10,5 +10,24 @@
     "terms": "Conditions de vente",
     "privacy": "Confidentialité",
     "bag": "Sac"
+  },
+  "header": {
+    "mainMenu": "Menu principal",
+    "menu": "Menu",
+    "close": "Fermer",
+    "bag": "Sac",
+    "language": "Langue",
+    "home": "TUNIVIBE, accueil"
+  },
+  "footer": {
+    "shop": "Boutique",
+    "help": "Aide",
+    "contact": "Contact",
+    "about": "[Phrase sur TUNIVIBE]",
+    "email": "[e-mail]",
+    "phone": "[téléphone]",
+    "instagram": "{'@'}[compte_instagram]",
+    "copyright": "© [ANNÉE] TUNIVIBE",
+    "legal": "Informations légales"
   }
 }

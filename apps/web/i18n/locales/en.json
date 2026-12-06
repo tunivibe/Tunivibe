@@ -10,5 +10,24 @@
     "terms": "Terms of sale",
     "privacy": "Privacy",
     "bag": "Bag"
+  },
+  "header": {
+    "mainMenu": "Main menu",
+    "menu": "Menu",
+    "close": "Close",
+    "bag": "Bag",
+    "language": "Language",
+    "home": "TUNIVIBE, home"
+  },
+  "footer": {
+    "shop": "Shop",
+    "help": "Help",
+    "contact": "Contact",
+    "about": "[About line]",
+    "email": "[email]",
+    "phone": "[phone]",
+    "instagram": "{'@'}[instagram_account]",
+    "copyright": "© [YEAR] TUNIVIBE",
+    "legal": "Legal information"
   }
 }
