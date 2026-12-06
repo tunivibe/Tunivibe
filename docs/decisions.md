@@ -145,8 +145,9 @@ The store is in French and English and opens in French. A hoodie's own texts (na
 
 - Every store page exists in both languages, at `tuni-vibe.com/fr/...` and `tuni-vibe.com/en/...`.
 - `tuni-vibe.com` itself sends visitors to `/fr/`, because the store opens in French.
+- Each language has its own words in addresses: `/fr/boutique` and `/en/shop`, `/fr/livraison` and `/en/delivery`. Hoodie pages use the hoodie's French name in both, since hoodie texts are French only ([D-015](#d-015--hoodie-texts-are-written-in-french-only)).
 - **Why:** every link shows its language, both languages work the same way, and a third language would just be another prefix.
-- **Gave up:** the shortest French links (`tuni-vibe.com/shop` instead of `tuni-vibe.com/fr/shop`).
+- **Gave up:** the shortest French links (without `/fr/`), and the simplicity of one address per page.
 
 ## D-017 · The light version is the default look
 
@@ -181,3 +182,25 @@ The order emails (and later the account and newsletter emails) are sent through 
 - **Why not from the server:** mail sent straight from a VPS often lands in spam.
 - **Sender:** `noreply@tuni-vibe.com`. Customers often answer order emails, so the emails carry a reply-to address that reaches a real inbox. Which address, and where that inbox is hosted, is still open (Brevo sends emails but doesn't receive them).
 - **What it means for the build:** the API sends emails through Brevo with a key kept on the server. `tuni-vibe.com` needs Brevo's DNS records (SPF, DKIM, DMARC) so emails are trusted. The dev site's emails go only to the team.
+
+## D-020 · The dashboard is in French only
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+[The design](brand.md#the-design) draws the dashboard in English. We build it in French only, with no language switch.
+
+- **Why:** the team writes every hoodie text in French ([D-015](#d-015--hoodie-texts-are-written-in-french-only)), so the whole tool is in one language.
+- **What it means for the build:** the dashboard's texts are written in French directly in its components; it needs no translation library.
+- **Gave up:** an English dashboard for team members who would prefer it.
+
+## D-021 · How the look and the languages are built
+
+**Date:** 2026-12-06 · **Decided by:** owner (one shared package), dev (the rest) · **Status:** Active
+
+- **One shared package, `@tunivibe/ui`** (`packages/ui`), used by the store and the dashboard: the colours and sizes as CSS variables, the fonts, the icons, and the shared building blocks (logo, icon, button). Each app keeps its own layouts.
+- **Styling:** CSS variables named by role (page, text, action...) and styles written inside each component. No UI library, because the design is fully custom. The dark version will only redefine the variables ([D-017](#d-017--the-light-version-is-the-default-look)).
+- **Fonts** are served from our own server, not loaded from Google: faster, and visitors' data isn't sent to Google.
+- **The store's languages** use Nuxt's official translation module, `@nuxtjs/i18n`, with one text file per language.
+- **Why one package:** the look is written once, so a change (or the dark version) happens in one place and the two apps can't drift apart.
+- **Gave up:** sharing only the colours (simpler at first, but every component written twice), and a ready-made UI library.
+- Details in [features/groundwork.md](features/groundwork.md).

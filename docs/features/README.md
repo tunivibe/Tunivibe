@@ -1,6 +1,6 @@
 # Features
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
 One file per feature. Each file grows with the feature, in three parts:
 

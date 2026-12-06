@@ -20,13 +20,14 @@ How TUNIVIBE looks and speaks. We use it to design the web store and the dashboa
 
 Every screen of the web store and the dashboard, in a dark and a light version, for computers and phones: [TUNIVIBE Design](https://claude.ai/artifact/C2pwobDknMtdH6BtRCHDzJ) on claude.ai (private to the owner's account). Its `DESIGN.md` file holds the detailed rules: layout, components, motion.
 
-The build follows the design, except in four places where the owner decided differently on 2026-12-06:
+The build follows the design, except in five places where the owner decided differently on 2026-12-06:
 
 | Topic | The design | What we build |
 |-------|------------|---------------|
 | The name in running text | "Tunivibe" (TUNIVIBE only in the logo) | TUNIVIBE everywhere ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)) |
 | Store language | Opens in English, French behind the switch | Opens in French, English behind the switch |
 | Hoodie texts | In English | In French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)) |
+| Dashboard language | English | French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)) |
 | Default look | Dark, with a light version of every screen | Light; the dark version comes in Phase 4 ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)) |
 
 Values in the design that are samples, not decisions: every `[PLACEHOLDER]`, the numbers, "Drop 001", the colours Black, White and Grey, the sizes S to XL, and the photos (stand-ins from Unsplash).
@@ -111,7 +112,7 @@ Nothing is invented: no reviews, numbers, quotes or hoodie lines. A fact we don'
 
 - **Store:** French and English. It opens in French; English is behind the language switch. *(decided)*
 - **Hoodie texts** (name, description, fit, care): French only, the same in both languages ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)). *(decided)*
-- **Dashboard:** English in the design. *(to confirm)*
+- **Dashboard:** French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)). *(decided)*
 - **The lines on the hoodies:** shown in Latin letters on the site, not in Arabic letters, at the founder's request noted in the design. Which language they are in is still open (see the [vision](vision.md#the-lines)).
 
 ### Words we use and words we avoid

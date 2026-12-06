@@ -24,6 +24,7 @@ Everything about the TUNIVIBE platform: why we build it, what it does, how it is
 |----------|-----------------|
 | [architecture.md](architecture.md) | How the apps, the API and the database fit together; tech stack |
 | [decisions.md](decisions.md) | Choices that are hard to undo, and why we made them |
+| [plans/](plans/) | Step-by-step build plans, one per feature being built (written after its design is approved) |
 | [modules/](modules/README.md) | One short page per code module: responsibility, limits, what to watch out for |
 
 **Generated from the code** (never edit by hand)
