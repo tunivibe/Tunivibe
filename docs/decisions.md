@@ -69,7 +69,7 @@ The owner first chose Vue + Vite, then switched to Nuxt.
 
 ## D-009 · Validation library left open
 
-**Date:** 2026-12-05 · **Decided by:** dev · **Status:** Open
+**Date:** 2026-12-05 · **Decided by:** dev · **Status:** Replaced by [D-023](#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)
 
 `class-validator` was installed and then removed. NestJS 12 also supports schema libraries such as Zod, whose rules could be shared with the store and the dashboard.
 
@@ -204,3 +204,21 @@ The order emails (and later the account and newsletter emails) are sent through 
 - **Why one package:** the look is written once, so a change (or the dark version) happens in one place and the two apps can't drift apart.
 - **Gave up:** sharing only the colours (simpler at first, but every component written twice), and a ready-made UI library.
 - Details in [features/groundwork.md](features/groundwork.md).
+
+## D-022 · Team sign-in uses tokens (JWT)
+
+**Date:** 2026-12-06 · **Decided by:** owner (tokens), dev (how they are kept safe) · **Status:** Active
+
+The dashboard's sign-in uses tokens rather than sessions looked up on each request.
+
+- **How they are kept safe:** a short access token (15 minutes) and a long refresh token (30 days, stored only as a hash and replaced at each use), both in cookies that page scripts can't read. Details in [features/team-sign-in.md](features/team-sign-in.md).
+- **What it means:** signing out ends the device's refresh token at once; an access token already given out stays valid until it expires, at most 15 minutes.
+- **Gave up:** sessions checked in the database on every request (the developer's suggestion), which end instantly everywhere.
+
+## D-023 · Data is checked with Zod schemas shared by the apps
+
+**Date:** 2026-12-06 · **Decided by:** dev · **Status:** Active · **Replaces:** [D-009](#d-009--validation-library-left-open)
+
+- Request data is checked with **Zod** schemas kept in a shared package, `@tunivibe/schemas`. The API checks every request body with them; the dashboard and the store use the same schemas in their forms, so a rule is written once.
+- **Why:** one rule for the form and the API, with types that follow.
+- **Gave up:** `class-validator` (the NestJS default), whose rules can't be shared with the two Vue apps.
