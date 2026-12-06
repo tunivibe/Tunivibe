@@ -81,6 +81,7 @@ watch(
         :key="section.name"
         class="phone__tab"
         :to="section.path"
+        :aria-current="route.meta.section === section.name ? 'page' : undefined"
       >
         <TvIcon :name="section.icon" :size="24" />
         {{ section.label }}
@@ -109,6 +110,7 @@ watch(
         :key="section.name"
         class="phone__row"
         :to="section.path"
+        :aria-current="route.meta.section === section.name ? 'page' : undefined"
       >
         <TvIcon :name="section.icon" :size="24" />
         {{ section.label }}

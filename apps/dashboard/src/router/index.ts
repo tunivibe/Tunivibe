@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
-import { sections } from '@/layout/sections'
+import { sections, type SectionName } from '@/layout/sections'
 import { onSignedOut } from '@/lib/api'
 import { useSessionStore } from '@/stores/session'
 
@@ -7,6 +7,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** The page's name, shown as its title and in the browser tab. */
     title?: string
+    /** The section it belongs to, marked in the menus. */
+    section?: SectionName
     /** Open without signing in (the sign-in pages). */
     public?: boolean
   }
@@ -25,9 +27,21 @@ export function createAppRouter(history: RouterHistory): Router {
       ...sections.map((section) => ({
         path: section.path,
         name: section.name,
-        component: () => import('@/views/EmptySection.vue'),
-        meta: { title: section.label },
+        component: section.name === 'hoodies' ? () => import('@/views/hoodies/HoodiesView.vue') : () => import('@/views/EmptySection.vue'),
+        meta: { title: section.label, section: section.name },
       })),
+      {
+        path: '/hoodies/nouveau',
+        name: 'hoodie-nouveau',
+        component: () => import('@/views/EmptySection.vue'),
+        meta: { title: 'Nouveau hoodie', section: 'hoodies' },
+      },
+      {
+        path: '/hoodies/:id',
+        name: 'hoodie',
+        component: () => import('@/views/EmptySection.vue'),
+        meta: { title: 'Hoodie', section: 'hoodies' },
+      },
       {
         path: '/connexion',
         name: 'connexion',

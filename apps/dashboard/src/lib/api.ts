@@ -24,7 +24,8 @@ function send(path: string, init: RequestInit = {}): Promise<Response> {
     credentials: 'include',
     headers: {
       accept: 'application/json',
-      ...(init.body ? { 'content-type': 'application/json' } : {}),
+      // For a file, the browser writes the content type itself
+      ...(init.body && !(init.body instanceof FormData) ? { 'content-type': 'application/json' } : {}),
       ...init.headers,
     },
   })

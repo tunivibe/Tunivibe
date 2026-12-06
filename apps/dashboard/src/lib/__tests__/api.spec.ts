@@ -57,6 +57,14 @@ describe('apiFetch', () => {
     expect(calls.filter((path) => path === '/auth/refresh')).toHaveLength(1)
   })
 
+  it('lets the browser describe a file being sent', async () => {
+    const { fetch } = fakeApi({ '/admin/photos': () => json(201, {}) })
+    await apiFetch('/admin/photos', { method: 'POST', body: new FormData() })
+    await apiFetch('/admin/photos', { method: 'POST', body: '{}' })
+    const types = fetch.mock.calls.map(([, init]) => new Headers(init!.headers).get('content-type'))
+    expect(types).toEqual([null, 'application/json'])
+  })
+
   it('never tries to renew while signing in', async () => {
     const { calls } = fakeApi({ '/auth/sign-in': () => json(401, { message: 'Invalid e-mail or password' }) })
     const error = await apiFetch('/auth/sign-in', { method: 'POST', body: '{}' }).catch((e: unknown) => e)

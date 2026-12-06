@@ -34,6 +34,13 @@ describe('SideMenu', () => {
     expect(w.find('a[aria-current="page"]').text()).toBe('Drops')
   })
 
+  it('keeps its section marked inside a hoodie', async () => {
+    for (const path of ['/hoodies/nouveau', '/hoodies/abc', '/hoodies?page=2']) {
+      const w = await mountAt(path)
+      expect(w.findAll('[aria-current="page"]').map((link) => link.text())).toEqual(['Hoodies'])
+    }
+  })
+
   it('opens the store in a new tab', async () => {
     vi.stubEnv('VITE_STORE_URL', 'https://tuni-vibe.com/fr/')
     const w = await mountAt('/drops')

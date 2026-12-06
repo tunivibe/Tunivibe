@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { TvIcon, TvLogo } from '@tunivibe/ui'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { sections, storeUrl } from './sections'
 
 const session = useSessionStore()
+const route = useRoute()
 const router = useRouter()
 
 async function signOut() {
@@ -27,6 +28,7 @@ async function signOut() {
           :key="section.name"
           class="side__link"
           :to="section.path"
+          :aria-current="route.meta.section === section.name ? 'page' : undefined"
         >
           <TvIcon :name="section.icon" :size="20" />
           {{ section.label }}
