@@ -1,10 +1,15 @@
+<script setup lang="ts">
+// While the phone menu covers the page, the keyboard stays in the menu
+const menuOpen = usePhoneMenuOpen()
+</script>
+
 <template>
   <div class="site">
     <SiteHeader />
-    <main class="site__main">
+    <main class="site__main" :inert="menuOpen || undefined">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter :inert="menuOpen || undefined" />
   </div>
 </template>
 

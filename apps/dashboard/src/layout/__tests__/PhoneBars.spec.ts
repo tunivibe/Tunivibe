@@ -53,6 +53,26 @@ describe('PhoneBars', () => {
     expect(document.activeElement).toBe(plus().element)
   })
 
+  it('closes Plus when choosing the section you are already on', async () => {
+    await plus().trigger('click')
+    const current = w.findAll('#plus-panel a').find((a) => a.text() === 'Commandes')!
+    await current.trigger('click')
+    expect(plus().attributes('aria-expanded')).toBe('false')
+  })
+
+  it('closes Plus with Escape wherever the focus is', async () => {
+    await plus().trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await w.vm.$nextTick()
+    expect(plus().attributes('aria-expanded')).toBe('false')
+  })
+
+  it('puts the Plus panel after the bottom bar, so Tab goes from Plus into the panel', () => {
+    const bar = w.get('[data-test="bottom-bar"]').element
+    const panel = w.get('#plus-panel').element
+    expect(bar.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('closes Plus after choosing a section', async () => {
     await plus().trigger('click')
     await router.push('/reglages')

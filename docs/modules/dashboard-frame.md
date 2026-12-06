@@ -18,4 +18,5 @@ The content of each section: Commandes, Hoodies, Drops and Réglages are empty u
 
 - The sections are listed once, in `src/layout/sections.ts`: add a section there (name, French label, address, icon) and the menu, the "Plus" panel and the router follow.
 - `/` and any unknown address go to `/commandes`.
+- `AdminLayout` shares whether the "Plus" panel is open with `PhoneBars` (`plusPanel.ts`), and makes the content `inert` while it is.
 - The dashboard is a single-page app with real addresses: on the server, every address must return `index.html` ([D-018](../decisions.md#d-018--how-the-platform-runs-on-the-server)).

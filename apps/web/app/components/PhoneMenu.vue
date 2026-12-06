@@ -7,14 +7,29 @@ const switchLocalePath = useSwitchLocalePath()
 const route = useRoute()
 const { main } = useStoreLinks()
 
-const open = ref(false)
+const open = usePhoneMenuOpen()
 const button = useTemplateRef<HTMLButtonElement>('button')
 
-async function close() {
+async function closeAndFocusButton() {
   open.value = false
   await nextTick()
   button.value?.focus()
 }
+
+/** Choosing any link closes the menu, even the page you are already on. */
+function closeOnLink(event: MouseEvent) {
+  if ((event.target as Element | null)?.closest('a')) open.value = false
+}
+
+/** Escape closes the menu wherever the focus is. */
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') void closeAndFocusButton()
+}
+
+watch(open, (isOpen) => {
+  if (isOpen) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
+})
 
 watch(
   () => route.fullPath,
@@ -22,10 +37,15 @@ watch(
     open.value = false
   },
 )
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  open.value = false
+})
 </script>
 
 <template>
-  <div class="phone-menu" @keydown.esc="open && close()">
+  <div class="phone-menu">
     <button
       ref="button"
       class="phone-menu__button"
@@ -38,7 +58,7 @@ watch(
       <TvIcon :name="open ? 'close' : 'menu'" />
     </button>
 
-    <div v-show="open" id="phone-menu" class="phone-menu__panel">
+    <div v-show="open" id="phone-menu" class="phone-menu__panel" @click="closeOnLink">
       <nav class="phone-menu__links" :aria-label="t('header.menu')">
         <NuxtLink v-for="link in main" :key="link.name" class="phone-menu__link" :to="localePath(link.name)">
           {{ t(link.label) }}

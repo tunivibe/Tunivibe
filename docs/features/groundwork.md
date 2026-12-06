@@ -68,7 +68,7 @@ Every Phase 1 feature (hoodies, shop, bag, checkout, orders) needs the same look
 
 - **Header:** sticky at the top of the page, 72px high plus a 1px divider line underneath, on the page colour (bone). The logo is centred, set at 32px (28px below 560px wide). It links to the home page in the current language.
 - **Header, computer:** the menu links on the left (Archivo 600, 16px, 32px apart; a grey underline on hover, a red underline on the current page); the language switch and the bag on the right.
-- **Below 940px wide** the header switches to its phone layout: the menu button on the left, the bag on the right; the links and the language switch move into the menu. Below 560px it is 60px high.
+- **Below 1080px wide** the header switches to its phone layout (the design's 940px leaves the French links no room): the menu button on the left, the bag on the right; the links and the language switch move into the menu. Below 560px it is 60px high.
 - **Phone menu:** it opens full screen under the header. The links are Archivo 600, 24px, each on a 64px row with a divider line; at the bottom, a "Langue" label and two 48px buttons, "Français" and "English" (the current one filled).
 - **The search and account icons** of the design are left out until their features (search in Phase 4, accounts in Phase 2), so the store never shows a button that does nothing. *(My call.)*
 - **The bag icon** links to the bag. Until the bag feature exists, it opens a placeholder page.
@@ -231,5 +231,6 @@ Nothing new. The dashboard is still open to anyone who can reach it until team s
   - The links to each page's other-language version use `@nuxtjs/i18n`'s own setting, `NUXT_PUBLIC_I18N_BASE_URL`, rather than a separate site address.
   - The dashboard switches to its phone layout below 900px wide (the design has no breakpoint for it).
   - The footer's Instagram, e-mail and phone are plain text while they are placeholders, so they are never links to nowhere.
-  - Escape closes the phone menus wherever the focus is inside them, including on the button that opened them (found by hand, now tested).
+  - The store's header switches to its phone layout below 1080px instead of 940px, so the French menu links never wrap onto two lines.
+  - While a phone menu is open, the page behind it can't be reached with the keyboard, Escape closes it wherever the focus is, and choosing any link closes it, even the page you are already on (found by hand and in review, now tested).
 - **Modules:** [ui](../modules/ui.md), [web-frame](../modules/web-frame.md), [dashboard-frame](../modules/dashboard-frame.md)

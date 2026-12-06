@@ -21,3 +21,5 @@ The content of the pages: each feature replaces its placeholder page (`Placehold
 - The menu and footer links are listed once, in `useStoreLinks()`.
 - `locale-redirect.ts` sends any address without `/fr/` or `/en/` to French; it skips Nuxt's own files, `/_i18n`, `/api` and files with an extension. A new internal path that must not be redirected goes in its list.
 - The search and account icons of the design come with their features (Phases 4 and 2), not before.
+- The header switches to its phone layout below 1080px: the French links need the room. Check a new menu link at that width in French.
+- Whether the phone menu is open is shared through `usePhoneMenuOpen()`, so the layout can make the page behind it `inert`.

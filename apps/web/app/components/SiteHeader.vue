@@ -98,6 +98,7 @@ const { main } = useStoreLinks()
   min-height: 44px;
   color: inherit;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 2px;
@@ -152,8 +153,8 @@ const { main } = useStoreLinks()
   color: inherit;
 }
 
-/* Below 940px wide the header switches to its phone layout. */
-@media (max-width: 940px) {
+/* Below 1080px wide the header switches to its phone layout: the French links need the room. */
+@media (max-width: 1080px) {
   .site-header__phone {
     display: block;
   }

@@ -1,21 +1,42 @@
 <script setup lang="ts">
 import { TvIcon, TvLogo } from '@tunivibe/ui'
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { usePlusOpen } from './plusPanel'
 import { sections, storeUrl } from './sections'
 
 const route = useRoute()
-const open = ref(false)
+const open = usePlusOpen()
 const plusButton = useTemplateRef<HTMLButtonElement>('plusButton')
 
 /** The bottom bar shows the two daily sections; "Plus" lists every section. */
 const barSections = sections.filter((section) => section.name === 'commandes' || section.name === 'hoodies')
 
-async function close() {
+async function closeAndFocusPlus() {
   open.value = false
   await nextTick()
   plusButton.value?.focus()
 }
+
+/** Choosing any link closes the panel, even the section you are already on. */
+function closeOnLink(event: MouseEvent) {
+  if ((event.target as Element | null)?.closest('a')) open.value = false
+}
+
+/** Escape closes the panel wherever the focus is. */
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') void closeAndFocusPlus()
+}
+
+watch(open, (isOpen) => {
+  if (isOpen) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  open.value = false
+})
 
 watch(
   () => route.fullPath,
@@ -26,7 +47,7 @@ watch(
 </script>
 
 <template>
-  <div class="phone" @keydown.esc="open && close()">
+  <div class="phone" @click="closeOnLink">
     <header class="phone__top">
       <RouterLink class="phone__logo" to="/commandes" aria-label="TUNIVIBE Admin, commandes">
         <TvLogo :size="28" />
@@ -34,26 +55,6 @@ watch(
       </RouterLink>
     </header>
 
-    <nav
-      v-show="open"
-      id="plus-panel"
-      class="phone__panel"
-      aria-label="Toutes les sections"
-    >
-      <RouterLink
-        v-for="section in sections"
-        :key="section.name"
-        class="phone__row"
-        :to="section.path"
-      >
-        <TvIcon :name="section.icon" :size="20" />
-        {{ section.label }}
-      </RouterLink>
-      <a class="phone__row" :href="storeUrl()" target="_blank" rel="noopener noreferrer">
-        <TvIcon name="external" :size="20" />
-        Voir la boutique
-      </a>
-    </nav>
 
     <nav class="phone__bar" data-test="bottom-bar" aria-label="Sections">
       <RouterLink
@@ -77,14 +78,39 @@ watch(
         Plus
       </button>
     </nav>
+
+    <nav
+      v-show="open"
+      id="plus-panel"
+      class="phone__panel"
+      aria-label="Toutes les sections"
+    >
+      <RouterLink
+        v-for="section in sections"
+        :key="section.name"
+        class="phone__row"
+        :to="section.path"
+      >
+        <TvIcon :name="section.icon" :size="20" />
+        {{ section.label }}
+      </RouterLink>
+      <a class="phone__row" :href="storeUrl()" target="_blank" rel="noopener noreferrer">
+        <TvIcon name="external" :size="20" />
+        Voir la boutique
+      </a>
+    </nav>
   </div>
 </template>
 
 <style scoped>
-.phone__top {
+/* The root sticks, not the bar: the bar's own parent is only as tall as the bar */
+.phone {
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.phone__top {
   display: flex;
   align-items: center;
   min-height: 60px;

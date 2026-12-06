@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import { provide, ref } from 'vue'
 import PhoneBars from './PhoneBars.vue'
+import { PLUS_OPEN } from './plusPanel'
 import SideMenu from './SideMenu.vue'
+
+// While the "Plus" panel covers the page, the keyboard stays in the panel
+const plusOpen = ref(false)
+provide(PLUS_OPEN, plusOpen)
 </script>
 
 <template>
   <div class="tv-dashboard admin">
     <SideMenu class="admin__side" />
     <PhoneBars class="admin__phone" />
-    <main class="admin__main">
+    <main class="admin__main" :inert="plusOpen || undefined">
       <div class="admin__in">
         <slot />
       </div>

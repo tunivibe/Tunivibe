@@ -1,6 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import PhoneMenu from '~/components/PhoneMenu.vue'
+import DefaultLayout from '~/layouts/default.vue'
 import SiteFooter from '~/components/SiteFooter.vue'
 import SiteHeader from '~/components/SiteHeader.vue'
 
@@ -54,6 +55,38 @@ describe('the phone menu, from its button', () => {
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(button.element)
     menu.unmount()
+  })
+})
+
+describe('the phone menu, while open', () => {
+  it('closes when choosing the page you are already on', async () => {
+    const menu = await mountSuspended(PhoneMenu, { route: '/fr/notre-histoire', attachTo: document.body })
+    const button = menu.get('button[aria-controls="phone-menu"]')
+    await button.trigger('click')
+    const current = menu.findAll('#phone-menu a').find((a) => a.text() === 'Notre histoire')!
+    await current.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    menu.unmount()
+  })
+
+  it('closes with Escape wherever the focus is', async () => {
+    const menu = await mountSuspended(PhoneMenu, { route: '/fr/', attachTo: document.body })
+    const button = menu.get('button[aria-controls="phone-menu"]')
+    await button.trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await menu.vm.$nextTick()
+    expect(button.attributes('aria-expanded')).toBe('false')
+    menu.unmount()
+  })
+
+  it('keeps the keyboard out of the page behind it', async () => {
+    const layout = await mountSuspended(DefaultLayout, { route: '/fr/', attachTo: document.body })
+    await layout.get('button[aria-controls="phone-menu"]').trigger('click')
+    expect(layout.get('main').attributes('inert')).toBeDefined()
+    expect(layout.get('footer').attributes('inert')).toBeDefined()
+    await layout.get('button[aria-controls="phone-menu"]').trigger('click')
+    expect(layout.get('main').attributes('inert')).toBeUndefined()
+    layout.unmount()
   })
 })
 
