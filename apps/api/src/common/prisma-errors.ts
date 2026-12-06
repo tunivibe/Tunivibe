@@ -11,3 +11,7 @@ export const isForeignKeyViolation = (error: unknown): boolean =>
 /** P2025: the row to change doesn't exist. */
 export const isNotFound = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
+
+/** P2034: two transactions got in each other's way, and this one was undone. */
+export const isWriteConflict = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034';

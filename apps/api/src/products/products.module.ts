@@ -3,10 +3,11 @@ import { AuthModule } from '../auth/auth.module.js';
 import { PhotosModule } from '../photos/photos.module.js';
 import { ProductsController } from './products.controller.js';
 import { ProductsService } from './products.service.js';
+import { SaveProduct } from './save-product.js';
 
 @Module({
   imports: [AuthModule, PhotosModule],
   controllers: [ProductsController],
-  providers: [ProductsService],
+  providers: [ProductsService, SaveProduct],
 })
 export class ProductsModule {}
