@@ -1,4 +1,4 @@
-// Prisma schema for the 3AFSA API: https://pris.ly/d/prisma-schema
+// Prisma schema for the TUNIVIBE API: https://pris.ly/d/prisma-schema
 //
 // Write a `///` comment above every model and field: it becomes the
 // description in docs/database.md, which is regenerated on `prisma generate`.
@@ -14,7 +14,7 @@ generator client {
 generator markdown {
   provider = "prisma-markdown"
   output   = "../../../docs/database.md"
-  title    = "3AFSA Database"
+  title    = "TUNIVIBE Database"
 }
 
 datasource db {

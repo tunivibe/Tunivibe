@@ -1,8 +1,8 @@
-# 3AFSA Documentation
+# TUNIVIBE Documentation
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
-Everything about the 3AFSA platform: why we build it, what it does, how it is built, and what comes next.
+Everything about the TUNIVIBE platform: why we build it, what it does, how it is built, and what comes next.
 
 ## Map
 
@@ -10,8 +10,8 @@ Everything about the 3AFSA platform: why we build it, what it does, how it is bu
 
 | Document | What it answers |
 |----------|-----------------|
-| [vision.md](vision.md) | Why 3AFSA exists, who it is for, what success looks like |
-| [brand.md](brand.md) | How 3AFSA looks and speaks: logo, colours, fonts, tone |
+| [vision.md](vision.md) | Why TUNIVIBE exists, who it is for, what success looks like |
+| [brand.md](brand.md) | How TUNIVIBE looks and speaks: logo, colours, fonts, tone |
 | [glossary.md](glossary.md) | The words we use for the business, with one meaning each |
 | [roadmap.md](roadmap.md) | Every feature, in what order, and its status |
 | [features/](features/README.md) | One file per feature: idea → design → what shipped |

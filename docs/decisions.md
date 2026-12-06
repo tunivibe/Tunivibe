@@ -4,7 +4,7 @@
 
 Choices that are hard to undo, with the reason behind each. Add a new entry at the bottom with the next number. If a decision changes, don't delete it: mark it `Replaced by D-0xx` and add the new one.
 
-Each entry says **who decided**: the **owner** (the 3AFSA owner) or **dev** (a technical call made while building, open to change).
+Each entry says **who decided**: the **owner** (the TUNIVIBE owner) or **dev** (a technical call made while building, open to change).
 
 ---
 
@@ -90,7 +90,7 @@ The owner first chose Vue + Vite, then switched to Nuxt.
 
 **Date:** 2026-12-05 · **Decided by:** owner · **Status:** Active
 
-3AFSA sells and delivers only inside Tunisia at launch.
+TUNIVIBE sells and delivers only inside Tunisia at launch.
 
 - **Why:** cash on delivery is a local habit, and one market means one currency, one delivery courier and one card payment provider. It is the simplest launch.
 - **What it means for the build:**
@@ -111,3 +111,11 @@ The owner first chose Vue + Vite, then switched to Nuxt.
   - Nobody commits straight to `production`. An urgent fix to the live site branches from `production`, and is merged into both `production` and `develop`.
 - **Why:** the live shop stays stable while new work is built and tested on `develop`.
 - **Gave up:** the simpler one-branch setup, where everything goes straight to `main`.
+
+## D-013 · The brand is called TUNIVIBE
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+The brand was first called 3AFSA (عفسة). The owner changed its name to **TUNIVIBE**.
+
+- **What changed:** the docs, the page titles of the store and the dashboard, and the API reference say TUNIVIBE. In the code, the packages are named `@tunivibe/api`, `@tunivibe/web` and `@tunivibe/dashboard`, the local database and its Docker project are named `tunivibe`, and the project folder is `TunivibePlatform`.

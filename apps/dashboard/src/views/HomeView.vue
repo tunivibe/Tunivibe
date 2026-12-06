@@ -18,7 +18,7 @@ onMounted(async () => {
 
 <template>
   <main>
-    <h1>3AFSA Dashboard</h1>
+    <h1>TUNIVIBE Dashboard</h1>
     <p>Admin dashboard: environment ready.</p>
     <p v-if="health">API: {{ health.status }} · database: {{ health.database }}</p>
     <p v-else-if="failed">API not reachable at {{ apiBase }}</p>

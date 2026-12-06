@@ -10,7 +10,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: '3AFSA',
+      title: 'TUNIVIBE',
       htmlAttrs: { lang: 'en' },
     },
   },

@@ -29,8 +29,8 @@ export function configureApp(app: INestApplication): void {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder()
-        .setTitle('3AFSA API')
-        .setDescription('REST API behind the 3AFSA web store and dashboard.')
+        .setTitle('TUNIVIBE API')
+        .setDescription('REST API behind the TUNIVIBE web store and dashboard.')
         .setVersion('0.1.0')
         .build(),
     );

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base URL of the 3AFSA API, e.g. http://localhost:4000/api */
+  /** Base URL of the TUNIVIBE API, e.g. http://localhost:4000/api */
   readonly VITE_API_BASE_URL?: string
 }
 

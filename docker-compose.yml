@@ -1,13 +1,13 @@
-name: 3afsa
+name: tunivibe
 
 services:
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-aafsa}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aafsa_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-aafsa}
+      POSTGRES_USER: ${POSTGRES_USER:-tunivibe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tunivibe_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-tunivibe}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:

@@ -28,7 +28,7 @@ describe('API (e2e)', () => {
 
   it('GET /api/docs-json serves the API reference', async () => {
     const res = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
-    expect(res.body.info.title).toBe('3AFSA API');
+    expect(res.body.info.title).toBe('TUNIVIBE API');
     expect(res.body.paths).toHaveProperty('/api/health');
   });
 

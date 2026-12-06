@@ -11,7 +11,7 @@ const { data: health, error } = await useFetch<{ status: string; database: strin
 
 <template>
   <main>
-    <h1>3AFSA</h1>
+    <h1>TUNIVIBE</h1>
     <p>Web store: environment ready.</p>
     <p v-if="health">API: {{ health.status }} · database: {{ health.database }}</p>
     <p v-else-if="error">API not reachable at {{ apiBase }}</p>

@@ -1,7 +1,7 @@
 {
-  "name": "@3afsa/api",
+  "name": "@tunivibe/api",
   "version": "0.0.1",
-  "description": "3AFSA REST API (NestJS + PostgreSQL)",
+  "description": "TUNIVIBE REST API (NestJS + PostgreSQL)",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

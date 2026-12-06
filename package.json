@@ -1,23 +1,23 @@
 {
-  "name": "3afsa-platform",
+  "name": "tunivibe-platform",
   "private": true,
-  "description": "3AFSA clothing brand platform: API, web store and admin dashboard",
+  "description": "TUNIVIBE clothing brand platform: API, web store and admin dashboard",
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=26"
   },
   "scripts": {
     "dev": "turbo run dev",
-    "dev:api": "turbo run dev --filter=@3afsa/api",
-    "dev:web": "turbo run dev --filter=@3afsa/web",
-    "dev:dashboard": "turbo run dev --filter=@3afsa/dashboard",
+    "dev:api": "turbo run dev --filter=@tunivibe/api",
+    "dev:web": "turbo run dev --filter=@tunivibe/web",
+    "dev:dashboard": "turbo run dev --filter=@tunivibe/dashboard",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
-    "db:migrate": "pnpm --filter @3afsa/api exec prisma migrate dev",
-    "db:studio": "pnpm --filter @3afsa/api exec prisma studio"
+    "db:migrate": "pnpm --filter @tunivibe/api exec prisma migrate dev",
+    "db:studio": "pnpm --filter @tunivibe/api exec prisma studio"
   },
   "devDependencies": {
     "turbo": "^2.11.13"

@@ -1,6 +1,6 @@
 # API: Core
 
-> **Location:** `apps/api/src/main.ts`, `src/app.setup.ts`, `src/app.module.ts` · **Last updated:** 2026-12-05
+> **Location:** `apps/api/src/main.ts`, `src/app.setup.ts`, `src/app.module.ts` · **Last updated:** 2026-12-06
 
 ## Responsible for
 
@@ -25,4 +25,4 @@ Any business logic. Each feature gets its own module.
 - **New settings go in `app.setup.ts`, not `main.ts`.** The end-to-end tests call `configureApp()`, so the tests and the real API stay the same.
 - **Imports end in `.js`** (for example `./app.module.js`) even though the files are `.ts`: the API uses ES modules.
 - **The Swagger build plugin** documents request and response classes in `*.dto.ts` files automatically. Add `/** ... */` comments above fields and they show up in `/api/docs`.
-- **To add a module:** `pnpm --filter @3afsa/api exec nest g resource <name>`, then write its page here in `docs/modules/`.
+- **To add a module:** `pnpm --filter @tunivibe/api exec nest g resource <name>`, then write its page here in `docs/modules/`.

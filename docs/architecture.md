@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
 ## Overview
 
@@ -29,7 +29,7 @@ flowchart LR
 ## Repository layout
 
 ```
-AafsaPlatform/
+TunivibePlatform/
 ├── apps/
 │   ├── api/                 NestJS API
 │   │   ├── prisma/          database schema (schema.prisma) and migrations

@@ -1,6 +1,6 @@
-# 3AFSA Platform
+# TUNIVIBE Platform
 
-The 3AFSA clothing brand platform, in one repository:
+The TUNIVIBE clothing brand platform, in one repository:
 
 | App | Folder | Stack | Dev URL |
 |-----|--------|-------|---------|

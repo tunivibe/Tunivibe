@@ -1,17 +1,17 @@
 # Glossary
 
 > **Status:** Draft. Terms marked *Proposed* are to confirm; *Decided* terms come from the founder's [vision](vision.md).
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
-The words we use for the 3AFSA business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
+The words we use for the TUNIVIBE business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
 
 ## Platform
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **3AFSA** (عفسة) | The Tunisian streetwear brand. Always written in capitals in Latin letters. | | Decided |
-| **Web store** | 3AFSA's own online shop, where customers buy hoodies. In French and English. | `apps/web` | Decided |
-| **Dashboard** | The website where the 3AFSA team confirms orders, manages hoodies and stock, and answers customers. | `apps/dashboard` | Decided |
+| **TUNIVIBE** | The Tunisian streetwear brand. Always written in capitals. It was first called 3AFSA (عفسة); that name is no longer used ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)). | | Decided |
+| **Web store** | TUNIVIBE's own online shop, where customers buy hoodies. In French and English. | `apps/web` | Decided |
+| **Dashboard** | The website where the TUNIVIBE team confirms orders, manages hoodies and stock, and answers customers. | `apps/dashboard` | Decided |
 | **API** | The backend that the web store and the dashboard both talk to. | `apps/api` | Decided |
 
 ## People
@@ -19,13 +19,13 @@ The words we use for the 3AFSA business, with one fixed meaning each. Use these 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
 | **Customer** | A person who shops on the web store. | `Customer` | Proposed |
-| **Admin** | A member of the 3AFSA team who uses the dashboard. | `Admin` | Proposed |
+| **Admin** | A member of the TUNIVIBE team who uses the dashboard. | `Admin` | Proposed |
 
 ## Hoodies and drops
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Hoodie** | The only kind of clothing 3AFSA sells at launch, for men and women. | | Decided |
+| **Hoodie** | The only kind of clothing TUNIVIBE sells at launch, for men and women. | | Decided |
 | **Line** | The text a hoodie carries: a lyric, a punchline or a quote. | to decide | Decided (term) |
 | **Drop** | A release of new hoodies. What exactly it includes (date, number of designs, limited pieces) is still open. | `Drop` | Decided (term) |
 | **Product** | One hoodie design as shown in the store: its line, name, photos and price. | `Product` | Proposed |

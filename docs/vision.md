@@ -1,19 +1,19 @@
 # Vision
 
 > **Status:** Draft. The founder's description is in; the open questions are below.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
 ## In the founder's words
 
 > 3AFSA (عفسة) is a Tunisian streetwear brand that puts the words of the street and the rap scene on hoodies. Every hoodie carries a line: a lyric, a punchline or a quote, sometimes deep, sometimes light. It is made for young people aged 15 to 28 who want to wear what they feel, at a mid-range price. The brand starts with hoodies for men and women, released in drops, and sells them through its own online shop in French and English, where customers can pay on delivery or by card. Behind the shop, an admin dashboard lets the team confirm orders, manage hoodies and stock, and answer customers. No blueprint, just 3afsa.
 
-**Tagline:** *No blueprint, just 3afsa.*
+*Written when the brand was still called 3AFSA. It is now called **TUNIVIBE** ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)), and the tagline at the end, *No blueprint, just 3afsa.*, has been dropped.*
 
 ## What is decided
 
 ### The brand
 
-- 3AFSA (عفسة) is a **Tunisian streetwear brand**.
+- **TUNIVIBE** is a **Tunisian streetwear brand**. It was first called 3AFSA (عفسة) ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)).
 - It puts **the words of the street and the rap scene** on hoodies. Every hoodie carries **a line**: a lyric, a punchline or a quote, sometimes deep, sometimes light.
 - More in [brand.md](brand.md).
 
@@ -33,7 +33,7 @@
 
 ### The web store
 
-- 3AFSA's **own online shop**: a website, not a mobile app.
+- TUNIVIBE's **own online shop**: a website, not a mobile app.
 - In **French and English**.
 - Customers pay **on delivery (cash)** or **by card**.
 
@@ -56,7 +56,7 @@ The team uses it to:
 ### Card payment
 
 - Which Tunisian card payment provider? Candidates to compare include Konnect, Flouci, Paymee and ClicToPay.
-- Most providers require a registered business and a Tunisian bank account. Is 3AFSA registered yet?
+- Most providers require a registered business and a Tunisian bank account. Is TUNIVIBE registered yet?
 
 ### The lines
 
@@ -77,7 +77,7 @@ The team uses it to:
 
 ### Customer service
 
-- Where do customers contact 3AFSA: in the shop, on WhatsApp, on Instagram, by email?
+- Where do customers contact TUNIVIBE: in the shop, on WhatsApp, on Instagram, by email?
 
 ### Success and timing
 
