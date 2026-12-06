@@ -45,6 +45,18 @@ describe('the phone menu', () => {
   })
 })
 
+describe('the phone menu, from its button', () => {
+  it('closes with Escape while the focus is still on the menu button', async () => {
+    const menu = await mountSuspended(PhoneMenu, { route: '/fr/', attachTo: document.body })
+    const button = menu.get('button[aria-controls="phone-menu"]')
+    await button.trigger('click')
+    await button.trigger('keydown', { key: 'Escape' })
+    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(button.element)
+    menu.unmount()
+  })
+})
+
 describe('the store footer', () => {
   it('lists the help and legal links', async () => {
     const footer = await mountSuspended(SiteFooter, { route: '/fr/' })

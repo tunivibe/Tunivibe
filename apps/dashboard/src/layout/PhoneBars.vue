@@ -26,7 +26,7 @@ watch(
 </script>
 
 <template>
-  <div class="phone">
+  <div class="phone" @keydown.esc="open && close()">
     <header class="phone__top">
       <RouterLink class="phone__logo" to="/commandes" aria-label="TUNIVIBE Admin, commandes">
         <TvLogo :size="28" />
@@ -39,7 +39,6 @@ watch(
       id="plus-panel"
       class="phone__panel"
       aria-label="Toutes les sections"
-      @keydown.esc="close"
     >
       <RouterLink
         v-for="section in sections"

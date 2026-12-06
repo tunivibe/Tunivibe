@@ -46,6 +46,13 @@ describe('PhoneBars', () => {
     expect(document.activeElement).toBe(plus().element)
   })
 
+  it('closes Plus with Escape while the focus is still on the Plus button', async () => {
+    await plus().trigger('click')
+    await plus().trigger('keydown', { key: 'Escape' })
+    expect(plus().attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(plus().element)
+  })
+
   it('closes Plus after choosing a section', async () => {
     await plus().trigger('click')
     await router.push('/reglages')

@@ -25,7 +25,7 @@ watch(
 </script>
 
 <template>
-  <div class="phone-menu">
+  <div class="phone-menu" @keydown.esc="open && close()">
     <button
       ref="button"
       class="phone-menu__button"
@@ -38,7 +38,7 @@ watch(
       <TvIcon :name="open ? 'close' : 'menu'" />
     </button>
 
-    <div v-show="open" id="phone-menu" class="phone-menu__panel" @keydown.esc="close">
+    <div v-show="open" id="phone-menu" class="phone-menu__panel">
       <nav class="phone-menu__links" :aria-label="t('header.menu')">
         <NuxtLink v-for="link in main" :key="link.name" class="phone-menu__link" :to="localePath(link.name)">
           {{ t(link.label) }}

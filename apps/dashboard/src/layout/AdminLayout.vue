@@ -38,7 +38,7 @@ import SideMenu from './SideMenu.vue'
 /* Below 900px wide the dashboard switches to its phone layout. */
 @media (max-width: 900px) {
   .admin {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
 
   .admin__side {
