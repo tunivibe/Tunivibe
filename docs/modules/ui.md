@@ -1,0 +1,23 @@
+# Shared: the look (`@tunivibe/ui`)
+
+> **Location:** `packages/ui/` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-06
+
+## Responsible for
+
+The TUNIVIBE look shared by the store and the dashboard: the colours and sizes as CSS variables (`tokens.css`, plus the dashboard's overrides in `dashboard.css`), the fonts (`fonts.css`), the icons, and the shared building blocks `TvLogo`, `TvIcon` and `TvButton`.
+
+## Not responsible for
+
+Page layouts, headers, menus and texts: each app owns its own. Translations live in the store.
+
+## Depends on
+
+Vue (peer dependency) and the Fontsource packages, which serve the fonts from our own server ([D-021](../decisions.md#d-021--how-the-look-and-the-languages-are-built)).
+
+## Watch out for
+
+- The apps use the package as source: Nuxt lists it under `build.transpile`, Vite compiles it directly. There is no build step.
+- CSS variables are named by role (`--tv-page`, `--tv-text`, `--tv-action`...), not by colour, so the dark version (Phase 4) only redefines their values. Use the variables, never the hex codes, in the apps.
+- The icons are copied from the design ([the icon shapes](../features/groundwork.md#the-icon-shapes)); add a new one in `src/icons.ts`, drawn on the same 24px grid.
+- `TvLogo` sets its font size inline (never under 22px). To change it with a media query, the app's CSS needs `!important`.
+- `TvButton` renders the component passed in `as` (for example `NuxtLink` or `RouterLink`) with the other attributes, a link when given `href`, otherwise a button.

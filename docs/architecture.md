@@ -38,7 +38,9 @@ TunivibePlatform/
 │   ├── web/                 Nuxt web store
 │   │   └── app/             pages, components, layouts
 │   └── dashboard/           Vue + Vite admin dashboard
-│       └── src/             views, router, stores, lib
+│       └── src/             layout, views, router
+├── packages/
+│   └── ui/                  the shared look: colours, fonts, icons, logo, button
 ├── docs/                    this documentation
 ├── docker-compose.yml       local PostgreSQL
 ├── package.json             root scripts (dev, build, lint, test, db:*)
@@ -61,12 +63,15 @@ Versions installed on 2026-12-05.
 | Vue Router | 5.6 | Dashboard routing (Nuxt uses its own file-based routing) |
 | Pinia | 4.1 | State (bag, user session, ...) in store and dashboard |
 | Vite | 8.4 | Dashboard build and dev server |
+| @nuxtjs/i18n | 10.8 | The store in French and English ([D-021](decisions.md#d-021--how-the-look-and-the-languages-are-built)) |
+| Fontsource | 5.3 | The fonts, served from our own server |
 | NestJS | 12.6 | API framework |
 | Prisma | 7.10 | Database access and migrations |
 | @nestjs/swagger | 12.1 | Live API reference at `/api/docs` |
 | prisma-markdown | 4.0 | Generates the database diagram in [database.md](database.md) |
 | PostgreSQL | 18.7 | Database |
-| Vitest | 4.1 | Unit tests (API and dashboard) |
+| Vitest | 4.1 | Tests (API, dashboard, `@tunivibe/ui`, store) |
+| @nuxt/test-utils | 4.4 | The store's tests, in a real Nuxt app |
 | ESLint / oxlint | 10.16 / 1.82 | Linting |
 
 ## How the apps talk to the API
@@ -88,6 +93,8 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 | API | `CORS_ORIGINS` | Browser addresses allowed to call the API, comma-separated | `http://localhost:3000,http://localhost:5173` |
 | Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
 | Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
+| Web store | `NUXT_PUBLIC_I18N_BASE_URL` | The store's own address, used in the links to each page's other-language version | `http://localhost:3000` |
+| Dashboard | `VITE_STORE_URL` | The store's address, opened by "Voir la boutique" | `http://localhost:3000/fr/` |
 
 On the server, the [addresses](#hosting) give these values:
 
@@ -96,6 +103,8 @@ On the server, the [addresses](#hosting) give these values:
 | API | `CORS_ORIGINS` | `https://tuni-vibe.com,https://admin.tuni-vibe.com` | `https://dev.tuni-vibe.com,https://admin.dev.tuni-vibe.com` |
 | Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 | Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
+| Web store | `NUXT_PUBLIC_I18N_BASE_URL` | `https://tuni-vibe.com` | `https://dev.tuni-vibe.com` |
+| Dashboard | `VITE_STORE_URL` | `https://tuni-vibe.com/fr/` | `https://dev.tuni-vibe.com/fr/` |
 
 ## Database
 

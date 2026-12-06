@@ -23,10 +23,16 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 
 | Module | Location | Responsible for |
 |--------|----------|-----------------|
-| Home page *(placeholder)* | `app/pages/index.vue` | Shows the API status until the real store is designed |
+| [Frame and languages](web-frame.md) | `app/layouts/`, `app/components/`, `i18n/`, `server/middleware/` | The header, phone menu and footer; the store in French and English |
 
 ## Dashboard (`apps/dashboard`)
 
 | Module | Location | Responsible for |
 |--------|----------|-----------------|
-| Home page *(placeholder)* | `src/views/HomeView.vue`, `src/lib/api.ts` | Shows the API status until the real dashboard is designed |
+| [Frame](dashboard-frame.md) | `src/layout/`, `src/router/` | The side menu, the phone bars and the sections |
+
+## Shared packages (`packages/`)
+
+| Module | Location | Responsible for |
+|--------|----------|-----------------|
+| [The look](ui.md) | `packages/ui/` | Colours, fonts, icons, logo and button, shared by both apps |

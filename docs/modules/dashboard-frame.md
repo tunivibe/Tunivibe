@@ -1,0 +1,21 @@
+# Dashboard: frame
+
+> **Location:** `apps/dashboard/src/layout/`, `src/router/index.ts`, `src/views/EmptySection.vue` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-06
+
+## Responsible for
+
+The frame of the dashboard, in French ([D-020](../decisions.md#d-020--the-dashboard-is-in-french-only)): the side menu on a computer, the top bar, bottom bar and "Plus" panel on a phone (below 900px wide), the sections and their addresses.
+
+## Not responsible for
+
+The content of each section: Commandes, Hoodies, Drops and Réglages are empty until their features are built. Signing in comes with the team sign-in feature.
+
+## Depends on
+
+`@tunivibe/ui`, Vue Router. `VITE_STORE_URL` is the store address opened by "Voir la boutique".
+
+## Watch out for
+
+- The sections are listed once, in `src/layout/sections.ts`: add a section there (name, French label, address, icon) and the menu, the "Plus" panel and the router follow.
+- `/` and any unknown address go to `/commandes`.
+- The dashboard is a single-page app with real addresses: on the server, every address must return `index.html` ([D-018](../decisions.md#d-018--how-the-platform-runs-on-the-server)).

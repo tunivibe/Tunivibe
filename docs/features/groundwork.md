@@ -226,6 +226,10 @@ Nothing new. The dashboard is still open to anyone who can reach it until team s
 
 *Fill in when the feature is done.*
 
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-06 (branch `feature/groundwork`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - The links to each page's other-language version use `@nuxtjs/i18n`'s own setting, `NUXT_PUBLIC_I18N_BASE_URL`, rather than a separate site address.
+  - The dashboard switches to its phone layout below 900px wide (the design has no breakpoint for it).
+  - The footer's Instagram, e-mail and phone are plain text while they are placeholders, so they are never links to nowhere.
+  - Escape closes the phone menus wherever the focus is inside them, including on the button that opened them (found by hand, now tested).
+- **Modules:** [ui](../modules/ui.md), [web-frame](../modules/web-frame.md), [dashboard-frame](../modules/dashboard-frame.md)
