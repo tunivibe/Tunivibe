@@ -129,3 +129,12 @@ The brand was first called 3AFSA (عفسة). The owner changed its name to **TUN
 - **Server:** a Contabo Cloud VPS 4. The store, the dashboard, the API and the database all run on it.
 - **What it means:** we look after the server ourselves: security updates, HTTPS certificates, restarts and database backups. Each release (`develop` merged into `production`, [D-012](#d-012--two-long-lived-branches-production-and-develop)) has to be deployed to it.
 - **Gave up:** managed hosting, where the provider runs the servers and the database for us.
+
+## D-015 · Hoodie texts are written in French only
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+The store is in French and English and opens in French. A hoodie's own texts (name, description, fit and care) are written once, in French, and shown the same whichever language the customer picks. The line stays as it is printed on the hoodie.
+
+- **What it means for the build:** each hoodie text is one field in the database, not one per language. The dashboard's hoodie form has no language switch. Site pages (home, Our story, help, legal) are still in both languages.
+- **Gave up:** hoodie texts in English. A customer reading the store in English sees them in French.

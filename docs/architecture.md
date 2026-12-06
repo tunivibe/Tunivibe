@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
     customer([Customer's browser]) --> web["Web store<br/>Nuxt · port 3000"]
-    admin([Admin's browser]) --> dash["Dashboard<br/>Vue + Vite · port 5173"]
+    team([Team member's browser]) --> dash["Dashboard<br/>Vue + Vite · port 5173"]
     web -- "HTTP / JSON" --> api["API<br/>NestJS · port 4000"]
     dash -- "HTTP / JSON" --> api
     api -- "Prisma" --> db[("PostgreSQL 18")]
@@ -59,7 +59,7 @@ Versions installed on 2026-12-05.
 | Nuxt | 4.7 | Web store |
 | Vue | 3.5 | Web store and dashboard |
 | Vue Router | 5.6 | Dashboard routing (Nuxt uses its own file-based routing) |
-| Pinia | 4.1 | State (cart, user session, ...) in store and dashboard |
+| Pinia | 4.1 | State (bag, user session, ...) in store and dashboard |
 | Vite | 8.4 | Dashboard build and dev server |
 | NestJS | 12.6 | API framework |
 | Prisma | 7.10 | Database access and migrations |
@@ -121,13 +121,13 @@ On the server, the [addresses](#hosting) give these values:
 
 These will become entries in [decisions.md](decisions.md) when we choose:
 
-- How customers and admins sign in (authentication and roles)
+- How customers and team members sign in (authentication), and what each team role may do
 - How request data is validated, and whether the store, dashboard and API share types
 - Styling and UI components for the store and the dashboard
 - Where product images are stored
 - The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
-- How the store handles its two languages (French and English: translation library, URLs per language)
+- How the store handles its two languages (French first, then English: translation library, URLs per language)
 - How the apps run on the server, and how a release on `production` gets there (deployment)
 - How the database is backed up
 
-Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English ([vision](vision.md)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).

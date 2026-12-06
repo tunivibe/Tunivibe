@@ -1,6 +1,6 @@
 # Glossary
 
-> **Status:** Draft. Terms marked *Proposed* are to confirm; *Decided* terms come from the founder's [vision](vision.md).
+> **Status:** Draft. *Decided* terms come from the founder ([vision](vision.md), [decisions](decisions.md)). *Design* terms come from [the design](brand.md#the-design) and hold unless the owner changes them. *Proposed* terms are to confirm.
 > **Last updated:** 2026-12-06
 
 The words we use for the TUNIVIBE business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
@@ -10,7 +10,7 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
 | **TUNIVIBE** | The Tunisian streetwear brand. Always written in capitals. It was first called 3AFSA (عفسة); that name is no longer used ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)). | | Decided |
-| **Web store** | TUNIVIBE's own online shop, where customers buy hoodies. In French and English. | `apps/web` | Decided |
+| **Web store** | TUNIVIBE's own online shop, where customers buy hoodies. In French and English; it opens in French. | `apps/web` | Decided |
 | **Dashboard** | The website where the TUNIVIBE team confirms orders, manages hoodies and stock, and answers customers. | `apps/dashboard` | Decided |
 | **API** | The backend that the web store and the dashboard both talk to. | `apps/api` | Decided |
 
@@ -18,34 +18,61 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Customer** | A person who shops on the web store. | `Customer` | Proposed |
-| **Admin** | A member of the TUNIVIBE team who uses the dashboard. | `Admin` | Proposed |
+| **Customer** | A person who buys on the web store, with or without an account. | `Customer` | Design |
+| **Guest** | A customer who orders without an account. Checking out never requires one. | a `Customer` without an account | Design |
+| **Team member** | A member of the TUNIVIBE team who uses the dashboard. Replaces the word "admin". | `TeamMember` | Design |
+| **Role** | What a team member may do in the dashboard: Owner, Orders only, Orders and products, or Everything. Which screens each role opens is still open. | `TeamMember.role` | Design |
 
 ## Hoodies and drops
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Hoodie** | The only kind of clothing TUNIVIBE sells at launch, for men and women. | | Decided |
-| **Line** | The text a hoodie carries: a lyric, a punchline or a quote. | to decide | Decided (term) |
-| **Drop** | A release of new hoodies. What exactly it includes (date, number of designs, limited pieces) is still open. | `Drop` | Decided (term) |
-| **Product** | One hoodie design as shown in the store: its line, name, photos and price. | `Product` | Proposed |
-| **Variant** | One version of a product a customer can buy: a size and a colour (and maybe a men's or women's cut). | `Variant` | Proposed |
+| **Hoodie** | The only kind of clothing TUNIVIBE sells at launch. Each hoodie is either for men or for women. | | Decided (for men and women), Design (one or the other) |
+| **Line** | The text some hoodies carry: a lyric, a punchline or a quote. Not every hoodie has one. | to decide | Decided |
+| **Line source** | Where a line comes from: the song, the artist or the street. Shown under the line. | to decide | Design |
+| **Drop** | A group of hoodies released together on a release date. A drop is Planned, Live or Ended; the live drop is the one on the home page. How many hoodies and pieces a drop has is still open. | `Drop` | Design |
+| **Product** | One hoodie as shown in the store: its name, line (if it has one), photos, price, description, and whether it is for men or for women. Its texts are in French only. It is Live, or a Draft hidden from customers. | `Product` | Design |
+| **Variant** | One colour and one size of a product, with its own stock. | `Variant` | Design |
 | **SKU** | The unique code of a variant, used to count stock. | `Variant.sku` | Proposed |
-| **Stock** | How many units of a variant are available to sell. | `Variant.stock` | Proposed |
+| **Stock** | How many pieces of a variant are left. At 0 the size is sold out; a product is sold out when all its variants are at 0. | `Variant.stock` | Design |
+| **Low stock** | A size with few pieces left, shown in red in the dashboard. The threshold is still to choose (the design shows 3 or fewer). | | Design |
 
 ## Orders and payment
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Cart** | The variants a customer has picked but not ordered yet. | `Cart` | Proposed |
-| **Order** | What a customer buys in one checkout: the variants, quantities and prices, the delivery address, and how they pay. | `Order` | Proposed |
+| **Bag** | The pieces a customer has picked but not ordered yet. Replaces the word "cart". | `Bag` | Design |
+| **Order** | What a customer buys in one checkout: the variants, quantities and prices, the delivery address, and how they pay. Each order has a number and a [status](#order-statuses). | `Order` | Design |
 | **Price** | What a variant costs, in Tunisian dinars (TND). Stored as whole millimes: 1 TND = 1,000 millimes, so `25.500 TND` is `25500`. | integer, millimes | Decided (TND), Proposed (storage) |
-| **Cash on delivery** | The customer pays in cash when the order arrives. | | Decided |
+| **Cash on delivery** | The customer pays in cash when the parcel arrives. Called "Pay on delivery" in the store. | | Decided |
 | **Card payment** | The customer pays online with a bank card. | | Decided |
-| **Order confirmation** | An admin checks a new order before it is prepared and shipped. What the check involves is still open. | | Decided (term) |
+| **Order confirmation** | A team member calls the customer, then confirms the order before it is prepared. Only orders paid on delivery need it; orders paid by card go straight to Being prepared. | | Design |
+| **Refused parcel** | A parcel the customer does not accept at the door. Counted for each customer, so the team can call people who often refuse before confirming. | | Design |
+| **Delivery company** | The courier that carries a parcel. Picked for each order in the dashboard; its tracking number is typed in by hand at handover. Which companies we use is still open. | | Design |
+| **Delivery area** | A part of Tunisia with its own delivery time and price, set in the dashboard. Delivery can be free from a chosen order amount. | | Design |
+| **Discount code** | A code typed at checkout: a percentage off, an amount off in TND, or free delivery. It has a number of uses and start and end dates. | `DiscountCode` | Design |
+
+### Order statuses
+
+| Status | Meaning | What the customer sees |
+|--------|---------|------------------------|
+| **To confirm** | Paid on delivery and waiting for a team member to call the customer | Order received |
+| **Being prepared** | Confirmed, or paid by card, and being packed | Being prepared |
+| **On its way** | Handed to the delivery company | On its way |
+| **Delivered** | The customer has the parcel | Delivered |
+| **Returned** | The parcel came back | not designed yet |
+| **Cancelled** | The order was cancelled | not designed yet |
+
+## Reviews, messages and pages
+
+| Term | Meaning | In the code | Status |
+|------|---------|-------------|--------|
+| **Review** | A rating from 1 to 5 stars and a text about a hoodie, with the writer's first name, and optionally the size bought, how it fits and photos. Anyone can write one; it shows only after a team member approves it. | `Review` | Design |
+| **Message** | What a customer sends through the store's contact form. A team member answers it by email from the dashboard. | `Message` | Design |
+| **Page** | A content page of the store (home, Our story, help, terms, privacy) that the team edits in the dashboard, in French and English, as a draft before publishing it. | `Page` | Design |
 
 ## To decide
 
-- **Collection:** do we need collections as well as drops, or is a drop enough to group hoodies?
-- **Men / women:** a different cut of the same hoodie (a variant), or a different hoodie (a product)?
-- **Line in the code:** is a line part of a product, or its own thing that several hoodies can share?
+- **Collection:** the design groups hoodies only by drop and by men or women. Do we need collections too?
+- **Line in the code:** the design treats a line as part of a hoodie, with its source. Can several hoodies share one line?
+- **Returned or refused:** does a refused parcel also become Returned, or is it a status of its own?

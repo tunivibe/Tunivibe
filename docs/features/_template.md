@@ -18,11 +18,11 @@ The problem it solves, for whom, and how it supports the [vision](../vision.md).
 
 ### Who uses it
 
-Customer / Admin, and in what situation.
+Customer / Team member, and in what situation.
 
 ### User stories
 
-- As a *customer / admin*, I want to *...*, so that *...*.
+- As a *customer / team member*, I want to *...*, so that *...*.
 
 ---
 

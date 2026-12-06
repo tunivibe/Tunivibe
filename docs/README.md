@@ -12,6 +12,7 @@ Everything about the TUNIVIBE platform: why we build it, what it does, how it is
 |----------|-----------------|
 | [vision.md](vision.md) | Why TUNIVIBE exists, who it is for, what success looks like |
 | [brand.md](brand.md) | How TUNIVIBE looks and speaks: logo, colours, fonts, tone |
+| [The design](brand.md#the-design) | Every screen of the store and the dashboard, and where the build differs from it |
 | [glossary.md](glossary.md) | The words we use for the business, with one meaning each |
 | [roadmap.md](roadmap.md) | Every feature, in what order, and its status |
 | [features/](features/README.md) | One file per feature: idea → design → what shipped |

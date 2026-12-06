@@ -1,20 +1,20 @@
 # Vision
 
-> **Status:** Draft. The founder's description is in; the open questions are below.
+> **Status:** Draft. The founder's description is in, and [the design](brand.md#the-design) answers several questions. The open questions are below.
 > **Last updated:** 2026-12-06
 
 ## In the founder's words
 
 > 3AFSA (عفسة) is a Tunisian streetwear brand that puts the words of the street and the rap scene on hoodies. Every hoodie carries a line: a lyric, a punchline or a quote, sometimes deep, sometimes light. It is made for young people aged 15 to 28 who want to wear what they feel, at a mid-range price. The brand starts with hoodies for men and women, released in drops, and sells them through its own online shop in French and English, where customers can pay on delivery or by card. Behind the shop, an admin dashboard lets the team confirm orders, manage hoodies and stock, and answer customers. No blueprint, just 3afsa.
 
-*Written when the brand was still called 3AFSA. It is now called **TUNIVIBE** ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)), and the tagline at the end, *No blueprint, just 3afsa.*, has been dropped.*
+*Written when the brand was still called 3AFSA. It is now called **TUNIVIBE** ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)), the tagline at the end, *No blueprint, just 3afsa.*, has been dropped, and only some hoodies carry a line.*
 
 ## What is decided
 
 ### The brand
 
 - **TUNIVIBE** is a **Tunisian streetwear brand**. It was first called 3AFSA (عفسة) ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)).
-- It puts **the words of the street and the rap scene** on hoodies. Every hoodie carries **a line**: a lyric, a punchline or a quote, sometimes deep, sometimes light.
+- It puts **the words of the street and the rap scene** on hoodies. **Some hoodies carry a line**: a lyric, a punchline or a quote, sometimes deep, sometimes light. **Others carry no line**: the brand is not only about hoodies with text.
 - More in [brand.md](brand.md).
 
 ### Who it is for
@@ -28,14 +28,23 @@
 
 ### What it sells
 
-- **Hoodies**, for **men and women**, to start with.
-- Released in **drops**.
+- **Hoodies**, for **men and women**, to start with. Each hoodie is either for men or for women.
+- Released in **drops**: a drop is a group of hoodies released together on a release date. The live drop is the one on the home page.
 
 ### The web store
 
 - TUNIVIBE's **own online shop**: a website, not a mobile app.
-- In **French and English**.
+- In **French and English**. It opens in **French**; English is behind the language switch. Hoodie texts (name, description, fit, care) are written **in French only** and show the same in both languages ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)).
 - Customers pay **on delivery (cash)** or **by card**.
+
+From the design, the store also has:
+
+- **Checkout without an account.** An account is optional: it keeps the customer's details, addresses and orders, and lets them follow an order.
+- **Search** across hoodies and lines.
+- **Reviews:** anyone can write one, and it shows once the team approves it.
+- **Discount codes:** a percentage off, an amount off, or free delivery.
+- **Help pages** (delivery, returns, size guide), **Our story**, **contact**, **terms of sale** and **privacy**.
+- On the home page: the live drop, a **drop film**, an **Instagram** row and a **newsletter** sign-up.
 
 ### The dashboard
 
@@ -44,6 +53,13 @@ The team uses it to:
 - **confirm orders**
 - **manage hoodies and stock**
 - **answer customers**
+
+From the design:
+
+- **Confirming an order:** a team member calls the customer, then confirms. Only orders paid on delivery need it; orders paid by card go straight to being prepared. The dashboard counts the parcels each customer refused before, so the team can call people who often refuse.
+- **Delivery:** for each order the team picks the delivery company and types in the tracking number by hand. Delivery times and prices are set per area, with optional free delivery above an amount.
+- **Answering customers:** messages come from the store's contact form, and the team answers them by email from the dashboard.
+- The dashboard also manages drops, discount codes, customers, reviews, the store's pages (in French and English, saved as drafts before publishing), and the team, with roles.
 
 ## Not at launch
 
@@ -62,22 +78,22 @@ The team uses it to:
 
 - Where do the lines come from: artists' lyrics, original writing, sayings from the street?
 - For lyrics: do we have the artists' permission? Lyrics belong to their authors (and often their labels), so printing them on products for sale usually needs permission. Should the store credit the artist on the hoodie's page?
-- What language are the lines in (Tunisian Arabic in Arabic letters, in Latin letters, French...)? Does the store explain or translate them for customers?
+- What language are the lines in (Tunisian Arabic, French...)? They are shown in Latin letters on the site, not in Arabic letters ([brand.md](brand.md#languages)). Does the store explain or translate them for customers?
 
 ### The hoodies
 
-- Is "men" and "women" a different cut of the same hoodie, or different hoodies?
-- Which sizes and colours?
-- What is a drop exactly: how many designs, how many pieces each? Once a drop sells out, is it gone for good?
+- What do the hoodies without a line show: the logo only, a graphic, or nothing?
+- Which sizes and colours? (The design shows S to XL, and black, white and grey, as samples.)
+- How many hoodies and pieces does a drop have? Once a drop sells out, is it gone for good?
 
 ### Orders and delivery
 
-- What does "confirming an order" involve?
-- Who delivers the orders, and how does the team hand them over?
+- Which delivery company or companies deliver the orders?
+- What happens after an order is prepared: how it moves to On its way, Delivered, Returned or Cancelled (the design doesn't show it yet).
 
 ### Customer service
 
-- Where do customers contact TUNIVIBE: in the shop, on WhatsApp, on Instagram, by email?
+- Besides the contact form, do customers also reach TUNIVIBE on WhatsApp or Instagram, and does the team answer there?
 
 ### Success and timing
 
