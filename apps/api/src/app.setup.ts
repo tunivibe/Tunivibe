@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 
 /**
  * App-wide HTTP settings, shared by main.ts and the end-to-end tests so both
@@ -10,6 +11,8 @@ export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService);
 
   app.setGlobalPrefix('api');
+  // The sign-in tokens travel in cookies (features/team-sign-in.md)
+  app.use(cookieParser());
 
   app.enableCors({
     origin: config
