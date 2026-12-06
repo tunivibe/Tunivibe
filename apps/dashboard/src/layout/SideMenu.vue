@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TvIcon, TvLogo } from '@tunivibe/ui'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { beforeLosingWork } from '@/lib/unsavedWork'
 import { useSessionStore } from '@/stores/session'
 import { sections, storeUrl } from './sections'
 
@@ -8,9 +9,11 @@ const session = useSessionStore()
 const route = useRoute()
 const router = useRouter()
 
-async function signOut() {
-  await session.signOut()
-  await router.push({ name: 'connexion' })
+function signOut() {
+  return beforeLosingWork(async () => {
+    await session.signOut()
+    await router.push({ name: 'connexion' })
+  })
 }
 </script>
 

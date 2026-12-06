@@ -37,14 +37,29 @@ function show(change: Partial<typeof chosen.value>) {
 
 const search = ref(chosen.value.recherche)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
-function searchSoon() {
+function stopTyping() {
   clearTimeout(searchTimer)
-  searchTimer = setTimeout(() => show({ recherche: search.value.trim() }), SEARCH_DELAY_MS)
+  searchTimer = undefined
 }
-onBeforeUnmount(() => clearTimeout(searchTimer))
+function searchSoon() {
+  stopTyping()
+  searchTimer = setTimeout(() => {
+    stopTyping()
+    show({ recherche: search.value.trim() })
+  }, SEARCH_DELAY_MS)
+}
+onBeforeUnmount(stopTyping)
+
+// The address can change without the box (the menu, the back button), but never while someone types
+watch(
+  () => chosen.value.recherche,
+  (text) => {
+    if (searchTimer === undefined && text !== search.value.trim()) search.value = text
+  },
+)
 
 function clearSearch() {
-  clearTimeout(searchTimer)
+  stopTyping()
   search.value = ''
   show({ recherche: '', pour: '', statut: '' })
 }

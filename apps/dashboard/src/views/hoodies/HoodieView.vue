@@ -30,6 +30,7 @@ import {
   type HoodieForm,
 } from '@/lib/hoodieForm'
 import { audienceLabels, conflictOf, createHoodie, deleteHoodie, getHoodie, sizeLabel, updateHoodie } from '@/lib/hoodies'
+import { guardUnsavedWork } from '@/lib/unsavedWork'
 import { usePhotoUploads } from '@/lib/usePhotoUploads'
 import { useSessionStore } from '@/stores/session'
 import ColourBlock from './ColourBlock.vue'
@@ -75,6 +76,7 @@ function start(detail: ProductDetail | null) {
   base.value = detail
   form.value = detail ? formOf(detail) : newForm(newId())
   unanswered = null
+  late = []
   forgetMessages()
   state.value = 'ready'
 }
@@ -139,6 +141,8 @@ interface Attempt {
 const saving = ref(false)
 /** A save whose answer never came: it may have worked */
 let unanswered: Attempt | null = null
+/** Saves the API didn't know when the page checked; one may still arrive, very late */
+let late: Attempt[] = []
 
 const { uploads, sending, send: sendPhotos, dismiss, forget, forgetRefused } = usePhotoUploads((colourId, photo) => {
   form.value.colours.find((entry) => entry.colour.id === colourId)?.photos.push(photo)
@@ -188,6 +192,7 @@ function accept(detail: ProductDetail, sent: HoodieForm) {
   form.value = next.form
   base.value = next.base
   unanswered = null
+  late = []
   tried.value = false
   if (route.name === 'hoodie-nouveau') void router.replace(`/hoodies/${detail.id}`)
 }
@@ -203,6 +208,7 @@ async function findOutWhatHappened(attempt: Attempt): Promise<boolean> {
       return false
     }
     if (worked) accept(found, attempt.sent)
+    else late.push(attempt)
     unanswered = null
     return true
   } catch (error) {
@@ -211,9 +217,22 @@ async function findOutWhatHappened(attempt: Attempt): Promise<boolean> {
       return false
     }
     if (base.value) state.value = 'gone'
+    late.push(attempt)
     unanswered = null
     return state.value === 'ready'
   }
+}
+
+/** The "change by someone else" may be our own first try, which arrived very late: then go on from it. */
+async function goOnFromLateSave(): Promise<boolean> {
+  if (late.length === 0) return false
+  const found = await getHoodie(form.value.id).catch(() => null)
+  const own = found && late.find((attempt) => found.recentSaveIds.includes(attempt.saveId) && found.version === attempt.version)
+  if (!own) return false
+  accept(found, own.sent)
+  if (changed.value) await send()
+  else notice.value = 'success'
+  return true
 }
 
 async function explain(error: unknown, attempt: Attempt) {
@@ -230,8 +249,9 @@ async function explain(error: unknown, attempt: Attempt) {
       conflict.colourIds.map((id) => [`colour.${id}`, 'Cette couleur a été supprimée de la liste. Retire-la ou crée-la à nouveau.']),
     )
     notice.value = 'missing'
+    await goToFirstError()
   } else if (conflict) {
-    notice.value = 'changed'
+    if (!(await goOnFromLateSave())) notice.value = 'changed'
   } else if (error instanceof ApiError && error.status === 404) {
     state.value = 'gone'
   } else if (error instanceof ApiError && error.status === 400) {
@@ -315,18 +335,27 @@ function askToDelete() {
 let leaving = false
 const mayLeave = () => leaving || state.value !== 'ready' || !session.member || (!changed.value && !sending.value)
 
-const stopAsking = router.beforeEach((to: RouteLocationNormalized) => {
-  if (mayLeave() || to.path === route.path || to.path === `/hoodies/${form.value.id}`) return true
+function askToLeave(proceed: () => Promise<unknown>) {
   question.value = {
     title: 'Quitter sans enregistrer ?',
     text: 'Tes changements seront perdus.',
     confirm: 'Quitter',
     act: async () => {
       leaving = true
-      await router.push(to.fullPath)
+      await proceed()
     },
   }
+}
+
+const stopAsking = router.beforeEach((to: RouteLocationNormalized) => {
+  if (mayLeave() || to.path === route.path || to.path === `/hoodies/${form.value.id}`) return true
+  askToLeave(() => router.push(to.fullPath))
   return false
+})
+const stopGuarding = guardUnsavedWork((proceed) => {
+  if (mayLeave()) return false
+  askToLeave(proceed)
+  return true
 })
 
 const onCloseTab = (event: BeforeUnloadEvent) => {
@@ -335,6 +364,7 @@ const onCloseTab = (event: BeforeUnloadEvent) => {
 onMounted(() => window.addEventListener('beforeunload', onCloseTab))
 onBeforeUnmount(() => {
   stopAsking()
+  stopGuarding()
   window.removeEventListener('beforeunload', onCloseTab)
 })
 
@@ -386,7 +416,7 @@ watch(
     <div class="head">
       <div class="head__words">
         <nav class="crumbs" aria-label="Fil d'Ariane"><RouterLink to="/hoodies">Hoodies</RouterLink> / <span>{{ title }}</span></nav>
-        <h1 class="title">{{ title }} <HoodieStatus v-if="!isNew" :status="shownStatus" /></h1>
+        <h1 class="title head__title"><span class="head__name">{{ title }}</span> <HoodieStatus v-if="!isNew" :status="shownStatus" /></h1>
       </div>
       <div class="save">
         <AppMessage v-if="shownNotice" class="save__notice" :kind="shownNotice === 'success' ? 'success' : 'error'">
@@ -657,6 +687,34 @@ watch(
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
+}
+
+/* The bar stays on the screen, so on a computer a long name takes one line; the field shows it whole */
+@media (min-width: 901px) {
+  .crumbs,
+  .head__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .head__words {
+    flex: 1;
+  }
+
+  .head__title {
+    flex-wrap: nowrap;
+  }
+
+  .head__name {
+    min-width: 0;
+  }
+}
+
+/* Going to a field never leaves it under the bar, or under the phone's button */
+.hoodie :deep([aria-invalid='true']),
+.hoodie :deep([data-invalid]) {
+  scroll-margin: 120px 0 180px;
 }
 
 /* On a phone: one column, and "Enregistrer" always at hand above the bottom bar */

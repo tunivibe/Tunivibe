@@ -68,8 +68,11 @@ async function save() {
       emit('add', refOf(saved))
     }
   } catch (error) {
-    if (bodyOf(error)?.reason === 'taken') errors.value = { nameFr: 'Cette couleur est déjà dans la liste.' }
-    else message.value = "La couleur n'a pas pu être enregistrée. Vérifie ta connexion et réessaie."
+    if (bodyOf(error)?.reason === 'taken') {
+      errors.value = { nameFr: 'Cette couleur est déjà dans la liste.' }
+      // Perhaps a colleague has just added it: show it when going back to the list
+      colours.value = await listColours().catch(() => colours.value)
+    } else message.value = "La couleur n'a pas pu être enregistrée. Vérifie ta connexion et réessaie."
   } finally {
     busy.value = false
   }

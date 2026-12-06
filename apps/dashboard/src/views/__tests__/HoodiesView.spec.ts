@@ -28,13 +28,15 @@ describe('HoodiesView', () => {
   })
 
   afterEach(() => {
+    page.wrapper.unmount()
     vi.useRealTimers()
     vi.unstubAllGlobals()
     document.body.innerHTML = ''
   })
 
+  let page: Awaited<ReturnType<typeof mountAt>>
   const open = async (path = '/hoodies') => {
-    const page = await mountAt(path, signedInPinia())
+    page = await mountAt(path, signedInPinia())
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
     await flushPromises()
     return page
@@ -78,6 +80,23 @@ describe('HoodiesView', () => {
     expect(asked()).toEqual(['?search=ete&audience=women&status=soldOut&page=3'])
     expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('ete')
     expect(wrapper.findAll('select').map((select) => (select.element as HTMLSelectElement).value)).toEqual(['femme', 'epuise'])
+  })
+
+  it('empties the search when the list is opened again from the menu', async () => {
+    const { wrapper, router } = await open('/hoodies?recherche=nuit')
+    await router.push('/hoodies')
+    await vi.waitFor(() => expect(asked().at(-1)).toBe(''))
+    expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('never changes the search while it is being typed', async () => {
+    const { wrapper, router } = await open()
+    const search = wrapper.get<HTMLInputElement>('input[type="search"]')
+    await search.setValue('nuit')
+    // The address catches up with an older text
+    await router.replace('/hoodies?recherche=nu')
+    await flushPromises()
+    expect(search.element.value).toBe('nuit')
   })
 
   it('ignores an unknown filter or page in the address', async () => {

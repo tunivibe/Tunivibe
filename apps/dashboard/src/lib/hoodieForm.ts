@@ -54,6 +54,7 @@ type StockConflict = Extract<SaveConflict, { reason: 'stock' }>['current']
 
 const PRICE_MESSAGE = 'Indique un prix, par exemple 89 ou 89,500.'
 const STOCK_MESSAGE = 'Indique un nombre, 0 si la taille est épuisée.'
+const TOO_MANY_MESSAGE = 'Au plus 9 999 pièces par taille.'
 export const stockKey = (colourId: string, size: Size): string => `stock.${colourId}.${size}`
 export const photosKey = (colourId: string): string => `photos.${colourId}`
 
@@ -195,7 +196,8 @@ export function errorsOf(form: HoodieForm): Record<string, string> {
 
   for (const entry of form.colours) {
     for (const size of form.sizes) {
-      if (parseStock(entry.stock[size]) === null) add(stockKey(entry.colour.id, size), STOCK_MESSAGE)
+      const typed = entry.stock[size].trim()
+      if (parseStock(typed) === null) add(stockKey(entry.colour.id, size), /^\d+$/.test(typed) ? TOO_MANY_MESSAGE : STOCK_MESSAGE)
     }
   }
   return errors

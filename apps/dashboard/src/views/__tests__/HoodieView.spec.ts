@@ -1,7 +1,11 @@
 import type { ColourDto, PhotoDto, ProductDetail, UpdateProductInput } from '@tunivibe/schemas'
-import { flushPromises, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import type { Router } from 'vue-router'
+import SideMenu from '@/layout/SideMenu.vue'
+import PhoneBars from '@/layout/PhoneBars.vue'
+import { PLUS_OPEN } from '@/layout/plusPanel'
 import { useSessionStore } from '@/stores/session'
 import { installDialog } from '@/test-utils/dialog'
 import { json, mountAt } from '@/test-utils/mountPage'
@@ -223,6 +227,7 @@ describe('HoodieView', () => {
       await save()
       expect(blockOf('Noir').text()).toContain("Cette photo n'est plus disponible. Retire-la et ajoute-la à nouveau.")
       expect(blockOf('Noir').findAll('.photo--missing')).toHaveLength(1)
+      expect(document.activeElement!.matches('.photos__error')).toBe(true)
       expect(blockOf('Blanc').text()).toContain('Cette couleur a été supprimée de la liste. Retire-la ou crée-la à nouveau.')
       expect(field('Nom').element.value).toBe('Autre nom')
     })
@@ -321,6 +326,27 @@ describe('HoodieView', () => {
       expect(errorOf(stock('Noir', 'M'))).toContain('il en reste 15 en Noir, M')
     })
 
+    it('recognises its own save when it arrives very late', async () => {
+      await open()
+      await field('Nom').setValue('Autre nom')
+      let first = ''
+      api[`PUT /admin/products/${ID}`] = lose((body) => {
+        first = body.saveId
+      })
+      await save()
+      // The first try reaches the API after the page checked, just before the second one
+      api[`PUT /admin/products/${ID}`] = () => {
+        api[`GET /admin/products/${ID}`] = () => json(200, detail({ name: 'Autre nom', version: 5, recentSaveIds: [first] }))
+        api[`PUT /admin/products/${ID}`] = (body) => saved(body)
+        return json(409, { reason: 'changed' })
+      }
+      await field('Entretien').setValue('À froid.')
+      await save()
+      await vi.waitFor(() => expect(wrapper.text()).toContain('Modifications enregistrées.'))
+      expect(puts()).toHaveLength(3)
+      expect(puts()[2]!.body).toMatchObject({ version: 5, name: 'Autre nom', care: 'À froid.' })
+    })
+
     it('gives up waiting for an answer after 30 seconds', async () => {
       await open()
       await field('Nom').setValue('Autre nom')
@@ -397,6 +423,33 @@ describe('HoodieView', () => {
       await open()
       await router.push('/hoodies')
       expect(router.currentRoute.value.path).toBe('/hoodies')
+    })
+
+    it.each([
+      ['the side menu', SideMenu],
+      ['the phone menu', PhoneBars],
+    ])('asks before signing out from %s', async (_where, menu) => {
+      const signedOut = vi.fn<() => Response>(() => json(204))
+      api['POST /auth/sign-out'] = signedOut
+      const pinia = signedInPinia()
+      ;({ wrapper, router } = await mountAt(`/hoodies/${ID}`, pinia))
+      await vi.waitFor(() => expect(wrapper.find('.hoodie').exists()).toBe(true))
+      const bar = mount(menu, { global: { plugins: [router, pinia], provide: { [PLUS_OPEN as symbol]: ref(false) } }, attachTo: document.body })
+      const leave = bar.findAll('button').find((one) => one.text() === 'Se déconnecter')!
+
+      await field('Nom').setValue('Autre nom')
+      await leave.trigger('click')
+      await flushPromises()
+      expect(question().text()).toContain('Quitter sans enregistrer ?')
+      await button('Annuler', question()).trigger('click')
+      expect(signedOut).not.toHaveBeenCalled()
+      expect(useSessionStore().member).not.toBeNull()
+
+      await leave.trigger('click')
+      await button('Quitter', question()).trigger('click')
+      await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/connexion'))
+      expect(signedOut).toHaveBeenCalledTimes(1)
+      bar.unmount()
     })
 
     it('never holds back someone who was signed out', async () => {
@@ -582,6 +635,18 @@ describe('HoodieView', () => {
     })
   })
 
+  it.each([
+    [40, false],
+    [-18, true],
+  ])('keeps the photo menu on the screen when it would start at %ipx', async (left, turned) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left } as DOMRect)
+    await open()
+    await button('Photo 1 en Noir').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.photo__menu').classes('photo__menu--turned')).toBe(turned)
+    measure.mockRestore()
+  })
+
   describe('colours', () => {
     const panel = () => wrapper.get<HTMLDialogElement>('dialog.panel')
     const row = (name: string) => panel().findAll('.shade').find((one) => one.text().includes(name))!
@@ -643,7 +708,15 @@ describe('HoodieView', () => {
       await field('Nom en français').setValue('Noir')
       await field('Nom en anglais').setValue('Black')
       await button('Ajouter la couleur', panel()).trigger('click')
+      const bleu = { id: uuid(5), nameFr: 'Bleu', nameEn: 'Blue', hex: '#1B3F8B', usedBy: 0 }
+      api['GET /admin/colours'] = () => json(200, [blanc, bleu, gris, noir])
+      await field('Nom en français').setValue('Bleu')
+      await button('Ajouter la couleur', panel()).trigger('click')
       await vi.waitFor(() => expect(errorOf(field('Nom en français'))).toBe('Cette couleur est déjà dans la liste.'))
+      // A colleague has just added it: it is there when going back to the list
+      await flushPromises()
+      await button('Annuler', panel()).trigger('click')
+      expect(panel().findAll('.shade b').map((name) => name.text())).toEqual(['Blanc', 'Bleu', 'Gris', 'Noir'])
     })
 
     it('reorders the colours: the first one gives the main photo', async () => {
@@ -652,6 +725,9 @@ describe('HoodieView', () => {
       expect(wrapper.findAll('.colour__name').map((name) => name.text())).toEqual(['Blanc', 'Noir'])
       expect(blockOf('Blanc').find('.photo__main').exists()).toBe(true)
       expect(wrapper.get('.tv-card img').attributes('src')).toBe('http://x/m3')
+      // "Monter" is gone from the first colour: the focus stays on what can still be done
+      await flushPromises()
+      expect(document.activeElement!.getAttribute('aria-label')).toBe('Descendre Blanc')
     })
   })
 

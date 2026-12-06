@@ -92,10 +92,15 @@ describe('hoodieForm', () => {
       expect(isChanged(form, base)).toBe(true)
     })
 
-    it.each(['', ' ', '-1', '1,5', 'dix', '10000'])('never sends %j as another number', (typed) => {
+    it.each(['', ' ', '-1', '1,5', 'dix'])('never sends %j as another number', (typed) => {
       numbers(form, NOIR).m = typed
       expect(errorsOf(form)).toEqual({ [`stock.${NOIR}.m`]: 'Indique un nombre, 0 si la taille est épuisée.' })
       expect(isChanged(form, base)).toBe(true)
+    })
+
+    it('says the most that can be entered', () => {
+      numbers(form, NOIR).m = '10000'
+      expect(errorsOf(form)).toEqual({ [`stock.${NOIR}.m`]: 'Au plus 9 999 pièces par taille.' })
     })
 
     it('lists every number of a removed colour and of a size switched off', () => {

@@ -47,6 +47,11 @@ const statusFilters: Record<ShownStatus, Prisma.ProductWhereInput> = {
   soldOut: { status: 'live', colours: nothingInStock },
 };
 
+/** Until the transaction ends, other saves and deletions of this hoodie wait. Sales don't: they only touch the stock. */
+export async function lockProduct(tx: Prisma.TransactionClient, id: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${id}::uuid FOR UPDATE`;
+}
+
 /** In a LIKE pattern, % and _ stand for anything: make them ordinary characters. */
 const literal = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
@@ -85,6 +90,8 @@ export class ProductsService {
 
   async remove(id: string): Promise<void> {
     const photoIds = await this.prisma.$transaction(async (tx) => {
+      // Waits for a colleague's save to finish, as saves do for each other
+      await lockProduct(tx, id);
       const photos = await tx.photo.findMany({ where: { productColour: { productId: id } }, select: { id: true } });
       const ids = photos.map((photo) => photo.id);
       await tx.photo.deleteMany({ where: { id: { in: ids } } });

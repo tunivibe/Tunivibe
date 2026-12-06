@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { parseStock, stockState, type Size } from '@tunivibe/schemas'
-import { useId } from 'vue'
+import { nextTick, useId, useTemplateRef } from 'vue'
 import { photosKey, stockKey, type FormColour } from '@/lib/hoodieForm'
 import { sizeLabel } from '@/lib/hoodies'
 import type { PhotoUpload } from '@/lib/usePhotoUploads'
@@ -27,6 +27,17 @@ const emit = defineEmits<{
 }>()
 
 const id = useId()
+
+/** Moving the block loses the focus: give it back to the same action, or to the other one at the end of the list. */
+const block = useTemplateRef<HTMLElement>('block')
+async function move(to: number) {
+  const direction = to < props.position ? 'up' : 'down'
+  emit('move', to)
+  await nextTick()
+  const buttons = [...(block.value?.querySelectorAll<HTMLButtonElement>('[data-move]') ?? [])]
+  ;(buttons.find((button) => button.dataset.move === direction) ?? buttons[0])?.focus()
+}
+
 const stateOf = (size: Size) => {
   const pieces = parseStock(props.entry.stock[size])
   return pieces === null ? 'ok' : stockState(pieces)
@@ -37,13 +48,13 @@ const photosError = () => props.errors[photosKey(props.entry.colour.id)]
 </script>
 
 <template>
-  <section class="colour" :aria-label="entry.colour.nameFr">
+  <section ref="block" class="colour" :aria-label="entry.colour.nameFr">
     <header class="colour__head">
       <span class="colour__swatch" :style="{ background: entry.colour.hex }" aria-hidden="true" />
       <h3 class="colour__name">{{ entry.colour.nameFr }}</h3>
       <span class="colour__actions">
-        <button v-if="position > 0" class="colour__action" type="button" :aria-label="`Monter ${entry.colour.nameFr}`" @click="emit('move', position - 1)">Monter</button>
-        <button v-if="position < count - 1" class="colour__action" type="button" :aria-label="`Descendre ${entry.colour.nameFr}`" @click="emit('move', position + 1)">Descendre</button>
+        <button v-if="position > 0" class="colour__action" type="button" data-move="up" :aria-label="`Monter ${entry.colour.nameFr}`" @click="move(position - 1)">Monter</button>
+        <button v-if="position < count - 1" class="colour__action" type="button" data-move="down" :aria-label="`Descendre ${entry.colour.nameFr}`" @click="move(position + 1)">Descendre</button>
         <button class="colour__action" type="button" :aria-label="`Retirer ${entry.colour.nameFr}`" @click="emit('remove')">Retirer</button>
       </span>
     </header>

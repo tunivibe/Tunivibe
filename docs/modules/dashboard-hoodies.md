@@ -23,6 +23,7 @@ The rules of a hoodie ([data rules](schemas.md)) and what happens to a save ([AP
 - **An unanswered save may have worked.** Before trying again, the page reads the hoodie and looks for its own `saveId`, then checks that the version is exactly the one this save gives (the same one when only stock numbers were sent). Don't simplify this into a plain retry.
 - **Requests that can hang have a time limit** (`withTimeout`): 30 seconds for a hoodie, 3 minutes for a photo. A save that runs out of time is an unanswered one.
 - **Leaving is asked through `router.beforeEach`,** not `onBeforeRouteLeave`: after creating a hoodie, the same page goes from `/hoodies/nouveau` to its own address.
+- **Signing out doesn't go through the router's question,** because the person is already signed out when the page changes. A page with unsaved work registers with `guardUnsavedWork` (`src/lib/unsavedWork.ts`), and the menus call `beforeLosingWork`. Do the same for the next forms.
 - **Use `newId()`, not `crypto.randomUUID()`:** browsers offer the latter only on HTTPS and localhost, so a phone on the Wi-Fi would fail.
 - **Fields use 16px text below 900px wide:** iPhones zoom into smaller ones.
 - **In tests,** call `installDialog()` before anything that opens a dialog: jsdom doesn't have `showModal`.

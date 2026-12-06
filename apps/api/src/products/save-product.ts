@@ -5,7 +5,7 @@ import { searchable, slugify } from '../common/text.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ProductsService, withColours, type ProductWithColours } from './products.service.js';
+import { lockProduct, ProductsService, withColours, type ProductWithColours } from './products.service.js';
 
 type Tx = Prisma.TransactionClient;
 type SaveInput = Omit<CreateProductInput, 'id'>;
@@ -71,9 +71,8 @@ export class SaveProduct {
     return this.write(tx, before, input, sameContent(before, input) ? version : version + 1);
   }
 
-  /** Other saves of this hoodie wait until this one is finished. Sales don't: they only touch the stock. */
   private async lock(tx: Tx, id: string): Promise<ProductWithColours> {
-    await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${id}::uuid FOR UPDATE`;
+    await lockProduct(tx, id);
     const product = await tx.product.findUnique({ where: { id }, include: withColours });
     if (!product) throw new NotFoundException();
     return product;

@@ -37,13 +37,19 @@ function choose(event: Event) {
 }
 
 const openMenu = ref<string | null>(null)
+/** Near the left edge, the menu opens to the right */
+const isTurned = ref(false)
 const buttonOf = (index: number) => strip.value?.querySelectorAll<HTMLButtonElement>('.photo__button')[index]
 
 /** The menu takes the focus itself: Safari doesn't give it to a clicked button, and Escape needs it. */
 async function toggleMenu(id: string) {
   openMenu.value = openMenu.value === id ? null : id
+  isTurned.value = false
   await nextTick()
-  if (openMenu.value) strip.value?.querySelector<HTMLButtonElement>('.photo__menu button')?.focus()
+  const menu = strip.value?.querySelector<HTMLElement>('.photo__menu')
+  if (!menu) return
+  isTurned.value = menu.getBoundingClientRect().left < 8
+  menu.querySelector<HTMLButtonElement>('button')?.focus()
 }
 const onPointerDown = (event: Event) => {
   if (!(event.target as Element).closest?.('.photo__menu, .photo__button')) openMenu.value = null
@@ -97,7 +103,7 @@ function onFocusOut(event: FocusEvent) {
         >
           <TvIcon name="more" :size="20" />
         </button>
-        <div v-if="openMenu === photo.id" class="photo__menu">
+        <div v-if="openMenu === photo.id" class="photo__menu" :class="{ 'photo__menu--turned': isTurned }">
           <button v-if="index > 0" type="button" @click="act(() => emit('move', index, index - 1), index - 1)">Avancer</button>
           <button v-if="index < photos.length - 1" type="button" @click="act(() => emit('move', index, index + 1), index + 1)">Reculer</button>
           <button v-if="index > 0" type="button" @click="act(() => emit('move', index, 0), 0)">Mettre en premier</button>
@@ -120,7 +126,7 @@ function onFocusOut(event: FocusEvent) {
       {{ upload.error }}
       <button class="photos__dismiss" type="button" @click="emit('dismiss', upload.key)">OK</button>
     </p>
-    <p v-if="photos.some((photo) => missing.includes(photo.id))" class="photos__error">Cette photo n'est plus disponible. Retire-la et ajoute-la à nouveau.</p>
+    <p v-if="photos.some((photo) => missing.includes(photo.id))" class="photos__error" tabindex="-1" data-invalid>Cette photo n'est plus disponible. Retire-la et ajoute-la à nouveau.</p>
   </div>
 </template>
 
@@ -217,8 +223,7 @@ function onFocusOut(event: FocusEvent) {
   background: var(--tv-page);
 }
 
-/* Near the left edge the menu would leave the screen */
-.photo:nth-child(3n + 1) .photo__menu {
+.photo__menu--turned {
   right: auto;
   left: 4px;
 }

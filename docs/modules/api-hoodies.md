@@ -21,6 +21,7 @@
 ## Watch out for
 
 - **`save-product.ts` is the delicate part.** It saves the whole page in one transaction. Read "Saving, precisely" in [the design](../features/hoodies.md#saving-precisely) before changing it: the version, `was` and `now`, the save received twice, and why each stock number is written only if it hasn't moved.
+- **Anything that changes or deletes a whole hoodie calls `lockProduct` first,** so that it waits for a colleague's save instead of failing.
 - **The checkout must lower the stock with a condition** (`updateMany … where stock >= quantity`, then check the count) and must not touch `Product.version`. The database refuses a stock below 0.
 - **The stock is what is left to sell,** not what is on the shelf ([D-025](../decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)).
 - **"Sold out" isn't stored.** It is an online hoodie without any piece left; `statusFilters` in `products.service.ts` says so once.

@@ -322,6 +322,19 @@ describe('Hoodies: saving (e2e)', () => {
     });
   });
 
+  it('can be deleted while a colleague is saving it', async () => {
+    for (let round = 0; round < 15; round++) {
+      const opened = await online({ name: `Hoodie ${round}` });
+      const [saved, deleted] = await Promise.all([
+        save(opened, { name: 'Autre', stock: [change(noir, 'm', 8, 20)] }),
+        t.agent.delete(`${url}/${opened.id}`),
+      ]);
+      expect(deleted.status).toBe(204);
+      expect([200, 404]).toContain(saved.status);
+    }
+    expect([await t.prisma.product.count(), await t.prisma.photo.count()]).toEqual([0, 0]);
+  });
+
   it('is closed without signing in', async () => {
     await t.anonymous.post(url).send(createBody()).expect(401);
     await t.anonymous.put(`${url}/${randomUUID()}`).send({}).expect(401);

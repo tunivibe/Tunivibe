@@ -2,6 +2,7 @@
 import { focusMainContent, TvIcon, TvLogo } from '@tunivibe/ui'
 import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { beforeLosingWork } from '@/lib/unsavedWork'
 import { useSessionStore } from '@/stores/session'
 import { usePlusOpen } from './plusPanel'
 import { sections, storeUrl } from './sections'
@@ -10,10 +11,12 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 
-async function signOut() {
+function signOut() {
   open.value = false
-  await session.signOut()
-  await router.push({ name: 'connexion' })
+  return beforeLosingWork(async () => {
+    await session.signOut()
+    await router.push({ name: 'connexion' })
+  })
 }
 const open = usePlusOpen()
 const plusButton = useTemplateRef<HTMLButtonElement>('plusButton')
