@@ -22,6 +22,16 @@ export const png = (options: ImageOptions = {}): Promise<Buffer> => plain(option
 export const webp = (options: ImageOptions = {}): Promise<Buffer> => plain(options).webp().toBuffer();
 export const gif = (options: ImageOptions = {}): Promise<Buffer> => plain(options).gif().toBuffer();
 
+/** A JPEG with a harmless mistake in its header, as some phones make: every program opens it. */
+export async function quirkyJpeg(): Promise<Buffer> {
+  const image = await jpeg();
+  const scan = image.indexOf(Buffer.from([0xff, 0xda]));
+  const header = image.readUInt16BE(scan + 2);
+  // "Se", the end of the spectral selection, should be 63 in an ordinary JPEG
+  image[scan + 2 + header - 2] = 0;
+  return image;
+}
+
 /** A JPEG whose second half never arrived. */
 export async function brokenJpeg(): Promise<Buffer> {
   const noise = sharp({ create: { width: 1200, height: 1600, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 60 } } });

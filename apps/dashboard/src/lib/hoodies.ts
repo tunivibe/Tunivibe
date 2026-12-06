@@ -11,7 +11,7 @@ import type {
   Size,
   UpdateProductInput,
 } from '@tunivibe/schemas'
-import { apiFetch, ApiError } from './api'
+import { apiFetch, ApiError, withTimeout } from './api'
 
 /** The hoodies, as the dashboard asks the API for them (features/hoodies.md). */
 
@@ -26,6 +26,10 @@ export interface HoodieQuery {
   page?: number
 }
 
+const SAVE_TIMEOUT_MS = 30_000
+/** 15 MB on a slow phone takes a while */
+const PHOTO_TIMEOUT_MS = 180_000
+
 const products = '/admin/products'
 const colours = '/admin/colours'
 const send = (method: 'POST' | 'PUT', body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
@@ -37,9 +41,12 @@ export function listHoodies(query: HoodieQuery): Promise<ProductList> {
   return apiFetch(params ? `${products}?${params}` : products)
 }
 
-export const getHoodie = (id: string): Promise<ProductDetail> => apiFetch(`${products}/${encodeURIComponent(id)}`)
-export const createHoodie = (body: CreateProductInput): Promise<ProductDetail> => apiFetch(products, send('POST', body))
-export const updateHoodie = (id: string, body: UpdateProductInput): Promise<ProductDetail> => apiFetch(`${products}/${id}`, send('PUT', body))
+const inTime = (path: string, init?: RequestInit): Promise<ProductDetail> =>
+  withTimeout(SAVE_TIMEOUT_MS, (signal) => apiFetch(path, { ...init, signal }))
+
+export const getHoodie = (id: string): Promise<ProductDetail> => inTime(`${products}/${encodeURIComponent(id)}`)
+export const createHoodie = (body: CreateProductInput): Promise<ProductDetail> => inTime(products, send('POST', body))
+export const updateHoodie = (id: string, body: UpdateProductInput): Promise<ProductDetail> => inTime(`${products}/${id}`, send('PUT', body))
 export const deleteHoodie = (id: string): Promise<void> => apiFetch(`${products}/${id}`, { method: 'DELETE' })
 
 export const listColours = (): Promise<ColourDto[]> => apiFetch(colours)
@@ -47,10 +54,10 @@ export const saveColour = (input: ColourInput, id?: string): Promise<ColourDto> 
   id ? apiFetch(`${colours}/${id}`, send('PUT', input)) : apiFetch(colours, send('POST', input))
 export const deleteColour = (id: string): Promise<void> => apiFetch(`${colours}/${id}`, { method: 'DELETE' })
 
-export function uploadPhoto(file: File): Promise<PhotoDto> {
+export function uploadPhoto(file: File, cancel?: AbortSignal): Promise<PhotoDto> {
   const body = new FormData()
   body.append('photo', file)
-  return apiFetch('/admin/photos', { method: 'POST', body })
+  return withTimeout(PHOTO_TIMEOUT_MS, (signal) => apiFetch('/admin/photos', { method: 'POST', body, signal }), cancel)
 }
 
 const reasonOf = (error: unknown): unknown =>

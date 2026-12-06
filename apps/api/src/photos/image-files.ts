@@ -1,6 +1,6 @@
-import { rename, rm } from 'node:fs/promises';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import sharp, { type Metadata } from 'sharp';
+import sharp, { type Metadata, type SharpOptions } from 'sharp';
 
 /** The files made from each photo: three served sizes, and a large one kept for later needs. */
 const FILES = [
@@ -22,13 +22,16 @@ export class PhotoRefused extends Error {
   }
 }
 
+/** Small mistakes that every program tolerates are fine (some phones make them); missing parts are not. */
+const TOLERANT = { failOn: 'error' } satisfies SharpOptions;
+
 const fileName = (id: string, name: string) => `${id}-${name}.webp`;
 
 /** Reads what the file really is, whatever its name says. */
 async function inspect(input: Buffer): Promise<Metadata> {
   let metadata: Metadata;
   try {
-    metadata = await sharp(input, { limitInputPixels: false }).metadata();
+    metadata = await sharp(input, { ...TOLERANT, limitInputPixels: false }).metadata();
   } catch {
     throw new PhotoRefused('format');
   }
@@ -36,6 +39,20 @@ async function inspect(input: Buffer): Promise<Metadata> {
   if (metadata.width * metadata.height > MAX_PIXELS) throw new PhotoRefused('tooLarge');
   if (metadata.autoOrient.width < MIN_WIDTH) throw new PhotoRefused('tooSmall');
   return metadata;
+}
+
+/** The photo upright, in sRGB, as WebP, never enlarged. A failure here is the photo's fault. */
+async function prepare(input: Buffer, width: number, quality: number): Promise<Buffer> {
+  try {
+    return await sharp(input, { ...TOLERANT, limitInputPixels: MAX_PIXELS })
+      .autoOrient()
+      .resize({ width, withoutEnlargement: true })
+      .toColourspace('srgb')
+      .webp({ quality })
+      .toBuffer();
+  } catch {
+    throw new PhotoRefused('broken');
+  }
 }
 
 /**
@@ -47,21 +64,13 @@ export async function writeImageFiles(dir: string, id: string, input: Buffer): P
   // Written under another name first, so a half-written file is never served
   const temporary = (name: string) => join(dir, `${fileName(id, name)}.tmp`);
   try {
-    for (const { name, width, quality } of FILES) {
-      await sharp(input, { limitInputPixels: MAX_PIXELS })
-        .autoOrient()
-        .resize({ width, withoutEnlargement: true })
-        .toColourspace('srgb')
-        .webp({ quality })
-        .toFile(temporary(name));
-    }
+    for (const { name, width, quality } of FILES) await writeFile(temporary(name), await prepare(input, width, quality));
     for (const { name } of FILES) await rename(temporary(name), join(dir, fileName(id, name)));
   } catch (error) {
     await Promise.all(FILES.map(({ name }) => rm(temporary(name), { force: true })));
     await removeImageFiles(dir, [id]);
-    // A full disk is our problem, not the photo's
-    if (error instanceof Error && 'code' in error) throw error;
-    throw new PhotoRefused('broken');
+    // A refused photo, or a problem of ours such as a full disk: that one ends up in the logs
+    throw error;
   }
   return { width: autoOrient.width, height: autoOrient.height };
 }

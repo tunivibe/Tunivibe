@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { brokenJpeg, gif, jpeg, png, webp } from '../../test/helpers/images.js';
-import { removeImageFiles, writeImageFiles } from './image-files.js';
+import { brokenJpeg, gif, jpeg, png, quirkyJpeg, webp } from '../../test/helpers/images.js';
+import { PhotoRefused, removeImageFiles, writeImageFiles } from './image-files.js';
 
 const id = '00000000-0000-4000-8000-000000000001';
 
@@ -59,6 +59,17 @@ describe('photo files', () => {
   ])('refuses %s and leaves no file behind', async (_what, make, reason) => {
     await expect(writeImageFiles(dir, id, await make())).rejects.toMatchObject({ reason });
     expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('accepts a photo with a harmless mistake, as some phones make', async () => {
+    expect(await writeImageFiles(dir, id, await quirkyJpeg())).toEqual({ width: 1200, height: 1600 });
+  });
+
+  it('never blames the photo when the folder is the problem', async () => {
+    const error = await writeImageFiles(join(dir, 'absent'), id, await jpeg()).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(PhotoRefused);
+    expect(error).toMatchObject({ code: 'ENOENT' });
   });
 
   it('measures the width of a sideways photo once upright', async () => {

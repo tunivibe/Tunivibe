@@ -218,15 +218,35 @@ describe('hoodieForm', () => {
       numbers(form, NOIR).m = '20'
       const saved = detail({ name: 'Envoyé', version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 8 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } }] })
       const next = afterSave(form, sent, saved)
-      expect([next.name, numbers(next, NOIR).s, numbers(next, NOIR).m]).toEqual(['Tapé depuis', '6', '20'])
+      expect([next.form.name, numbers(next.form, NOIR).s, numbers(next.form, NOIR).m]).toEqual(['Tapé depuis', '6', '20'])
       // The sale of an S stays: only the M typed since is sent
-      expect(stockChanges(next, saved)).toEqual([change(NOIR, 'm', 8, 20)])
+      expect(stockChanges(next.form, next.base)).toEqual([change(NOIR, 'm', 8, 20)])
+      expect(next.base.version).toBe(5)
     })
 
     it('is simply the saved hoodie when nothing was typed since', () => {
       form.name = ' Envoyé '
       const saved = detail({ name: 'Envoyé', version: 5 })
-      expect(afterSave(form, sentNow(), saved)).toEqual(formOf(saved))
+      expect(afterSave(form, sentNow(), saved)).toEqual({ form: formOf(saved), base: saved })
+    })
+
+    it('never pretends to have seen a number that moved before it was retyped', () => {
+      numbers(form, NOIR).m = '20'
+      const sent = sentNow()
+      // 5 of the 20 were sold before the page heard back; the team, who saw 20, types 25
+      numbers(form, NOIR).m = '25'
+      numbers(form, NOIR).s = '10'
+      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 15 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } }] })
+      const next = afterSave(form, sent, saved)
+      expect(stockChanges(next.form, next.base)).toEqual([change(NOIR, 's', 7, 10), change(NOIR, 'm', 20, 25)])
+    })
+
+    it('nor when a colour or a size was removed since', () => {
+      const sent = sentNow()
+      removeColour(form, BLANC)
+      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 4 } }] })
+      const next = afterSave(form, sent, saved)
+      expect(stockChanges(next.form, next.base)).toEqual([change(BLANC, 's', 0, null), change(BLANC, 'm', 9, null)])
     })
 
     it('no longer brings back a colour whose removal was saved', () => {
@@ -234,9 +254,9 @@ describe('hoodieForm', () => {
       const sent = sentNow()
       form.name = 'Tapé depuis'
       const next = afterSave(form, sent, detail({ version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } }] }))
-      addColour(next, blanc)
-      expect(next.colours[1]!.photos).toEqual([])
-      expect(numbers(next, BLANC).m).toBe('0')
+      addColour(next.form, blanc)
+      expect(next.form.colours[1]!.photos).toEqual([])
+      expect(numbers(next.form, BLANC).m).toBe('0')
     })
   })
 

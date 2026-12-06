@@ -65,6 +65,7 @@ describe('HoodieView', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     wrapper?.unmount()
     vi.unstubAllGlobals()
     document.body.innerHTML = ''
@@ -292,6 +293,64 @@ describe('HoodieView', () => {
       expect(wrapper.get('[role="alert"]').text()).toContain("Quelqu'un a modifié ce hoodie")
     })
 
+    it("nor after a save of stock numbers only, which doesn't change the version", async () => {
+      await open()
+      await stock('Noir', 'M').setValue('20')
+      api[`PUT /admin/products/${ID}`] = lose((body) => {
+        api[`GET /admin/products/${ID}`] = () => json(200, detail({ name: 'Le nom du collègue', version: 5, recentSaveIds: [body.saveId, uuid(60)] }))
+      })
+      await save()
+      await stock('Noir', 'S').setValue('3')
+      await save()
+      expect(puts()).toHaveLength(1)
+      expect(wrapper.get('[role="alert"]').text()).toContain("Quelqu'un a modifié ce hoodie")
+    })
+
+    it('lets the API notice a sale made before a number was retyped', async () => {
+      await open()
+      await stock('Noir', 'M').setValue('20')
+      api[`PUT /admin/products/${ID}`] = lose((body) => {
+        const sold = [{ colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 15 } }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 } }]
+        api[`GET /admin/products/${ID}`] = () => json(200, detail({ version: 4, recentSaveIds: [body.saveId], colours: sold }))
+      })
+      await save()
+      await stock('Noir', 'M').setValue('25')
+      api[`PUT /admin/products/${ID}`] = () => json(409, { reason: 'stock', current: [{ colourId: noir.id, size: 'm', stock: 15 }] })
+      await save()
+      expect(puts()[1]!.body.stock).toEqual([{ colourId: noir.id, size: 'm', was: 20, now: 25 }])
+      expect(errorOf(stock('Noir', 'M'))).toContain('il en reste 15 en Noir, M')
+    })
+
+    it('gives up waiting for an answer after 30 seconds', async () => {
+      await open()
+      await field('Nom').setValue('Autre nom')
+      api[`PUT /admin/products/${ID}`] = () => new Promise<Response>(() => undefined)
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      await button('Enregistrer').trigger('click')
+      expect(wrapper.get<HTMLButtonElement>('.save button').element.disabled).toBe(true)
+      await vi.advanceTimersByTimeAsync(30_000)
+      vi.useRealTimers()
+      await flushPromises()
+      expect(wrapper.get('[role="alert"]').text()).toContain("L'enregistrement a échoué. Vérifie ta connexion et réessaie.")
+      expect(wrapper.get<HTMLButtonElement>('.save button').element.disabled).toBe(false)
+    })
+
+    it('reloads a new hoodie that a colleague has already changed', async () => {
+      await open('/hoodies/nouveau')
+      await field('Nom').setValue('Jour')
+      let id = ''
+      api['POST /admin/products'] = lose((body) => {
+        id = body.id
+        api[`GET /admin/products/${id}`] = () => json(200, detail({ id, name: 'Jour (collègue)', version: 2, recentSaveIds: [body.saveId, uuid(60)] }))
+      })
+      await save()
+      await save()
+      expect(wrapper.get('[role="alert"]').text()).toContain("Quelqu'un a modifié ce hoodie")
+      await button('Recharger').trigger('click')
+      await vi.waitFor(() => expect(field('Nom').element.value).toBe('Jour (collègue)'))
+      expect(router.currentRoute.value.path).toBe(`/hoodies/${id}`)
+    })
+
     it('never creates a new hoodie twice', async () => {
       await open('/hoodies/nouveau')
       await field('Nom').setValue('Jour')
@@ -435,6 +494,30 @@ describe('HoodieView', () => {
       await vi.waitFor(() => expect(shown('Blanc')).toEqual(['http://x/s3', 'http://x/s10', 'http://x/s11']))
       await save()
       expect(puts()[0]!.body.colours[1]!.photoIds).toEqual([photo(3).id, photo(10).id, photo(11).id])
+    })
+
+    it('lets a stuck photo be cancelled, and goes on with the next one', async () => {
+      await open()
+      uploads = (one) => (one.name === 'bloquee.jpg' ? new Promise<Response>(() => undefined) : json(201, photo(10)))
+      await choose('Noir', [file('bloquee.jpg'), file('a.jpg')])
+      await vi.waitFor(() => expect(calls.filter((call) => call.what === 'POST /admin/photos')).toHaveLength(1))
+      await blockOf('Noir').get('.photo--sending button').trigger('click')
+      await vi.waitFor(() => expect(shown('Noir')).toEqual(['http://x/s1', 'http://x/s2', 'http://x/s10']))
+      expect(blockOf('Noir').find('.photo--sending').exists()).toBe(false)
+      expect(blockOf('Noir').find('.photos__error').exists()).toBe(false)
+      expect(wrapper.get<HTMLButtonElement>('.save button').element.disabled).toBe(false)
+    })
+
+    it('gives up a photo that takes more than 3 minutes', async () => {
+      await open()
+      uploads = () => new Promise<Response>(() => undefined)
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      await choose('Noir', [file('lente.jpg')])
+      await vi.advanceTimersByTimeAsync(180_000)
+      vi.useRealTimers()
+      await flushPromises()
+      expect(blockOf('Noir').text()).toContain("lente.jpg : L'envoi a échoué. Vérifie ta connexion et réessaie.")
+      expect(wrapper.get<HTMLButtonElement>('.save button').element.disabled).toBe(false)
     })
 
     it('takes files dropped on the colour', async () => {

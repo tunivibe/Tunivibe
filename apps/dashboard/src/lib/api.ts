@@ -69,6 +69,28 @@ export function onSignedOut(handler: () => void): void {
   signedOut = handler
 }
 
+/**
+ * Gives up when the answer takes too long (or when `cancel` says so): on a weak
+ * connection, a request can otherwise hang for minutes. The API may still have done it.
+ */
+export function withTimeout<T>(ms: number, ask: (signal: AbortSignal) => Promise<T>, cancel?: AbortSignal): Promise<T> {
+  const controller = new AbortController()
+  return new Promise<T>((resolve, reject) => {
+    const giveUp = () => {
+      controller.abort()
+      reject(new TypeError('No answer in time'))
+    }
+    const timer = setTimeout(giveUp, ms)
+    cancel?.addEventListener('abort', giveUp, { once: true })
+    ask(controller.signal)
+      .then(resolve, reject)
+      .finally(() => {
+        clearTimeout(timer)
+        cancel?.removeEventListener('abort', giveUp)
+      })
+  })
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let response = await send(path, init)
   if (response.status === 401 && !NO_RENEWAL.some((prefix) => path.startsWith(prefix))) {

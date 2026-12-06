@@ -19,8 +19,9 @@ The rules of a hoodie ([data rules](schemas.md)) and what happens to a save ([AP
 ## Watch out for
 
 - **`hoodieForm.ts` holds every rule of the form** as plain functions: which numbers changed, undoing, what is missing, a stock that moved, what happens after a save. Change and test them there; `HoodieView.vue` only connects them to the page.
-- **`base` is the hoodie as the API last gave it.** Everything sent is the difference with it. After a save, `afterSave` takes the current stock numbers, except those typed since: without it, the next save would undo a sale.
-- **An unanswered save may have worked.** Before trying again, the page reads the hoodie and looks for its own `saveId`. Don't simplify this into a plain retry.
+- **`base` is the hoodie as the API last gave it.** Everything sent is the difference with it. After a save, `afterSave` takes the current stock numbers, except those typed since, which stay compared with what the page showed: without it, the next save could undo a sale.
+- **An unanswered save may have worked.** Before trying again, the page reads the hoodie and looks for its own `saveId`, then checks that the version is exactly the one this save gives (the same one when only stock numbers were sent). Don't simplify this into a plain retry.
+- **Requests that can hang have a time limit** (`withTimeout`): 30 seconds for a hoodie, 3 minutes for a photo. A save that runs out of time is an unanswered one.
 - **Leaving is asked through `router.beforeEach`,** not `onBeforeRouteLeave`: after creating a hoodie, the same page goes from `/hoodies/nouveau` to its own address.
 - **Use `newId()`, not `crypto.randomUUID()`:** browsers offer the latter only on HTTPS and localhost, so a phone on the Wi-Fi would fail.
 - **Fields use 16px text below 900px wide:** iPhones zoom into smaller ones.

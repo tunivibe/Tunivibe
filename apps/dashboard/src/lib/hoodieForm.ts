@@ -201,25 +201,40 @@ export function errorsOf(form: HoodieForm): Record<string, string> {
   return errors
 }
 
+/** Whether saving would change nothing but stock numbers: then the hoodie keeps its version. */
+export const isStockOnly = (form: HoodieForm, base: ProductDetail): boolean =>
+  JSON.stringify(contentOf(form)) === JSON.stringify(contentOf(formOf(base)))
+
 /**
- * The form after a save was accepted: the hoodie as saved, plus whatever was typed
- * since it was sent. Numbers that weren't touched take their current value, so a
- * sale made meanwhile is never undone by the next save.
+ * The page after a save was accepted: the hoodie as saved, plus whatever was typed
+ * since it was sent. A number that wasn't touched takes its current value, so a
+ * sale made meanwhile is never undone by the next save. A number that was retyped
+ * (or removed) is compared with what the page showed, not with a value nobody has
+ * seen, so the API still notices if it moved.
  */
-export function afterSave(form: HoodieForm, sent: HoodieForm, detail: ProductDetail): HoodieForm {
+export function afterSave(form: HoodieForm, sent: HoodieForm, detail: ProductDetail): { form: HoodieForm; base: ProductDetail } {
   const saved = formOf(detail)
-  if (JSON.stringify(form) === JSON.stringify(sent)) return saved
-  const find = (one: HoodieForm, colourId: string) => one.colours.find((entry) => entry.colour.id === colourId)
+  if (JSON.stringify(form) === JSON.stringify(sent)) return { form: saved, base: detail }
+
+  const typed = (one: HoodieForm, colourId: string, size: Size) =>
+    one.sizes.includes(size) ? one.colours.find((entry) => entry.colour.id === colourId)?.stock[size] : undefined
+  const isUntouched = (colourId: string, size: Size) => typed(form, colourId, size) === typed(sent, colourId, size)
+
   const colours = form.colours.map((entry) => {
-    const before = find(sent, entry.colour.id)
-    const current = find(saved, entry.colour.id)
-    if (!before || !current) return entry
-    const number = (size: Size) => (entry.stock[size] === before.stock[size] ? current : entry).stock[size]
+    const current = saved.colours.find((one) => one.colour.id === entry.colour.id)
+    if (!current) return entry
+    const number = (size: Size) => (isUntouched(entry.colour.id, size) ? current : entry).stock[size]
     return { ...entry, stock: Object.fromEntries(SIZES.map((size) => [size, number(size)])) as Record<Size, string> }
+  })
+  const seen = detail.colours.map((entry) => {
+    const pieces = (size: Size, current: number) =>
+      isUntouched(entry.colour.id, size) ? current : (parseStock(typed(sent, entry.colour.id, size) ?? '') ?? current)
+    const stock = Object.fromEntries(Object.entries(entry.stock).map(([size, current]) => [size, pieces(size as Size, current)]))
+    return { ...entry, stock }
   })
   // The photos of a colour whose removal was saved are gone for good
   const removed = form.removed.filter((entry) => !sent.removed.some((one) => one.colour.id === entry.colour.id))
-  return { ...form, colours, removed }
+  return { form: { ...form, colours, removed }, base: { ...detail, colours: seen } }
 }
 
 /**

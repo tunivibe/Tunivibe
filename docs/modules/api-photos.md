@@ -26,5 +26,6 @@ Deciding which hoodie a photo belongs to, or removing a hoodie's photos: [Hoodie
 - **A fourth file, `<id>-master.webp`** (at most 2400px), is kept to make other sizes later. It is never served.
 - **Photos are prepared one at a time** (a small queue in `PhotosService`), so that several large ones at once don't fill the server's memory.
 - **The database changes first, then the files.** If removing a file fails, an unused file stays on the disk and the error is logged; a photo never loses its file.
+- **Only the photo's own faults are called damaged** (`PhotoRefused`). A full disk or a missing folder is a 500, in the API's logs.
 - **HEIC photos are refused:** `sharp` can't read them. iPhones send JPEG when the page asks for JPEG first.
 - **The tests empty their photo folder.** `test/helpers/app.ts` refuses to run on a folder outside the system's temporary one.

@@ -18,6 +18,7 @@ import {
   errorsOf,
   formOf,
   isChanged,
+  isStockOnly,
   moveColour,
   movePhoto,
   newForm,
@@ -132,7 +133,8 @@ async function goToFirstError() {
 interface Attempt {
   saveId: string
   sent: HoodieForm
-  version: number | null
+  /** The hoodie's version once this save is applied; a save of stock numbers only doesn't change it */
+  version: number
 }
 const saving = ref(false)
 /** A save whose answer never came: it may have worked */
@@ -163,36 +165,44 @@ async function save() {
 }
 
 async function send() {
-  const attempt: Attempt = { saveId: newId(), sent: JSON.parse(JSON.stringify(form.value)) as HoodieForm, version: base.value?.version ?? null }
+  const before = base.value
+  const attempt: Attempt = {
+    saveId: newId(),
+    sent: JSON.parse(JSON.stringify(form.value)) as HoodieForm,
+    version: before ? before.version + (isStockOnly(form.value, before) ? 0 : 1) : 1,
+  }
   try {
-    const detail = base.value
-      ? await updateHoodie(form.value.id, bodyOf(form.value, base.value, attempt.saveId))
+    const detail = before
+      ? await updateHoodie(form.value.id, bodyOf(form.value, before, attempt.saveId))
       : await createHoodie(bodyOf(form.value, null, attempt.saveId))
-    if (accept(detail, attempt)) notice.value = 'success'
+    accept(detail, attempt.sent)
+    notice.value = 'success'
   } catch (error) {
     await explain(error, attempt)
   }
 }
 
-/** Goes on from the saved hoodie. False when a colleague changed it after this save. */
-function accept(detail: ProductDetail, { sent, version }: Attempt): boolean {
+/** Goes on from the saved hoodie, with whatever was typed since. */
+function accept(detail: ProductDetail, sent: HoodieForm) {
+  const next = afterSave(form.value, sent, detail)
+  form.value = next.form
+  base.value = next.base
   unanswered = null
-  if (detail.version > (version ?? 0) + 1) {
-    notice.value = 'changed'
-    return false
-  }
-  form.value = afterSave(form.value, sent, detail)
-  base.value = detail
   tried.value = false
   if (route.name === 'hoodie-nouveau') void router.replace(`/hoodies/${detail.id}`)
-  return true
 }
 
 /** Before trying again: did the save without an answer work? True when there is something left to send. */
 async function findOutWhatHappened(attempt: Attempt): Promise<boolean> {
   try {
     const found = await getHoodie(form.value.id)
-    if (found.recentSaveIds.includes(attempt.saveId)) return accept(found, attempt)
+    const worked = found.recentSaveIds.includes(attempt.saveId)
+    // It worked, then a colleague changed the hoodie: going on would overwrite their version
+    if (worked && found.version !== attempt.version) {
+      notice.value = 'changed'
+      return false
+    }
+    if (worked) accept(found, attempt.sent)
     unanswered = null
     return true
   } catch (error) {
@@ -230,6 +240,12 @@ async function explain(error: unknown, attempt: Attempt) {
     unanswered = attempt
     notice.value = 'failed'
   }
+}
+
+/** A new hoodie whose first save worked without an answer has its own address by now. */
+async function reload() {
+  if (route.name === 'hoodie-nouveau') await router.replace(`/hoodies/${form.value.id}`)
+  else await load()
 }
 
 // ——— Asking first
@@ -375,7 +391,7 @@ watch(
       <div class="save">
         <AppMessage v-if="shownNotice" class="save__notice" :kind="shownNotice === 'success' ? 'success' : 'error'">
           {{ notices[shownNotice] }}
-          <button v-if="shownNotice === 'changed'" class="link" type="button" @click="load">Recharger</button>
+          <button v-if="shownNotice === 'changed'" class="link" type="button" @click="reload">Recharger</button>
         </AppMessage>
         <TvButton class="save__button" size="md" :disabled="saving || sending" @click="save">Enregistrer</TvButton>
       </div>

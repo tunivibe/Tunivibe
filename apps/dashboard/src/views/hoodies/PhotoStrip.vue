@@ -104,7 +104,10 @@ function onFocusOut(event: FocusEvent) {
           <button type="button" @click="act(() => emit('remove', index), index)">Supprimer</button>
         </div>
       </li>
-      <li v-for="upload in waiting" :key="`envoi-${upload.key}`" class="photo photo--sending" role="status">Envoi…</li>
+      <li v-for="upload in waiting" :key="`envoi-${upload.key}`" class="photo photo--sending">
+        <span role="status">Envoi…</span>
+        <button class="photos__dismiss" type="button" aria-label="Annuler l'envoi" @click="emit('dismiss', upload.key)">Annuler</button>
+      </li>
       <li v-if="room > 0" class="photo photo--add">
         <label class="photo__add">
           <TvIcon name="plus" :size="20" />
@@ -240,6 +243,8 @@ function onFocusOut(event: FocusEvent) {
 
 .photo--sending {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
   align-items: center;
   justify-content: center;
   color: var(--tv-text-muted);
@@ -290,7 +295,7 @@ function onFocusOut(event: FocusEvent) {
 }
 
 .photos__dismiss {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 8px;
   border: 0;
   background: none;
