@@ -88,8 +88,26 @@ From the design:
 
 ### Orders and delivery
 
-- Which delivery company or companies deliver the orders?
+- Which delivery company or companies deliver the orders? Candidates found on 2026-12-06 (prices and claims from their own sites or blogs, to check with each company):
+  - **Intigo:** published prices (about 8.56 TND per small parcel below 100 a month, lower with volume), next-day target, cash available the day after delivery, returns free below a return rate.
+  - **Pronto Express:** published prices (about 8 TND per parcel, less on monthly plans), free pickup, cash paid back in 24 to 48 hours, an API on its Business plan.
+  - **Aramex:** well known, with an API, but more expensive (about 6 to 9 TND plus a cash-collection fee).
+  - **First Delivery, Navex, Best Delivery:** prices on request.
+  - **Rapid-Poste:** cheapest and widest network, but slower, drop-off at the post office, and no API.
+- What to ask each one: the price per parcel at our volume, the cash-collection fee, how fast and how the cash is paid back, the fee for a refused parcel and how many delivery attempts, pickup, all 24 governorates and the times, a tracking link for the customer, an API, lost-parcel cover.
+- Delivery areas: one price and time for all of Tunisia, or separate areas (for example Grand Tunis and the other governorates), depending on the chosen company's prices.
 - What happens after an order is prepared: how it moves to On its way, Delivered, Returned or Cancelled (the design doesn't show it yet).
+
+### Returns
+
+- The return period: at least 10 working days from delivery, by law ([legal texts](legal/README.md)).
+- Exchanges of size or colour: allowed? Who pays the shipping?
+- How customers who paid on delivery are refunded (bank or postal transfer, D17...).
+
+### Legal
+
+- Register the business, declare the customer data to the INPDP, and get its authorisation to keep data on servers outside Tunisia. The full list is in [legal/README.md](legal/README.md).
+- Customers aged 15 to 17: Tunisian law requires a guardian's consent to process a minor's data.
 
 ### Customer service
 

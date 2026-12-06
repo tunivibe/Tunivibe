@@ -179,4 +179,5 @@ The store is in French and English and opens in French. A hoodie's own texts (na
 The order emails (and later the account and newsletter emails) are sent through Brevo, not from the server itself.
 
 - **Why not from the server:** mail sent straight from a VPS often lands in spam.
+- **Sender:** `noreply@tuni-vibe.com`. Customers often answer order emails, so the emails carry a reply-to address that reaches a real inbox. Which address, and where that inbox is hosted, is still open (Brevo sends emails but doesn't receive them).
 - **What it means for the build:** the API sends emails through Brevo with a key kept on the server. `tuni-vibe.com` needs Brevo's DNS records (SPF, DKIM, DMARC) so emails are trusted. The dev site's emails go only to the team.
