@@ -454,6 +454,10 @@ describe('HoodieView', () => {
       // The one that is too heavy never left the phone
       expect(calls.filter((call) => call.what === 'POST /admin/photos')).toHaveLength(2)
       expect(wrapper.get<HTMLButtonElement>('.save button').element.disabled).toBe(false)
+      // Once saved, the refused files are old news
+      await save()
+      expect(wrapper.text()).toContain('Modifications enregistrées.')
+      expect(wrapper.find('.photos__error').exists()).toBe(false)
     })
 
     it('stops at 8 photos per colour', async () => {
@@ -478,7 +482,15 @@ describe('HoodieView', () => {
 
       await button('Photo 1 en Noir', menuOf('Noir', 1)).trigger('click')
       expect(menuOf('Noir', 1).findAll('.photo__menu button').map((one) => one.text())).toEqual(['Reculer', 'Supprimer'])
+      // Safari doesn't give the focus to a clicked button, so the menu takes it itself
+      expect(document.activeElement!.textContent!.trim()).toBe('Reculer')
       await menuOf('Noir', 1).trigger('keydown', { key: 'Escape' })
+      expect(wrapper.find('.photo__menu').exists()).toBe(false)
+      expect(document.activeElement!.getAttribute('aria-label')).toBe('Photo 1 en Noir')
+
+      await button('Photo 1 en Noir', menuOf('Noir', 1)).trigger('click')
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      await flushPromises()
       expect(wrapper.find('.photo__menu').exists()).toBe(false)
 
       await button('Photo 1 en Noir', menuOf('Noir', 1)).trigger('click')

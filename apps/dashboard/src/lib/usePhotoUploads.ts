@@ -52,10 +52,15 @@ export function usePhotoUploads(add: (colourId: string, photo: PhotoDto) => void
     if (files.length > room) uploads.value.push({ key: ++lastKey, colourId, error: '8 photos au maximum par couleur.' })
   }
 
+  /** The messages about refused files go away once the team has moved on. */
+  const forgetRefused = () => {
+    uploads.value = uploads.value.filter((upload) => !upload.error)
+  }
+
   /** A removed colour takes its photos on the way with it. */
   const forget = (colourId: string) => {
     uploads.value = uploads.value.filter((upload) => upload.colourId !== colourId)
   }
 
-  return { uploads, sending, send, dismiss, forget }
+  return { uploads, sending, send, dismiss, forget, forgetRefused }
 }

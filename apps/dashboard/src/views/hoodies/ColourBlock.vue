@@ -206,4 +206,23 @@ const photosError = () => props.errors[photosKey(props.entry.colour.id)]
     font-size: 16px;
   }
 }
+
+/* Four sizes side by side on a phone */
+@media (max-width: 560px) {
+  .colour__stock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pieces {
+    width: auto;
+  }
+
+  .pieces__state {
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+  }
+}
 </style>

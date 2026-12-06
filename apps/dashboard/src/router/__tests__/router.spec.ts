@@ -32,4 +32,12 @@ describe('router', () => {
     await router.push('/drops')
     expect(document.title).toBe('Drops · TUNIVIBE Admin')
   })
+
+  it('keeps the name of the page when leaving it is refused', async () => {
+    const router = createAppRouter(createMemoryHistory())
+    await router.push('/drops')
+    router.beforeEach(() => false)
+    await router.push('/reglages')
+    expect(document.title).toBe('Drops · TUNIVIBE Admin')
+  })
 })

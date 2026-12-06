@@ -1,6 +1,6 @@
 # Hoodies
 
-> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-06
+> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-07
 
 This file grows with the feature: fill in **Idea** when it is proposed, **Design** before we build it, and **Shipped** when it is done.
 
@@ -250,8 +250,16 @@ The library for dragging photos (it must work with a finger), how the form's sta
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-07 (branch `feature/hoodies`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - While a photo is being sent, its place says "Envoi…", without a percentage.
+  - Photos are prepared one at a time on the server, so that several large ones don't fill its memory.
+  - Colours are put in order with "Monter" and "Descendre"; photos by dragging or from their menu.
+  - A colour created from the panel is also added to the open hoodie.
+  - On a computer, the title and "Enregistrer" stay visible while scrolling.
+  - After a save, the numbers that weren't touched take their current value, so that the next save can't undo a sale.
+  - If a colleague changed the hoodie after a save whose answer was lost, the page says so instead of going on.
+  - The words that the design left open: "Il manque encore quelque chose : regarde les champs en rouge.", the explanation of each refused photo, and "Retirer [couleur] ? Ses photos et son stock seront effacés à l'enregistrement."
+  - Found by hand: the photo menu takes the focus, so that Escape and a click elsewhere close it in every browser; the browser tab keeps the name of the page when leaving is refused; refused files are forgotten after a save; on a phone, four sizes and three photos fit on a row.
+- **Checked by hand** on a separate copy (its own database and photo folder), at computer and phone size: everything except a real iPhone, which is still to do by the owner.
+- **Modules:** [api-hoodies](../modules/api-hoodies.md), [api-photos](../modules/api-photos.md), [dashboard-hoodies](../modules/dashboard-hoodies.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md)

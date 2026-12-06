@@ -138,13 +138,14 @@ const saving = ref(false)
 /** A save whose answer never came: it may have worked */
 let unanswered: Attempt | null = null
 
-const { uploads, sending, send: sendPhotos, dismiss, forget } = usePhotoUploads((colourId, photo) => {
+const { uploads, sending, send: sendPhotos, dismiss, forget, forgetRefused } = usePhotoUploads((colourId, photo) => {
   form.value.colours.find((entry) => entry.colour.id === colourId)?.photos.push(photo)
 })
 
 async function save() {
   if (saving.value || sending.value) return
   forgetMessages()
+  forgetRefused()
   tried.value = true
   if (Object.keys(errors.value).length > 0) {
     notice.value = 'incomplete'
@@ -386,7 +387,7 @@ watch(
           <h2 id="hoodie-essentiel" class="card__title">L'essentiel</h2>
           <div class="pair">
             <AppField v-model="form.name" label="Nom" :maxlength="LIMITS.name" :error="errors.name" />
-            <AppField v-model="form.price" label="Prix en TND" hint="Par exemple 89 ou 89,500." inputmode="decimal" :maxlength="20" :error="errors.price" />
+            <AppField v-model="form.price" label="Prix en TND" :hint="errors.price ? undefined : 'Par exemple 89 ou 89,500.'" inputmode="decimal" :maxlength="20" :error="errors.price" />
           </div>
           <AppChoice v-model="form.audience" legend="Pour" :options="audienceOptions" />
           <AppChoice :model-value="form.sizes" legend="Tailles" :options="sizeOptions" multiple :error="errors.sizes" @update:model-value="chooseSizes" />

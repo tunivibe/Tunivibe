@@ -1,7 +1,7 @@
 # Roadmap
 
 > **Status:** Phases 1 to 4 planned on 2026-12-06, from the [vision](vision.md) and [the design](brand.md#the-design).
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-07
 
 This is the list of **every feature**, grouped by phase, and the **only place** where a feature's status is written. Each feature gets its file in [features/](features/README.md) when we design it.
 
@@ -39,7 +39,7 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 |---------|---------|--------|
 | [Groundwork: the light look (colours, fonts, icons), French and English (`/fr/`, `/en/`)](features/groundwork.md) | Customer, team | Done |
 | [Team sign-in, with password links by e-mail](features/team-sign-in.md) | Team | Done |
-| [Hoodies: add and edit, photos, line, colours and sizes with stock](features/hoodies.md) | Team | Designed |
+| [Hoodies: add and edit, photos, line, colours and sizes with stock](features/hoodies.md) | Team | Done |
 | Drops | Team | Planned |
 | Home page | Customer | Planned |
 | Shop, with filters and sorting | Customer | Planned |

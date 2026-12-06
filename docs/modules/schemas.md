@@ -1,12 +1,13 @@
 # Shared: data rules (`@tunivibe/schemas`)
 
-> **Location:** `packages/schemas/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md) · **Last updated:** 2026-12-06
+> **Location:** `packages/schemas/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md), [features/hoodies.md](../features/hoodies.md) · **Last updated:** 2026-12-07
 
 ## Responsible for
 
 The rules for valid data, written once with Zod ([D-023](../decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)) and used by the API (to refuse bad requests) and by the dashboard's forms (to explain the mistake before sending). The messages are in French, as the dashboard shows them.
 
-For now (`src/auth.ts`): `emailSchema` (trimmed, lower case, valid, at most 254 characters), `passwordSchema` (12 to 256 characters), and the request bodies `signInSchema`, `passwordLinkRequestSchema` and `setPasswordSchema`, with their types.
+- **Sign-in** (`src/auth.ts`): `emailSchema` (trimmed, lower case, valid, at most 254 characters), `passwordSchema` (12 to 256 characters), and the request bodies `signInSchema`, `passwordLinkRequestSchema` and `setPasswordSchema`, with their types.
+- **Hoodies** (`src/product.ts`, `src/colour.ts`): sizes, limits, reading and writing prices (`parsePrice`, `formatPrice`) and stock numbers, what an online hoodie needs (`productContentSchema`), the body of a save, and the shape of the API's answers.
 
 ## Not responsible for
 

@@ -1,6 +1,6 @@
 # Dashboard: frame
 
-> **Location:** `apps/dashboard/src/layout/`, `src/router/index.ts`, `src/views/EmptySection.vue` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-06
+> **Location:** `apps/dashboard/src/layout/`, `src/router/index.ts`, `src/views/EmptySection.vue` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-07
 
 ## Responsible for
 
@@ -8,7 +8,7 @@ The frame of the dashboard, in French ([D-020](../decisions.md#d-020--the-dashbo
 
 ## Not responsible for
 
-The content of each section: Commandes, Hoodies, Drops and Réglages are empty until their features are built. Signing in, the guard and the sign-in pages: [Sign-in](dashboard-sign-in.md).
+The content of each section. [Hoodies](dashboard-hoodies.md) is built; Commandes, Drops and Réglages are empty until their features are. Signing in, the guard and the sign-in pages: [Sign-in](dashboard-sign-in.md).
 
 ## Depends on
 
@@ -17,6 +17,7 @@ The content of each section: Commandes, Hoodies, Drops and Réglages are empty u
 ## Watch out for
 
 - The sections are listed once, in `src/layout/sections.ts`: add a section there (name, French label, address, icon) and the menu, the "Plus" panel and the router follow.
+- A page inside a section says which one with `meta.section`, so the menus keep it marked (for example on `/hoodies/<id>`).
 - `/` and any unknown address go to `/commandes`.
 - `App.vue` shows the sign-in pages (`meta.public`) in `AuthLayout`, and every other page in `AdminLayout`. The side menu and the "Plus" panel show who is signed in, and "Se déconnecter".
 - `AdminLayout` shares whether the "Plus" panel is open with `PhoneBars` (`plusPanel.ts`), and makes the content `inert` while it is.

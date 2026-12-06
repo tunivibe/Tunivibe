@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MAX_PHOTOS_PER_COLOUR, type PhotoDto } from '@tunivibe/schemas'
 import { TvIcon } from '@tunivibe/ui'
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import type { PhotoUpload } from '@/lib/usePhotoUploads'
 import { useSortable } from '@/lib/useSortable'
 
@@ -38,6 +38,18 @@ function choose(event: Event) {
 
 const openMenu = ref<string | null>(null)
 const buttonOf = (index: number) => strip.value?.querySelectorAll<HTMLButtonElement>('.photo__button')[index]
+
+/** The menu takes the focus itself: Safari doesn't give it to a clicked button, and Escape needs it. */
+async function toggleMenu(id: string) {
+  openMenu.value = openMenu.value === id ? null : id
+  await nextTick()
+  if (openMenu.value) strip.value?.querySelector<HTMLButtonElement>('.photo__menu button')?.focus()
+}
+const onPointerDown = (event: Event) => {
+  if (!(event.target as Element).closest?.('.photo__menu, .photo__button')) openMenu.value = null
+}
+onMounted(() => document.addEventListener('pointerdown', onPointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown))
 
 async function act(action: () => void, focusOn: number) {
   openMenu.value = null
@@ -81,7 +93,7 @@ function onFocusOut(event: FocusEvent) {
           type="button"
           :aria-label="`Photo ${index + 1} en ${colourName}`"
           :aria-expanded="openMenu === photo.id ? 'true' : 'false'"
-          @click="openMenu = openMenu === photo.id ? null : photo.id"
+          @click="toggleMenu(photo.id)"
         >
           <TvIcon name="more" :size="20" />
         </button>
@@ -256,6 +268,17 @@ function onFocusOut(event: FocusEvent) {
 .photo__add:focus-within {
   outline: 2px solid var(--tv-focus);
   outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .photos__strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .photo__main {
+    font-size: 12px;
+  }
 }
 
 .photos__error {

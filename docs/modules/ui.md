@@ -1,10 +1,10 @@
 # Shared: the look (`@tunivibe/ui`)
 
-> **Location:** `packages/ui/` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-06
+> **Location:** `packages/ui/` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-07
 
 ## Responsible for
 
-The TUNIVIBE look shared by the store and the dashboard: the colours and sizes as CSS variables (`tokens.css`, plus the dashboard's overrides in `dashboard.css`), the fonts (`fonts.css`), the icons, the shared building blocks `TvLogo`, `TvIcon` and `TvButton`, and `focusMainContent()`, which moves the focus to the page content after a menu closes.
+The TUNIVIBE look shared by the store and the dashboard: the colours and sizes as CSS variables (`tokens.css`, plus the dashboard's overrides in `dashboard.css`), the fonts (`fonts.css`), the icons, the shared building blocks `TvLogo`, `TvIcon`, `TvButton`, `TvTape` (the label with a hoodie's line) and `TvProductCard` (a hoodie's card on the shop), and `focusMainContent()`, which moves the focus to the page content after a menu closes.
 
 ## Not responsible for
 

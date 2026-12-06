@@ -1,6 +1,6 @@
 # Modules
 
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-07
 
 One short page per code module: what it is responsible for, what it is not, and what to watch out for. A module is a NestJS module in the API, or an area of the store or the dashboard (for example "cart" or "product pages").
 
@@ -20,6 +20,8 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 | [Health](api-health.md) | `src/health/` | Reporting whether the API and the database are up |
 | [Team sign-in](api-auth.md) | `src/auth/`, `src/team/`, `src/cli/`, `src/admin/`, `src/config/` | Signing the team in and out, password links, the team commands, protecting `/api/admin` |
 | [E-mail](api-email.md) | `src/email/` | Sending e-mails through Brevo, or printing them on a computer |
+| [Hoodies](api-hoodies.md) | `src/products/`, `src/colours/` | Listing, saving and deleting hoodies; the shared colours |
+| [Photos](api-photos.md) | `src/photos/` | Receiving, preparing and serving the photos |
 
 ## Web store (`apps/web`)
 
@@ -33,6 +35,7 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 |--------|----------|-----------------|
 | [Frame](dashboard-frame.md) | `src/layout/`, `src/router/` | The side menu, the phone bars and the sections |
 | [Sign-in](dashboard-sign-in.md) | `src/lib/api.ts`, `src/stores/session.ts`, `src/views/`, `src/layout/AuthLayout.vue` | The sign-in pages, the guard, calling the API |
+| [Hoodies](dashboard-hoodies.md) | `src/views/hoodies/`, `src/lib/hoodie*.ts`, `src/components/` | The list, the page to add and edit a hoodie, the form parts |
 
 ## Shared packages (`packages/`)
 

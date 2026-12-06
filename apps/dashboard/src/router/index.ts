@@ -81,7 +81,9 @@ export function createAppRouter(history: RouterHistory): Router {
     if (!current.meta.public) void router.push({ name: 'connexion', query: { suite: current.fullPath } })
   })
 
-  router.afterEach((to) => {
+  router.afterEach((to, _from, failure) => {
+    // Refused: the page stays, and so does its name
+    if (failure) return
     document.title = to.meta.title ? `${to.meta.title} · TUNIVIBE Admin` : 'TUNIVIBE Admin'
   })
 

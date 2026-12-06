@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-07
 
 ## Overview
 
@@ -72,6 +72,8 @@ Versions installed on 2026-12-05.
 | @nestjs/jwt | 12.0 | The team's access tokens ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)) |
 | @nestjs/throttler | 6.8 | At most 10 sign-in requests a minute per IP |
 | cookie-parser | 1.4 | Reads the sign-in cookies |
+| sharp | 0.35 | Prepares the photos: size, orientation, no hidden data |
+| SortableJS | 1.15 | Dragging photos in the dashboard, with the mouse or a finger |
 | Brevo | API v3 | Sends e-mails ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)) |
 | @nestjs/swagger | 12.1 | Live API reference at `/api/docs` |
 | prisma-markdown | 4.0 | Generates the database diagram in [database.md](database.md) |
@@ -102,6 +104,8 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 | API | `DASHBOARD_URL` | The dashboard's address: links in e-mails, and the only `Origin` allowed to call `/api/auth/*` | `http://localhost:5173` |
 | API | `BREVO_API_KEY` | Brevo's key; empty means e-mails are printed in the terminal instead of sent | empty |
 | API | `EMAIL_FROM` | Sender of the e-mails | `TUNIVIBE <noreply@tuni-vibe.com>` |
+| API | `PHOTOS_DIR` | The folder where photos are kept | `./storage/photos` (not committed) |
+| API | `API_PUBLIC_URL` | The API's own address, at the start of every photo's address | `http://localhost:4000` |
 | API | `TEST_DATABASE_URL` | Database of the end-to-end tests, created and migrated by them | `…/tunivibe_test` (see `.env.example`) |
 | Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
 | Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
@@ -117,6 +121,8 @@ On the server, the [addresses](#hosting) give these values:
 | API | `DASHBOARD_URL` | `https://admin.tuni-vibe.com` | `https://admin.dev.tuni-vibe.com` |
 | API | `BREVO_API_KEY` | the Brevo key | the Brevo key |
 | API | `EMAIL_FROM` | `TUNIVIBE <noreply@tuni-vibe.com>` | `TUNIVIBE <noreply@tuni-vibe.com>` |
+| API | `PHOTOS_DIR` | `/data/photos` | `/data/photos` (its own folder on the server) |
+| API | `API_PUBLIC_URL` | `https://api.tuni-vibe.com` | `https://api.dev.tuni-vibe.com` |
 | Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 | Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 | Web store | `NUXT_PUBLIC_I18N_BASE_URL` | `https://tuni-vibe.com` | `https://dev.tuni-vibe.com` |
@@ -124,7 +130,7 @@ On the server, the [addresses](#hosting) give these values:
 
 ## Database
 
-- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's: `TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`.
+- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's (`TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`) and the hoodies' (`Product`, `Colour`, `ProductColour`, `Variant`, `Photo`).
 - Migrations: `apps/api/prisma/migrations/` (created by `pnpm db:migrate`).
 - The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
 - The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
@@ -162,6 +168,7 @@ On the server, the [addresses](#hosting) give these values:
   - **Backups:** the database is saved to a file several times a day, and Contabo's Auto Backup copies the whole server off it once a day, kept for 10 days.
   - **Emails:** sent through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)).
   - **Before going live** (from [team sign-in](features/team-sign-in.md)): the API must trust exactly one proxy hop (`trust proxy` = 1), so the sign-in throttle counts each visitor's own address; `NODE_ENV=production` so the cookies are `Secure`; Brevo's DNS records on `tuni-vibe.com`; the dev site's password must cover the dev store and dashboard, not the dev API; and the team commands (`nest build` first) need the API's dev dependencies, or a variant that runs `node dist/cli/team.js` directly.
+  - **Before going live** (from [hoodies](features/hoodies.md)): `PHOTOS_DIR` is a folder outside the API's container, included in the backups, and not the same for the live and dev sites; Caddy must accept requests of at least 16 MB to the API, for the photos.
 
 ## Not decided yet
 

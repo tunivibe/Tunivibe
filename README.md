@@ -61,7 +61,7 @@ The live API reference is at http://localhost:4000/api/docs while the API runs. 
 
 Each app reads its own `.env` file (see the `.env.example` next to it):
 
-- `apps/api/.env`: `PORT`, `DATABASE_URL`, `CORS_ORIGINS` (the store and dashboard URLs allowed to call the API), `AUTH_JWT_SECRET`, `DASHBOARD_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `TEST_DATABASE_URL`
+- `apps/api/.env`: `PORT`, `DATABASE_URL`, `CORS_ORIGINS` (the store and dashboard URLs allowed to call the API), `AUTH_JWT_SECRET`, `DASHBOARD_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `PHOTOS_DIR`, `API_PUBLIC_URL`, `TEST_DATABASE_URL`
 - `apps/web/.env`: `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_I18N_BASE_URL`
 - `apps/dashboard/.env`: `VITE_API_BASE_URL`, `VITE_STORE_URL`
 
