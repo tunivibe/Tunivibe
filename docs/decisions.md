@@ -1,6 +1,6 @@
 # Decisions
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-06
 
 Choices that are hard to undo, with the reason behind each. Add a new entry at the bottom with the next number. If a decision changes, don't delete it: mark it `Replaced by D-0xx` and add the new one.
 
@@ -98,3 +98,16 @@ The owner first chose Vue + Vite, then switched to Nuxt.
   - Card payments go through a Tunisian payment provider, because the large international ones (such as Stripe) don't serve businesses registered in Tunisia.
   - Delivery goes through a local courier.
 - **Gave up:** customers abroad (for example Tunisians living in France) at launch. Adding them later means euro prices, international shipping and a second payment provider.
+
+## D-012 · Two long-lived branches: `production` and `develop`
+
+**Date:** 2026-12-06 · **Decided by:** owner (the two branches), dev (how work moves between them) · **Status:** Active
+
+- **`production`** is what customers use. It only changes when a release goes out. It replaces `main`.
+- **`develop`** is where finished work comes together and is tested before a release.
+- **How work moves:**
+  - Each piece of work gets its own short-lived branch from `develop` (for example `feature/product-catalog`), and is merged back into `develop` when it is done and checked.
+  - A release is `develop` merged into `production`.
+  - Nobody commits straight to `production`. An urgent fix to the live site branches from `production`, and is merged into both `production` and `develop`.
+- **Why:** the live shop stays stable while new work is built and tested on `develop`.
+- **Gave up:** the simpler one-branch setup, where everything goes straight to `main`.

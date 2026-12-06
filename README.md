@@ -57,6 +57,7 @@ The database credentials in `docker-compose.yml` and `.env.example` are for loca
 
 ## Notes
 
+- Work happens on `develop`; `production` is what's live. Start each piece of work on its own branch from `develop`. See [D-012](docs/decisions.md#d-012--two-long-lived-branches-production-and-develop).
 - `pnpm` only runs install scripts for packages listed under `allowBuilds` in `pnpm-workspace.yaml` (currently esbuild and Prisma). If an install fails with `ERR_PNPM_IGNORED_BUILDS`, check the package and approve it with `pnpm approve-builds <package>`.
 - TypeScript is pinned to 6.0 in every app: TypeScript 7 is not yet supported by `vue-tsc` and the ESLint TypeScript parser.
 - The Prisma CLI is pinned to 7.x to match `@prisma/client`. npm's `latest` tag for `prisma` currently points at an 8.0 release candidate.
