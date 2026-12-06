@@ -1,0 +1,7 @@
+/* The dashboard is quieter than the store: smaller text, smaller titles. */
+.tv-dashboard {
+  --tv-size-body: 15px;
+  --tv-size-page-title: 28px;
+  font-size: var(--tv-size-body);
+  font-variant-numeric: tabular-nums;
+}

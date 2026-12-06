@@ -1,0 +1,94 @@
+/*
+ * The TUNIVIBE look, light version (D-017, D-021).
+ * Variables are named by role, so the dark version only redefines their values.
+ * Values come from the design: docs/features/groundwork.md.
+ */
+:root {
+  /* Colours */
+  --tv-page: #EDE6DA;
+  --tv-text: #0B0B0B;
+  --tv-text-muted: #3A3A3A;
+  --tv-border: #3A3A3A;
+  --tv-divider: #A8A29A;
+  --tv-photo: #D6CFC2;
+  --tv-action: #B3221A;
+  --tv-on-action: #EDE6DA;
+  --tv-accent: #C9281E;
+  --tv-focus: #0B0B0B;
+
+  /* Fonts */
+  --tv-font-display: 'Sedgwick Ave Display', cursive;
+  --tv-font-hand: 'Sedgwick Ave', cursive;
+  --tv-font-body: 'Archivo', system-ui, sans-serif;
+
+  /* Type sizes */
+  --tv-size-hero: clamp(44px, 6.6vw, 108px);
+  --tv-size-statement: clamp(40px, 7.4vw, 112px);
+  --tv-size-page-title: clamp(32px, 3.6vw, 48px);
+  --tv-size-home-section: clamp(26px, 2.6vw, 36px);
+  --tv-size-section: clamp(22px, 2.2vw, 30px);
+  --tv-size-body: 16px;
+  --tv-size-lead: 18px;
+  --tv-size-small: 14px;
+
+  /* Layout */
+  --tv-content-width: 1280px;
+  --tv-gutter: 32px;
+  --tv-section-space: 96px;
+  --tv-radius: 2px;
+
+  /* Motion */
+  --tv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --tv-dur-press: 120ms;
+  --tv-dur-hover: 160ms;
+  --tv-dur-enter: 240ms;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --tv-gutter: 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --tv-gutter: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--tv-page);
+  color: var(--tv-text);
+  font-family: var(--tv-font-body);
+  font-size: var(--tv-size-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--tv-text);
+  color: var(--tv-page);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tv-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
