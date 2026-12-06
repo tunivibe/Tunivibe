@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 /** The API's settings, read and checked once at startup (features/team-sign-in.md). */
 export interface Env {
   /** Signs the access tokens; at least 32 characters */
@@ -10,6 +12,10 @@ export interface Env {
   emailFrom: string;
   /** Cookies only over HTTPS, on the server */
   cookieSecure: boolean;
+  /** The folder where photos are kept, as a full path */
+  photosDir: string;
+  /** The API's own address, for the addresses of photos */
+  apiPublicUrl: string;
 }
 
 const MIN_SECRET_LENGTH = 32;
@@ -28,6 +34,8 @@ export function readEnv(source: Record<string, string | undefined>): Env {
     brevoApiKey: source.BREVO_API_KEY || undefined,
     emailFrom: source.EMAIL_FROM || 'TUNIVIBE <noreply@tuni-vibe.com>',
     cookieSecure: source.NODE_ENV === 'production',
+    photosDir: resolve(source.PHOTOS_DIR || 'storage/photos'),
+    apiPublicUrl: (source.API_PUBLIC_URL || 'http://localhost:4000').replace(/\/+$/, ''),
   };
 }
 

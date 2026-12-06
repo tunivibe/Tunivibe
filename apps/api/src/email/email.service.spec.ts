@@ -9,6 +9,8 @@ const env = (brevoApiKey?: string): Env => ({
   brevoApiKey,
   emailFrom: 'TUNIVIBE <noreply@tuni-vibe.com>',
   cookieSecure: false,
+  photosDir: '/tmp/photos',
+  apiPublicUrl: 'http://localhost:4000',
 });
 
 const message = {
