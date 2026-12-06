@@ -119,3 +119,13 @@ TUNIVIBE sells and delivers only inside Tunisia at launch.
 The brand was first called 3AFSA (عفسة). The owner changed its name to **TUNIVIBE**.
 
 - **What changed:** the docs, the page titles of the store and the dashboard, and the API reference say TUNIVIBE. In the code, the packages are named `@tunivibe/api`, `@tunivibe/web` and `@tunivibe/dashboard`, the local database and its Docker project are named `tunivibe`, and the project folder is `TunivibePlatform`.
+
+## D-014 · Hosting on a Contabo VPS
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+- **Domain:** `tuni-vibe.com`.
+- **Addresses:** the store on `tuni-vibe.com`, the dashboard on `admin.tuni-vibe.com`, the API on `api.tuni-vibe.com`.
+- **Server:** a Contabo Cloud VPS 4. The store, the dashboard, the API and the database all run on it.
+- **What it means:** we look after the server ourselves: security updates, HTTPS certificates, restarts and database backups. Each release (`develop` merged into `production`, [D-012](#d-012--two-long-lived-branches-production-and-develop)) has to be deployed to it.
+- **Gave up:** managed hosting, where the provider runs the servers and the database for us.

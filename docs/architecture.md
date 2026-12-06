@@ -89,6 +89,14 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 | Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
 | Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
 
+On the server, the [addresses](#hosting) give these values:
+
+| App | Variable | Value on the server |
+|-----|----------|---------------------|
+| API | `CORS_ORIGINS` | `https://tuni-vibe.com,https://admin.tuni-vibe.com` |
+| Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` |
+| Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` |
+
 ## Database
 
 - Schema: `apps/api/prisma/schema.prisma`. No models yet.
@@ -96,6 +104,18 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 - The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
 - The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
 - See [modules/api-database.md](modules/api-database.md).
+
+## Hosting
+
+- **Domain:** `tuni-vibe.com`.
+- **Server:** one Contabo Cloud VPS 4. The store, the dashboard, the API and the database all run on it ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).
+- **Addresses:**
+
+  | App | Address |
+  |-----|---------|
+  | Web store | https://tuni-vibe.com |
+  | Dashboard | https://admin.tuni-vibe.com |
+  | API | https://api.tuni-vibe.com |
 
 ## Not decided yet
 
@@ -107,6 +127,7 @@ These will become entries in [decisions.md](decisions.md) when we choose:
 - Where product images are stored
 - The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
 - How the store handles its two languages (French and English: translation library, URLs per language)
-- Hosting and deployment
+- How the apps run on the server, and how a release on `production` gets there (deployment)
+- How the database is backed up
 
-Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English ([vision](vision.md)).
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English ([vision](vision.md)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).
