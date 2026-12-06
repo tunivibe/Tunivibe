@@ -21,8 +21,8 @@ describe('TvIcon', () => {
     expect(svg.attributes('height')).toBe('20')
   })
 
-  it('has the fifteen icons of the design', () => {
-    expect(iconNames).toHaveLength(15)
+  it('has the sixteen icons of the design', () => {
+    expect(iconNames).toHaveLength(16)
     expect(iconNames).toContain('more')
   })
 })

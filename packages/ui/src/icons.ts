@@ -22,6 +22,7 @@ export const icons = {
     path('M8.75 8.25 V7 C8.75 5.1 10.2 3.75 12 3.75 C13.8 3.75 15.25 5.1 15.25 7 V8.25'),
   ],
   close: [path('M5 5 L19 19'), path('M19 5 L5 19')],
+  plus: [path('M12 5 V19'), path('M5 12 H19')],
   'pay-on-delivery': [path('M2.75 6.25 H21.25 V17.75 H2.75 Z'), circle(12, 12, 2.75)],
   delivery: [
     path('M2.75 6.25 H14.25 V16.75 H2.75 Z'),

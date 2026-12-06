@@ -1,5 +1,7 @@
 export { default as TvButton } from './TvButton.vue'
 export { default as TvIcon } from './TvIcon.vue'
 export { default as TvLogo } from './TvLogo.vue'
+export { default as TvProductCard } from './TvProductCard.vue'
+export { default as TvTape } from './TvTape.vue'
 export { focusMainContent } from './focus'
 export { iconNames, type TvIconName } from './icons'

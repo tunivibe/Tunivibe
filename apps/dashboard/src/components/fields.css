@@ -1,0 +1,60 @@
+/* The dashboard's form fields, from the design's Admin-product-light */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field__label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field__control {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius);
+  background: var(--tv-page);
+  color: var(--tv-text);
+  font: inherit;
+  caret-color: var(--tv-accent);
+}
+
+textarea.field__control {
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: var(--tv-error);
+}
+
+.field__hint,
+.field__error {
+  margin: 0;
+  font-size: 13px;
+}
+
+.field__hint {
+  color: var(--tv-text-muted);
+}
+
+.field__error {
+  color: var(--tv-error);
+  font-weight: 600;
+}
+
+/* iPhones zoom into a field whose text is smaller than 16px */
+@media (max-width: 900px) {
+  .field__control {
+    font-size: 16px;
+  }
+}
