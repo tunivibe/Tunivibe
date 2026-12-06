@@ -138,3 +138,45 @@ The store is in French and English and opens in French. A hoodie's own texts (na
 
 - **What it means for the build:** each hoodie text is one field in the database, not one per language. The dashboard's hoodie form has no language switch. Site pages (home, Our story, help, legal) are still in both languages.
 - **Gave up:** hoodie texts in English. A customer reading the store in English sees them in French.
+
+## D-016 · Store addresses per language: `/fr/` and `/en/`
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+- Every store page exists in both languages, at `tuni-vibe.com/fr/...` and `tuni-vibe.com/en/...`.
+- `tuni-vibe.com` itself sends visitors to `/fr/`, because the store opens in French.
+- **Why:** every link shows its language, both languages work the same way, and a third language would just be another prefix.
+- **Gave up:** the shortest French links (`tuni-vibe.com/shop` instead of `tuni-vibe.com/fr/shop`).
+
+## D-017 · The light version is the default look
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+[The design](brand.md#the-design) is drawn dark first, with a light version of every screen. We build the light version first and make it the default; the dark version comes in Phase 4 ([roadmap](roadmap.md)).
+
+- **What it means for the build:** the colours are set up so a dark version can be added later without changing the screens. How customers will get the dark version (their phone's setting or a switch) is decided in Phase 4.
+
+## D-018 · How the platform runs on the server
+
+**Date:** 2026-12-06 · **Decided by:** owner (Contabo Auto Backup, the dev site and its name), dev (the rest) · **Status:** Active
+
+- **On the server ([D-014](#d-014--hosting-on-a-contabo-vps)):** Docker Compose runs Caddy, the store's Nuxt server, the API and PostgreSQL. The dashboard is plain files that Caddy serves. Caddy gets and renews the HTTPS certificates on its own.
+- **Photos** are kept in a folder on the server.
+- **The dev site** runs the `develop` branch on the same server, with its own database: `dev.tuni-vibe.com`, `admin.dev.tuni-vibe.com` and `api.dev.tuni-vibe.com`. It is hidden from search engines and behind a password, so customers can't find it or order on it.
+- **Releases:** GitHub Actions checks every pull request (lint, tests, build). A merge into `develop` updates the dev site; a merge into `production` updates tuni-vibe.com. Each update builds the apps, installs them on the server, updates the database structure and restarts them, with a few seconds of downtime.
+- **Backups:**
+  - The database is saved to a file on the server several times a day.
+  - Contabo's Auto Backup add-on (ordered with the server) copies the whole server, those files and the photos included, off the server once a day, and keeps the copies for 10 days.
+  - Auto Backup restores the whole server at once, not single files, and Contabo doesn't guarantee a restore works, so we test one before launch.
+- **Security:** SSH sign-in with keys only, a firewall that opens only SSH, HTTP and HTTPS, automatic security updates, and a database that can't be reached from outside. Passwords and keys live in a file on the server and in GitHub's secret settings, never in the code.
+- **Monitoring:** a free uptime check calls the API's health check every few minutes and sends an email if the site is down.
+- **Gave up:** a second backup copy outside Contabo, for now. With real orders coming in, a weekly copy kept longer elsewhere (for example Contabo Object Storage) would cover losing the server and its backups together.
+
+## D-019 · Emails are sent through Brevo
+
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+
+The order emails (and later the account and newsletter emails) are sent through Brevo, not from the server itself.
+
+- **Why not from the server:** mail sent straight from a VPS often lands in spam.
+- **What it means for the build:** the API sends emails through Brevo with a key kept on the server. `tuni-vibe.com` needs Brevo's DNS records (SPF, DKIM, DMARC) so emails are trusted. The dev site's emails go only to the team.

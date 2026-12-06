@@ -1,9 +1,11 @@
 # Roadmap
 
-> **Status:** Draft. Phases after Phase 0 will be planned once the [vision](vision.md) is written.
-> **Last updated:** 2026-12-05
+> **Status:** Phases 1 to 4 planned on 2026-12-06, from the [vision](vision.md) and [the design](brand.md#the-design).
+> **Last updated:** 2026-12-06
 
-This is the list of **every feature**, grouped by phase, and the **only place** where a feature's status is written. Each feature links to its file in [features/](features/README.md).
+This is the list of **every feature**, grouped by phase, and the **only place** where a feature's status is written. Each feature gets its file in [features/](features/README.md) when we design it.
+
+Each phase ends with a release on tuni-vibe.com. Inside a phase, each feature is built through all three apps (API, dashboard, store), so every step ends with something to click through.
 
 ## Statuses
 
@@ -27,13 +29,64 @@ This is the list of **every feature**, grouped by phase, and the **only place** 
 - Live API reference (`/api/docs`) and generated database diagram ([database.md](database.md))
 - This documentation folder
 
-## Phase 1 · *To be planned*
+## Phase 1 · First sale
 
-**Goal:** *to be written after the vision.*
+**Goal:** a customer orders a hoodie on tuni-vibe.com and pays on delivery; the team confirms the order and ships it.
+
+Pay on delivery needs no payment provider, so this phase doesn't wait for card payment. The help, story and legal texts live in the code, in French and English, until Phase 4 makes them editable.
 
 | Feature | Used by | Status |
 |---------|---------|--------|
-| | | |
+| Groundwork: the light look (colours, fonts, icons), French and English (`/fr/`, `/en/`) | Customer, team | Planned |
+| Team sign-in | Team | Planned |
+| Hoodies: add and edit, photos, line, colours and sizes with stock | Team | Planned |
+| Drops | Team | Planned |
+| Home page | Customer | Planned |
+| Shop, with filters and sorting | Customer | Planned |
+| Hoodie page | Customer | Planned |
+| Bag | Customer | Planned |
+| Checkout without an account, pay on delivery | Customer | Planned |
+| Order emails: confirmation to the customer, new order to the team | Customer, team | Planned |
+| Orders: confirm, cancel, move through the statuses, delivery company and tracking number | Team | Planned |
+| Settings: delivery areas, times and prices, contact details | Team | Planned |
+| Help pages, Our story, terms of sale, privacy, page not found | Customer | Planned |
+| Going live: the server, HTTPS, backups, releases, the dev site | Team | Planned |
+
+## Phase 2 · Customers
+
+**Goal:** customers can follow their orders, and the team can answer them.
+
+| Feature | Used by | Status |
+|---------|---------|--------|
+| Customer accounts: create, sign in, reset the password, my details, my addresses | Customer | Planned |
+| My orders: follow an order | Customer | Planned |
+| Contact form, and messages answered from the dashboard | Customer, team | Planned |
+| Customers list, with refused parcels | Team | Planned |
+| Dashboard overview: what to do today, sales | Team | Planned |
+
+## Phase 3 · Card and promotions
+
+**Goal:** customers can pay by card, and the team can run promotions.
+
+| Feature | Used by | Status |
+|---------|---------|--------|
+| Card payment, through a Tunisian provider | Customer | Planned |
+| Discount codes | Customer, team | Planned |
+
+## Phase 4 · Content and community
+
+**Goal:** the store grows, and the team runs it without a developer.
+
+| Feature | Used by | Status |
+|---------|---------|--------|
+| Reviews, shown after approval | Customer, team | Planned |
+| Search | Customer | Planned |
+| Editing the store's pages from the dashboard (French and English, drafts) | Team | Planned |
+| Newsletter sign-up | Customer | Planned |
+| Instagram row on the home page | Customer | Planned |
+| Drop film on the home page | Customer | Planned |
+| Team members and roles | Team | Planned |
+| Dark version | Customer | Planned |
 
 ## Ideas not scheduled yet
 

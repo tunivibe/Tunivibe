@@ -91,11 +91,11 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 
 On the server, the [addresses](#hosting) give these values:
 
-| App | Variable | Value on the server |
-|-----|----------|---------------------|
-| API | `CORS_ORIGINS` | `https://tuni-vibe.com,https://admin.tuni-vibe.com` |
-| Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` |
-| Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` |
+| App | Variable | Live site | Dev site |
+|-----|----------|-----------|----------|
+| API | `CORS_ORIGINS` | `https://tuni-vibe.com,https://admin.tuni-vibe.com` | `https://dev.tuni-vibe.com,https://admin.dev.tuni-vibe.com` |
+| Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
+| Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 
 ## Database
 
@@ -109,13 +109,33 @@ On the server, the [addresses](#hosting) give these values:
 
 - **Domain:** `tuni-vibe.com`.
 - **Server:** one Contabo Cloud VPS 4. The store, the dashboard, the API and the database all run on it ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).
-- **Addresses:**
+- **Addresses:** the live site runs the `production` branch; the dev site runs `develop`, hidden from search engines and behind a password.
 
-  | App | Address |
-  |-----|---------|
-  | Web store | https://tuni-vibe.com |
-  | Dashboard | https://admin.tuni-vibe.com |
-  | API | https://api.tuni-vibe.com |
+  | App | Live site | Dev site |
+  |-----|-----------|----------|
+  | Web store | https://tuni-vibe.com (French at `/fr/`, English at `/en/`, [D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)) | https://dev.tuni-vibe.com |
+  | Dashboard | https://admin.tuni-vibe.com | https://admin.dev.tuni-vibe.com |
+  | API | https://api.tuni-vibe.com | https://api.dev.tuni-vibe.com |
+
+- **How it runs** ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)):
+
+  ```mermaid
+  flowchart LR
+      browsers([Browsers]) --> caddy["Caddy<br/>HTTPS"]
+      github([GitHub Actions]) -- "release" --> vps
+      subgraph vps["Contabo VPS · Docker Compose"]
+          caddy --> web["Store<br/>Nuxt server"]
+          caddy --> dash["Dashboard<br/>plain files"]
+          caddy --> api["API<br/>NestJS"]
+          api --> db[("PostgreSQL")]
+          api --> photos[("Photos folder")]
+      end
+      vps -- "Auto Backup, daily" --> backups[("Contabo backups")]
+  ```
+
+  - **Releases:** a merge into `develop` updates the dev site; a merge into `production` updates the live site.
+  - **Backups:** the database is saved to a file several times a day, and Contabo's Auto Backup copies the whole server off it once a day, kept for 10 days.
+  - **Emails:** sent through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)).
 
 ## Not decided yet
 
@@ -124,10 +144,7 @@ These will become entries in [decisions.md](decisions.md) when we choose:
 - How customers and team members sign in (authentication), and what each team role may do
 - How request data is validated, and whether the store, dashboard and API share types
 - Styling and UI components for the store and the dashboard
-- Where product images are stored
 - The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
-- How the store handles its two languages (French first, then English: translation library, URLs per language)
-- How the apps run on the server, and how a release on `production` gets there (deployment)
-- How the database is backed up
+- Which translation library the store uses for French and English
 
-Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)).
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)); store addresses `/fr/` and `/en/` ([D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)); the light version first ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)); how the server runs, with photos on its disk ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)); emails through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)).

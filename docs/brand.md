@@ -20,13 +20,14 @@ How TUNIVIBE looks and speaks. We use it to design the web store and the dashboa
 
 Every screen of the web store and the dashboard, in a dark and a light version, for computers and phones: [TUNIVIBE Design](https://claude.ai/artifact/C2pwobDknMtdH6BtRCHDzJ) on claude.ai (private to the owner's account). Its `DESIGN.md` file holds the detailed rules: layout, components, motion.
 
-The build follows the design, except in three places where the owner decided differently on 2026-12-06:
+The build follows the design, except in four places where the owner decided differently on 2026-12-06:
 
 | Topic | The design | What we build |
 |-------|------------|---------------|
 | The name in running text | "Tunivibe" (TUNIVIBE only in the logo) | TUNIVIBE everywhere ([D-013](decisions.md#d-013--the-brand-is-called-tunivibe)) |
 | Store language | Opens in English, French behind the switch | Opens in French, English behind the switch |
 | Hoodie texts | In English | In French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)) |
+| Default look | Dark, with a light version of every screen | Light; the dark version comes in Phase 4 ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)) |
 
 Values in the design that are samples, not decisions: every `[PLACEHOLDER]`, the numbers, "Drop 001", the colours Black, White and Grey, the sizes S to XL, and the photos (stand-ins from Unsplash).
 
@@ -64,7 +65,11 @@ Three to five words that describe TUNIVIBE. *(to decide)*
 - Never red text smaller than 24px on black.
 - Errors are bone text with a red dot, a red field border and a red alert border.
 - Colour swatches of a hoodie show its real colour.
-- **Light version:** every screen has one, with the page colours swapped (bone page, black text). Buttons stay deep red, and whatever sits on a photo or on red keeps its dark-version colours.
+- **Light version, the default ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)):** the same screens with the page colours swapped:
+  - bone page and black text; Line `#3A3A3A` for secondary text and input borders; Grey `#A8A29A` for dividers
+  - photos stay on sand; the tape label turns black with bone text; buttons and tags stay deep red with bone text
+  - what sits on a photo or on red keeps its dark colours: the home page hero, captions on photos, the red section, the film; the story section turns black
+- **Dark version** (Phase 4): the colours as listed in the table above.
 
 ### Fonts
 
