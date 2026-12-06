@@ -3,6 +3,7 @@ import { createProductSchema, updateProductSchema } from '@tunivibe/schemas'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addColour,
+  afterSave,
   applyStockConflict,
   bodyOf,
   errorsOf,
@@ -205,6 +206,38 @@ describe('hoodieForm', () => {
     expect(bodyOf(form, base, uuid(50))).toMatchObject({ line: null, lineSource: '' })
     form.hasLine = true
     expect(isChanged(form, base)).toBe(false)
+  })
+
+  describe('after a save', () => {
+    const sentNow = () => structuredClone(form)
+
+    it('keeps what was typed since, and takes the numbers sold meanwhile', () => {
+      form.name = 'Envoyé'
+      const sent = sentNow()
+      form.name = 'Tapé depuis'
+      numbers(form, NOIR).m = '20'
+      const saved = detail({ name: 'Envoyé', version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 8 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } }] })
+      const next = afterSave(form, sent, saved)
+      expect([next.name, numbers(next, NOIR).s, numbers(next, NOIR).m]).toEqual(['Tapé depuis', '6', '20'])
+      // The sale of an S stays: only the M typed since is sent
+      expect(stockChanges(next, saved)).toEqual([change(NOIR, 'm', 8, 20)])
+    })
+
+    it('is simply the saved hoodie when nothing was typed since', () => {
+      form.name = ' Envoyé '
+      const saved = detail({ name: 'Envoyé', version: 5 })
+      expect(afterSave(form, sentNow(), saved)).toEqual(formOf(saved))
+    })
+
+    it('no longer brings back a colour whose removal was saved', () => {
+      removeColour(form, BLANC)
+      const sent = sentNow()
+      form.name = 'Tapé depuis'
+      const next = afterSave(form, sent, detail({ version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } }] }))
+      addColour(next, blanc)
+      expect(next.colours[1]!.photos).toEqual([])
+      expect(numbers(next, BLANC).m).toBe('0')
+    })
   })
 
   describe('a stock that moved', () => {

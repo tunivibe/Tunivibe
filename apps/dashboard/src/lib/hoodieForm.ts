@@ -202,6 +202,27 @@ export function errorsOf(form: HoodieForm): Record<string, string> {
 }
 
 /**
+ * The form after a save was accepted: the hoodie as saved, plus whatever was typed
+ * since it was sent. Numbers that weren't touched take their current value, so a
+ * sale made meanwhile is never undone by the next save.
+ */
+export function afterSave(form: HoodieForm, sent: HoodieForm, detail: ProductDetail): HoodieForm {
+  const saved = formOf(detail)
+  if (JSON.stringify(form) === JSON.stringify(sent)) return saved
+  const find = (one: HoodieForm, colourId: string) => one.colours.find((entry) => entry.colour.id === colourId)
+  const colours = form.colours.map((entry) => {
+    const before = find(sent, entry.colour.id)
+    const current = find(saved, entry.colour.id)
+    if (!before || !current) return entry
+    const number = (size: Size) => (entry.stock[size] === before.stock[size] ? current : entry).stock[size]
+    return { ...entry, stock: Object.fromEntries(SIZES.map((size) => [size, number(size)])) as Record<Size, string> }
+  })
+  // The photos of a colour whose removal was saved are gone for good
+  const removed = form.removed.filter((entry) => !sent.removed.some((one) => one.colour.id === entry.colour.id))
+  return { ...form, colours, removed }
+}
+
+/**
  * After a save refused because numbers moved: starts again from the current ones
  * and explains each, without losing anything typed. A colour or size that was
  * being removed comes back.

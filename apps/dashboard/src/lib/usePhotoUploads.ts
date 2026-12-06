@@ -1,0 +1,61 @@
+import type { PhotoDto } from '@tunivibe/schemas'
+import { computed, ref } from 'vue'
+import { ApiError } from './api'
+import { photoError, uploadPhoto } from './hoodies'
+
+const MAX_BYTES = 15 * 1024 * 1024
+
+export interface PhotoUpload {
+  key: number
+  colourId: string
+  /** What went wrong; empty while the photo is waiting or being sent */
+  error: string
+}
+
+/** Sends photos one after the other, so they arrive in the order they were chosen. */
+export function usePhotoUploads(add: (colourId: string, photo: PhotoDto) => void) {
+  const uploads = ref<PhotoUpload[]>([])
+  const sending = computed(() => uploads.value.some((upload) => !upload.error))
+  let lastKey = 0
+  let turn: Promise<void> = Promise.resolve()
+
+  const dismiss = (key: number) => {
+    uploads.value = uploads.value.filter((upload) => upload.key !== key)
+  }
+  const fail = (key: number, message: string) => {
+    const upload = uploads.value.find((one) => one.key === key)
+    if (upload) upload.error = message
+  }
+
+  async function sendOne(key: number, colourId: string, file: File) {
+    // Forgotten meanwhile: its colour was removed
+    if (!uploads.value.some((upload) => upload.key === key)) return
+    try {
+      // Refused here rather than after a long sending
+      if (file.size > MAX_BYTES) throw new ApiError(413, { reason: 'tooLarge' })
+      const photo = await uploadPhoto(file)
+      if (!uploads.value.some((upload) => upload.key === key)) return
+      dismiss(key)
+      add(colourId, photo)
+    } catch (error) {
+      fail(key, `${file.name} : ${photoError(error)}`)
+    }
+  }
+
+  function send(colourId: string, files: File[], room: number) {
+    uploads.value = uploads.value.filter((upload) => upload.colourId !== colourId || !upload.error)
+    for (const file of files.slice(0, room)) {
+      const key = ++lastKey
+      uploads.value.push({ key, colourId, error: '' })
+      turn = turn.then(() => sendOne(key, colourId, file))
+    }
+    if (files.length > room) uploads.value.push({ key: ++lastKey, colourId, error: '8 photos au maximum par couleur.' })
+  }
+
+  /** A removed colour takes its photos on the way with it. */
+  const forget = (colourId: string) => {
+    uploads.value = uploads.value.filter((upload) => upload.colourId !== colourId)
+  }
+
+  return { uploads, sending, send, dismiss, forget }
+}

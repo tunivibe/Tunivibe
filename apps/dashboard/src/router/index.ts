@@ -33,13 +33,13 @@ export function createAppRouter(history: RouterHistory): Router {
       {
         path: '/hoodies/nouveau',
         name: 'hoodie-nouveau',
-        component: () => import('@/views/EmptySection.vue'),
+        component: () => import('@/views/hoodies/HoodieView.vue'),
         meta: { title: 'Nouveau hoodie', section: 'hoodies' },
       },
       {
         path: '/hoodies/:id',
         name: 'hoodie',
-        component: () => import('@/views/EmptySection.vue'),
+        component: () => import('@/views/hoodies/HoodieView.vue'),
         meta: { title: 'Hoodie', section: 'hoodies' },
       },
       {
