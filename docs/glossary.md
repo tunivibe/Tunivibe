@@ -27,15 +27,16 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Hoodie** | The only kind of clothing TUNIVIBE sells at launch. Each hoodie is either for men or for women. | | Decided (for men and women), Design (one or the other) |
-| **Line** | The text some hoodies carry: a lyric, a punchline or a quote. Not every hoodie has one. | to decide | Decided |
-| **Line source** | Where a line comes from: the song, the artist or the street. Shown under the line. | to decide | Design |
+| **Hoodie** | The only kind of clothing TUNIVIBE sells at launch. Each hoodie is for men, for women, or for both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)). | `Product.audience` | Decided |
+| **Line** | The text some hoodies carry: a lyric, a punchline or a quote. Not every hoodie has one. Called "phrase" in the dashboard. | `Product.line` | Decided |
+| **Line source** | Where a line comes from: the song, the artist or the street. Shown under the line. | `Product.lineSource` | Design |
 | **Drop** | A group of hoodies released together on a release date. A drop is Planned, Live or Ended; the live drop is the one on the home page. How many hoodies and pieces a drop has is still open. | `Drop` | Design |
-| **Product** | One hoodie as shown in the store: its name, line (if it has one), photos, price, description, and whether it is for men or for women. Its texts are in French only. It is Live, or a Draft hidden from customers. | `Product` | Design |
+| **Product** | One hoodie as shown in the store: its name, line (if it has one), photos, price, description, and who it is for. Its texts are in French only. It is Live, or a Draft hidden from customers. | `Product` | Design |
 | **Variant** | One colour and one size of a product, with its own stock. | `Variant` | Design |
-| **SKU** | The unique code of a variant, used to count stock. | `Variant.sku` | Proposed |
-| **Stock** | How many pieces of a variant are left. At 0 the size is sold out; a product is sold out when all its variants are at 0. | `Variant.stock` | Design |
-| **Low stock** | A size with few pieces left, shown in the warning colour in the dashboard ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). The threshold is still to choose (the design shows 3 or fewer). | | Design |
+| **Colour** | A colour in the list shared by all hoodies, with its French and English names. Each colour of a hoodie has its own photos. | `Colour`, `ProductColour` | Decided |
+| **SKU** | The unique code of a variant. Not used for now. | | Proposed |
+| **Stock** | How many pieces of a variant are left to sell; a piece already ordered no longer counts, even if it is still on the shelf. At 0 the size is sold out; a product is sold out when all its variants are at 0. | `Variant.stock` | Design |
+| **Low stock** | A size with few pieces left, shown in the warning colour in the dashboard ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). 3 pieces or fewer. | | Design |
 
 ## Orders and payment
 

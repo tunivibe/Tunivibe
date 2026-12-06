@@ -231,3 +231,15 @@ The dashboard's sign-in uses tokens rather than sessions looked up on each reque
 - **Why:** the owner didn't like the design's red. Burgundy goes better with the bone and is easier to read on it, and errors no longer look like buttons.
 - **What it means:** the design on claude.ai still shows the old colours; the [brand page](brand.md#colours) says what replaces them. The dark version (Phase 4) needs its own values, because burgundy is too dark on black.
 - **Gave up:** other reds (pomegranate, harissa, oxblood), other colours (deep blue, olive, saffron), and a darker background (`#E3DCCB`), which made the status colours harder to read.
+
+## D-025 · Hoodies: photos per colour, men, women or both, and typed stock
+
+**Date:** 2026-12-06 · **Decided by:** owner (the three choices), dev (how saving works) · **Status:** Active
+
+Three places where the platform goes further than the design:
+
+- **Each colour of a hoodie has its own photos,** where the design had one set for all. The customer sees the colour they order. The team has to photograph every colour.
+- **A hoodie is for men, for women, or for both ("Mixte"),** where the design had only men or women. A hoodie with the same cut for everyone is entered once, has one stock, and shows on both pages of the shop.
+- **The team types the stock number,** as in the design. It is the pieces **left to sell**: a piece already ordered no longer counts, even on the shelf. A number is saved only if it hasn't moved since the page was opened, so a sale at the same moment is never lost.
+- **Gave up:** recording what comes in and goes out, with its history. It can be added later.
+- Details in [features/hoodies.md](features/hoodies.md).

@@ -28,7 +28,7 @@
 
 ### What it sells
 
-- **Hoodies**, for **men and women**, to start with. Each hoodie is either for men or for women.
+- **Hoodies**, for **men and women**, to start with. Each hoodie is for men, for women, or for both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)).
 - Released in **drops**: a drop is a group of hoodies released together on a release date. The live drop is the one on the home page.
 
 ### The web store
