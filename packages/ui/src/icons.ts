@@ -58,6 +58,7 @@ export const icons = {
     circle(15, 7, 2),
     circle(9, 17, 2),
   ],
+  more: [path('M5 12 H5.5'), path('M11.75 12 H12.25'), path('M18.5 12 H19')],
   external: [
     path('M14 4.75 H19.25 V10'),
     path('M19.25 4.75 L11 13'),

@@ -1,4 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
+import { h } from 'vue'
 import { describe, expect, it } from 'vitest'
 import PhoneMenu from '~/components/PhoneMenu.vue'
 import DefaultLayout from '~/layouts/default.vue'
@@ -86,6 +88,42 @@ describe('the phone menu, while open', () => {
     expect(layout.get('footer').attributes('inert')).toBeDefined()
     await layout.get('button[aria-controls="phone-menu"]').trigger('click')
     expect(layout.get('main').attributes('inert')).toBeUndefined()
+    layout.unmount()
+  })
+})
+
+describe('the phone menu, its languages and the page behind', () => {
+  it('switches language to the same page', async () => {
+    const menu = await mountSuspended(PhoneMenu, { route: '/fr/notre-histoire' })
+    const english = menu.get('#phone-menu a[hreflang="en"]')
+    expect(english.text()).toBe('English')
+    expect(english.attributes('href')).toBe('/en/our-story')
+    expect(menu.get('#phone-menu a[hreflang="fr"]').attributes('aria-current')).toBe('true')
+  })
+
+  it('stops the page behind from scrolling while open', async () => {
+    const menu = await mountSuspended(PhoneMenu, { route: '/fr/', attachTo: document.body })
+    const button = menu.get('button[aria-controls="phone-menu"]')
+    await button.trigger('click')
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    await button.trigger('click')
+    expect(document.documentElement.style.overflow).toBe('')
+    menu.unmount()
+  })
+
+  it.each([
+    ['the page you are already on', 'Notre histoire'],
+    ['another page', 'Homme'],
+  ])('moves the focus to the page content after choosing %s', async (_, label) => {
+    const layout = await mountSuspended(DefaultLayout, {
+      route: '/fr/notre-histoire',
+      attachTo: document.body,
+      slots: { default: () => h('h1', 'Titre') },
+    })
+    await layout.get('button[aria-controls="phone-menu"]').trigger('click')
+    await layout.findAll('#phone-menu a').find((a) => a.text() === label)!.trigger('click')
+    await flushPromises()
+    expect(document.activeElement).toBe(layout.get('main').element)
     layout.unmount()
   })
 })

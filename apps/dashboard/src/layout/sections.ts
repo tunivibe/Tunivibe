@@ -17,5 +17,5 @@ export const sections: Section[] = [
   { name: 'reglages', label: 'Réglages', path: '/reglages', icon: 'settings' },
 ]
 
-/** The store's address, opened by "Voir la boutique". */
-export const storeUrl = (): string => import.meta.env.VITE_STORE_URL ?? '/'
+/** The store's address, opened by "Voir la boutique". The build requires it (requireStoreUrl.ts). */
+export const storeUrl = (): string | undefined => import.meta.env.VITE_STORE_URL

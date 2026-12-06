@@ -145,7 +145,7 @@ The store is in French and English and opens in French. A hoodie's own texts (na
 
 - Every store page exists in both languages, at `tuni-vibe.com/fr/...` and `tuni-vibe.com/en/...`.
 - `tuni-vibe.com` itself sends visitors to `/fr/`, because the store opens in French.
-- Each language has its own words in addresses: `/fr/boutique` and `/en/shop`, `/fr/livraison` and `/en/delivery`. Hoodie pages use the hoodie's French name in both, since hoodie texts are French only ([D-015](#d-015--hoodie-texts-are-written-in-french-only)).
+- Each language has its own words in addresses: `/fr/notre-histoire` and `/en/our-story`, `/fr/aide/livraison` and `/en/help/delivery`. Hoodie pages use the hoodie's French name in both, since hoodie texts are French only ([D-015](#d-015--hoodie-texts-are-written-in-french-only)).
 - **Why:** every link shows its language, both languages work the same way, and a third language would just be another prefix.
 - **Gave up:** the shortest French links (without `/fr/`), and the simplicity of one address per page.
 

@@ -84,6 +84,11 @@ body {
   outline-offset: 2px;
 }
 
+/* The page content takes the focus after a menu closes; it isn't a control, so no outline */
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

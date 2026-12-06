@@ -19,7 +19,8 @@ The content of the pages: each feature replaces its placeholder page (`Placehold
 - A new page needs its French and English addresses in the `i18n.pages` map of `nuxt.config.ts`, keyed by the page's route name (`aide-livraison` for `pages/aide/livraison.vue`).
 - The store's texts live in `i18n/locales/fr.json` and `en.json`. A literal `@` in a text is written `{'@'}`.
 - The menu and footer links are listed once, in `useStoreLinks()`.
-- `locale-redirect.ts` sends any address without `/fr/` or `/en/` to French; it skips Nuxt's own files, `/_i18n`, `/api` and files with an extension. A new internal path that must not be redirected goes in its list.
+- `locale-redirect.ts` sends any address without `/fr/` or `/en/` to French, and `/FR/...` or `/EN/...` to the lowercase address; it skips Nuxt's own files, `/_i18n`, `/api/...` and files with an extension. A new internal path that must not be redirected goes in its list.
+- The tab icon is `public/favicon.svg`; the dashboard has a copy of the same file.
 - The search and account icons of the design come with their features (Phases 4 and 2), not before.
 - The header switches to its phone layout below 1080px: the French links need the room. Check a new menu link at that width in French.
 - Whether the phone menu is open is shared through `usePhoneMenuOpen()`, so the layout can make the page behind it `inert`.

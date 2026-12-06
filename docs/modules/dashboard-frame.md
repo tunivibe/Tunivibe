@@ -12,7 +12,7 @@ The content of each section: Commandes, Hoodies, Drops and Réglages are empty u
 
 ## Depends on
 
-`@tunivibe/ui`, Vue Router. `VITE_STORE_URL` is the store address opened by "Voir la boutique".
+`@tunivibe/ui`, Vue Router. `VITE_STORE_URL` is the store address opened by "Voir la boutique"; the build stops without it (`requireStoreUrl.ts`).
 
 ## Watch out for
 

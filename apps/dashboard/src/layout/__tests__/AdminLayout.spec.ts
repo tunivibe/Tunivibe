@@ -37,4 +37,15 @@ describe('AdminLayout', () => {
     expect(w.get('main').attributes('inert')).toBeUndefined()
     w.unmount()
   })
+
+  it('moves the focus to the page content after choosing a section in Plus', async () => {
+    const w = await mountAt('/commandes')
+    await w.get('button[aria-controls="plus-panel"]').trigger('click')
+    await w.findAll('#plus-panel a').find((a) => a.text() === 'Réglages')!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('main').element)
+    expect(w.get('main h1').text()).toBe('Réglages')
+    w.unmount()
+  })
 })

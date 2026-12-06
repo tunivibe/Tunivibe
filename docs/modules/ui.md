@@ -4,7 +4,7 @@
 
 ## Responsible for
 
-The TUNIVIBE look shared by the store and the dashboard: the colours and sizes as CSS variables (`tokens.css`, plus the dashboard's overrides in `dashboard.css`), the fonts (`fonts.css`), the icons, and the shared building blocks `TvLogo`, `TvIcon` and `TvButton`.
+The TUNIVIBE look shared by the store and the dashboard: the colours and sizes as CSS variables (`tokens.css`, plus the dashboard's overrides in `dashboard.css`), the fonts (`fonts.css`), the icons, the shared building blocks `TvLogo`, `TvIcon` and `TvButton`, and `focusMainContent()`, which moves the focus to the page content after a menu closes.
 
 ## Not responsible for
 

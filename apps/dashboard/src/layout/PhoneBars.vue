@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TvIcon, TvLogo } from '@tunivibe/ui'
+import { focusMainContent, TvIcon, TvLogo } from '@tunivibe/ui'
 import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { usePlusOpen } from './plusPanel'
@@ -18,9 +18,16 @@ async function closeAndFocusPlus() {
   plusButton.value?.focus()
 }
 
-/** Choosing any link closes the panel, even the section you are already on. */
-function closeOnLink(event: MouseEvent) {
-  if ((event.target as Element | null)?.closest('a')) open.value = false
+/** Choosing any link closes the panel, even the section you are already on, and the focus goes to the page. */
+async function closeOnLink(event: MouseEvent) {
+  const link = (event.target as Element | null)?.closest('a')
+  if (!link) return
+  const fromPanel = open.value && link.closest('#plus-panel') !== null
+  open.value = false
+  if (fromPanel) {
+    await nextTick()
+    focusMainContent()
+  }
 }
 
 /** Escape closes the panel wherever the focus is. */
@@ -28,13 +35,16 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') void closeAndFocusPlus()
 }
 
+/** While open, Escape works anywhere and the page behind doesn't scroll. */
 watch(open, (isOpen) => {
   if (isOpen) window.addEventListener('keydown', onKeydown)
   else window.removeEventListener('keydown', onKeydown)
+  document.documentElement.style.overflow = isOpen ? 'hidden' : ''
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  document.documentElement.style.overflow = ''
   open.value = false
 })
 
@@ -47,7 +57,7 @@ watch(
 </script>
 
 <template>
-  <div class="phone" @click="closeOnLink">
+  <div class="phone" :class="{ 'phone--open': open }" @click="closeOnLink">
     <header class="phone__top">
       <RouterLink class="phone__logo" to="/commandes" aria-label="TUNIVIBE Admin, commandes">
         <TvLogo :size="28" />
@@ -63,7 +73,7 @@ watch(
         class="phone__tab"
         :to="section.path"
       >
-        <TvIcon :name="section.icon" :size="20" />
+        <TvIcon :name="section.icon" :size="24" />
         {{ section.label }}
       </RouterLink>
       <button
@@ -74,7 +84,7 @@ watch(
         :aria-expanded="open ? 'true' : 'false'"
         @click="open = !open"
       >
-        <TvIcon :name="open ? 'close' : 'menu'" :size="20" />
+        <TvIcon :name="open ? 'close' : 'more'" :size="24" />
         Plus
       </button>
     </nav>
@@ -91,11 +101,11 @@ watch(
         class="phone__row"
         :to="section.path"
       >
-        <TvIcon :name="section.icon" :size="20" />
+        <TvIcon :name="section.icon" :size="24" />
         {{ section.label }}
       </RouterLink>
       <a class="phone__row" :href="storeUrl()" target="_blank" rel="noopener noreferrer">
-        <TvIcon name="external" :size="20" />
+        <TvIcon name="external" :size="24" />
         Voir la boutique
       </a>
     </nav>
@@ -148,6 +158,7 @@ watch(
 }
 
 .phone__tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -164,30 +175,48 @@ watch(
   cursor: pointer;
 }
 
+/* The current tab, as in the design: the text colour and a short red line on top */
 .phone__tab[aria-current='page'],
 .phone__tab[aria-expanded='true'] {
   color: var(--tv-text);
 }
 
+/* While "Plus" is open, only "Plus" is marked, as in the design */
+.phone--open .phone__tab[aria-current='page'] {
+  color: var(--tv-text-muted);
+}
+
+.phone:not(.phone--open) .phone__tab[aria-current='page']::before,
+.phone__tab[aria-expanded='true']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  background: var(--tv-accent);
+}
+
 .phone__panel {
   position: fixed;
-  top: 61px;
+  top: 60px;
   left: 0;
   right: 0;
-  bottom: 64px;
+  bottom: calc(64px + env(safe-area-inset-bottom));
   z-index: 25;
   display: flex;
   flex-direction: column;
   padding: 8px 16px;
   background: var(--tv-page);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .phone__row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
+  gap: 14px;
+  min-height: 60px;
   border-bottom: 1px solid var(--tv-divider);
   color: inherit;
   font-size: 18px;
@@ -195,10 +224,4 @@ watch(
   text-decoration: none;
 }
 
-.phone__row[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-color: var(--tv-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
 </style>

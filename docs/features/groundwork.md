@@ -43,7 +43,7 @@ Every Phase 1 feature (hoodies, shop, bag, checkout, orders) needs the same look
   - Any real page content: home page sections, shop, hoodie page, bag, checkout, help pages. Each comes with its own feature.
   - Team sign-in, and the dashboard's user block and sign-out. They come with the team sign-in feature, designed next.
   - The dark version, search, customer accounts, the newsletter (later phases).
-  - Motion beyond the small hover and press transitions of the button.
+  - Motion beyond the small hover and press transitions of the button, and the store's phone menu fading in over 200ms (both from the design).
 
 ### How it works
 
@@ -92,7 +92,7 @@ Every Phase 1 feature (hoodies, shop, bag, checkout, orders) needs the same look
   | Terms of sale | `/fr/conditions-de-vente` | `/en/terms-of-sale` |
   | Privacy | `/fr/confidentialite` | `/en/privacy` |
   | Bag | `/fr/sac` | `/en/bag` |
-- **Browser tab icon:** a red "T" on black, the design's stand-in.
+- **Browser tab icon:** a red "T" on black, the design's stand-in, drawn as a shape (`favicon.svg`) so it doesn't depend on the logo font.
 
 **Dashboard, on a computer**
 
@@ -232,5 +232,10 @@ Nothing new. The dashboard is still open to anyone who can reach it until team s
   - The dashboard switches to its phone layout below 900px wide (the design has no breakpoint for it).
   - The footer's Instagram, e-mail and phone are plain text while they are placeholders, so they are never links to nowhere.
   - The store's header switches to its phone layout below 1080px instead of 940px, so the French menu links never wrap onto two lines.
+  - The tab icon is the logo's "T" drawn as a shape in `favicon.svg`; the frameworks' own `favicon.ico` files are gone.
+  - The dashboard won't build without `VITE_STORE_URL`, so "Voir la boutique" can never lead nowhere.
+  - The dashboard's phone bars follow the design's phone menu: 24px icons, a red line over the current tab, a three-dot "Plus" icon, 60px rows in the panel.
+  - While a phone menu is open, the page behind doesn't scroll; after choosing a link in it, the focus goes to the page content.
+  - Addresses that only start like `/api` (such as `/api-docs`) are redirected like any other, and a language in capitals (`/FR/homme`) goes to its lowercase address.
   - While a phone menu is open, the page behind it can't be reached with the keyboard, Escape closes it wherever the focus is, and choosing any link closes it, even the page you are already on (found by hand and in review, now tested).
 - **Modules:** [ui](../modules/ui.md), [web-frame](../modules/web-frame.md), [dashboard-frame](../modules/dashboard-frame.md)

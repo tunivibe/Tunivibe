@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TvIcon } from '@tunivibe/ui'
+import { focusMainContent, TvIcon } from '@tunivibe/ui'
 
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
@@ -16,9 +16,12 @@ async function closeAndFocusButton() {
   button.value?.focus()
 }
 
-/** Choosing any link closes the menu, even the page you are already on. */
-function closeOnLink(event: MouseEvent) {
-  if ((event.target as Element | null)?.closest('a')) open.value = false
+/** Choosing any link closes the menu, even the page you are already on, and the focus goes to the page. */
+async function closeOnLink(event: MouseEvent) {
+  if (!(event.target as Element | null)?.closest('a')) return
+  open.value = false
+  await nextTick()
+  focusMainContent()
 }
 
 /** Escape closes the menu wherever the focus is. */
@@ -26,9 +29,11 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') void closeAndFocusButton()
 }
 
+/** While open, Escape works anywhere and the page behind doesn't scroll. */
 watch(open, (isOpen) => {
   if (isOpen) window.addEventListener('keydown', onKeydown)
   else window.removeEventListener('keydown', onKeydown)
+  document.documentElement.style.overflow = isOpen ? 'hidden' : ''
 })
 
 watch(
@@ -40,6 +45,7 @@ watch(
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  document.documentElement.style.overflow = ''
   open.value = false
 })
 </script>
@@ -109,9 +115,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   padding: 8px 20px 28px;
   background: var(--tv-page);
-  border-top: 1px solid var(--tv-divider);
   overflow-y: auto;
-  animation: phone-menu-in var(--tv-dur-enter) var(--tv-ease) both;
+  overscroll-behavior: contain;
+  /* The design's phone menu fades in over 200ms */
+  animation: phone-menu-in 200ms var(--tv-ease) both;
 }
 
 .phone-menu__links {

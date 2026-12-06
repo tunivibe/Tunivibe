@@ -94,7 +94,7 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 | Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
 | Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
 | Web store | `NUXT_PUBLIC_I18N_BASE_URL` | The store's own address, used in the links to each page's other-language version | `http://localhost:3000` |
-| Dashboard | `VITE_STORE_URL` | The store's address, opened by "Voir la boutique" | `http://localhost:3000/fr/` |
+| Dashboard | `VITE_STORE_URL` | The store's address, opened by "Voir la boutique"; required to build | `http://localhost:3000/fr/` |
 
 On the server, the [addresses](#hosting) give these values:
 

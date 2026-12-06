@@ -45,4 +45,27 @@ describe('the store in French and English', () => {
     expect(html).toContain('New drop')
     expect(html).toContain('Terms of sale')
   })
+
+  it('redirects an address that only starts like /api', async () => {
+    const res = await get('/api-docs')
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/fr/api-docs')
+  })
+
+  it('sends a capitalised language to its lowercase address', async () => {
+    const res = await get('/FR/homme?ref=ig')
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/fr/homme?ref=ig')
+  })
+
+  it('serves the TUNIVIBE tab icon and no framework icon', async () => {
+    // Nuxt answers /favicon.ico with a blank placeholder once the framework's own icon is gone
+    const legacy = await get('/favicon.ico')
+    expect((await legacy.arrayBuffer()).byteLength).toBeLessThan(200)
+    const html = await $fetch<string>('/fr/')
+    expect(html).toMatch(/<link[^>]*rel="icon"[^>]*href="\/favicon.svg"/)
+    const icon = await $fetch<string>('/favicon.svg', { responseType: 'text' })
+    expect(icon).toContain('<path')
+    expect(icon).not.toContain('<text')
+  })
 })

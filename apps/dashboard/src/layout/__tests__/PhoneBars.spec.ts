@@ -73,6 +73,13 @@ describe('PhoneBars', () => {
     expect(bar.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('stops the page behind from scrolling while Plus is open', async () => {
+    await plus().trigger('click')
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    await plus().trigger('click')
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+
   it('closes Plus after choosing a section', async () => {
     await plus().trigger('click')
     await router.push('/reglages')

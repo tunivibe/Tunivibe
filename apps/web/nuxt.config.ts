@@ -1,9 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-/** The design's stand-in browser tab icon: a red "T" on black. */
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B0B0B'/%3E%3Ctext x='32' y='50' text-anchor='middle' font-family='Sedgwick Ave Display,cursive' font-size='52' fill='%23C9281E'%3ET%3C/text%3E%3C/svg%3E"
-
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxtjs/i18n'],
   compatibilityDate: '2025-07-15',
@@ -22,7 +18,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'TUNIVIBE',
-      link: [{ rel: 'icon', href: FAVICON }],
+      // The design's stand-in tab icon: the logo's red "T" on black, drawn as a shape
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },
 
