@@ -279,6 +279,9 @@ importers:
 
   apps/dashboard:
     dependencies:
+      '@tunivibe/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       pinia:
         specifier: ^4.0.3
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))

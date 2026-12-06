@@ -1,0 +1,55 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createMemoryHistory, type Router } from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createAppRouter } from '@/router'
+import PhoneBars from '../PhoneBars.vue'
+
+describe('PhoneBars', () => {
+  let router: Router
+  let w: VueWrapper
+
+  beforeEach(async () => {
+    router = createAppRouter(createMemoryHistory())
+    await router.push('/commandes')
+    w = mount(PhoneBars, { global: { plugins: [router] }, attachTo: document.body })
+    await flushPromises()
+  })
+
+  afterEach(() => {
+    w.unmount()
+  })
+
+  const plus = () => w.get('button[aria-controls="plus-panel"]')
+
+  it('shows Commandes, Hoodies and Plus in the bottom bar', () => {
+    expect(w.findAll('[data-test="bottom-bar"] > *').map((e) => e.text())).toEqual([
+      'Commandes',
+      'Hoodies',
+      'Plus',
+    ])
+  })
+
+  it('opens Plus with every section and the store link', async () => {
+    expect(plus().attributes('aria-expanded')).toBe('false')
+    await plus().trigger('click')
+    expect(plus().attributes('aria-expanded')).toBe('true')
+    const panel = w.get('#plus-panel').text()
+    for (const label of ['Commandes', 'Hoodies', 'Drops', 'Réglages', 'Voir la boutique']) {
+      expect(panel).toContain(label)
+    }
+  })
+
+  it('closes Plus with Escape and gives focus back', async () => {
+    await plus().trigger('click')
+    await w.get('#plus-panel').trigger('keydown', { key: 'Escape' })
+    expect(plus().attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(plus().element)
+  })
+
+  it('closes Plus after choosing a section', async () => {
+    await plus().trigger('click')
+    await router.push('/reglages')
+    await flushPromises()
+    expect(plus().attributes('aria-expanded')).toBe('false')
+  })
+})

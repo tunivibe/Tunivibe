@@ -1,3 +1,7 @@
+import '@tunivibe/ui/fonts.css'
+import '@tunivibe/ui/tokens.css'
+import '@tunivibe/ui/dashboard.css'
+
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
