@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { focusMainContent, TvIcon, TvLogo } from '@tunivibe/ui'
 import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useSessionStore } from '@/stores/session'
 import { usePlusOpen } from './plusPanel'
 import { sections, storeUrl } from './sections'
 
 const route = useRoute()
+const router = useRouter()
+const session = useSessionStore()
+
+async function signOut() {
+  open.value = false
+  await session.signOut()
+  await router.push({ name: 'connexion' })
+}
 const open = usePlusOpen()
 const plusButton = useTemplateRef<HTMLButtonElement>('plusButton')
 
@@ -108,6 +117,10 @@ watch(
         <TvIcon name="external" :size="24" />
         Voir la boutique
       </a>
+      <div v-if="session.member" class="phone__me">
+        <span class="phone__name">{{ session.member.name }}</span>
+        <button class="phone__sign-out" type="button" @click="signOut">Se déconnecter</button>
+      </div>
     </nav>
   </div>
 </template>
@@ -210,6 +223,33 @@ watch(
   background: var(--tv-page);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.phone__me {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.phone__name {
+  font-weight: 600;
+}
+
+.phone__sign-out {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--tv-text-muted);
+  cursor: pointer;
 }
 
 .phone__row {

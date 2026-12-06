@@ -84,6 +84,12 @@ describe('PhoneBars', () => {
     expect(document.documentElement.style.overflow).toBe('')
   })
 
+  it('shows who is signed in and Se déconnecter in Plus', async () => {
+    await plus().trigger('click')
+    expect(w.get('#plus-panel').text()).toContain('Sadek Omrane')
+    expect(w.get('#plus-panel').text()).toContain('Se déconnecter')
+  })
+
   it('closes Plus after choosing a section', async () => {
     await plus().trigger('click')
     await router.push('/reglages')

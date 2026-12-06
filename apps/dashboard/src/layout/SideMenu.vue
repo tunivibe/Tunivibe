@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { TvIcon, TvLogo } from '@tunivibe/ui'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import { useSessionStore } from '@/stores/session'
 import { sections, storeUrl } from './sections'
+
+const session = useSessionStore()
+const router = useRouter()
+
+async function signOut() {
+  await session.signOut()
+  await router.push({ name: 'connexion' })
+}
 </script>
 
 <template>
@@ -29,6 +38,10 @@ import { sections, storeUrl } from './sections'
           <TvIcon name="external" :size="20" />
           Voir la boutique
         </a>
+        <div v-if="session.member" class="side__me">
+          <span class="side__name">{{ session.member.name }}</span>
+          <button class="side__sign-out" type="button" @click="signOut">Se déconnecter</button>
+        </div>
       </div>
     </div>
   </aside>
@@ -92,6 +105,43 @@ import { sections, storeUrl } from './sections'
 
 .side__link:hover {
   background: rgba(11, 11, 11, 0.06);
+}
+
+.side__me {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px 0 12px;
+}
+
+.side__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side__sign-out {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--tv-text-muted);
+  cursor: pointer;
+}
+
+.side__sign-out:hover {
+  text-decoration-color: var(--tv-accent);
 }
 
 .side__link[aria-current='page'] {
