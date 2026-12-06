@@ -1,0 +1,27 @@
+# API: E-mail
+
+> **Location:** `apps/api/src/email/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md) · **Last updated:** 2026-12-06
+
+## Responsible for
+
+- Sending e-mails through Brevo's transactional API ([D-019](../decisions.md#d-019--emails-are-sent-through-brevo)) with one method, `EmailService.send({ to, subject, html, text })`.
+- Without `BREVO_API_KEY`, printing each e-mail in the API's terminal instead, links included, so every flow can be tried on a computer.
+- The texts of the e-mails, in French (`templates.ts`): the welcome e-mail and the reset e-mail.
+
+## Not responsible for
+
+Deciding when to send: the modules that need an e-mail call `send`. The order e-mails come with their own feature.
+
+## Depends on
+
+| Variable | Meaning |
+|----------|---------|
+| `BREVO_API_KEY` | Brevo's key; empty means e-mails are printed, not sent |
+| `EMAIL_FROM` | The sender, `TUNIVIBE <noreply@tuni-vibe.com>` |
+
+## Watch out for
+
+- **A key in `apps/api/.env` sends real e-mails**, even on a computer. To try the flows without sending anything, start the API with `BREVO_API_KEY=` in front of the command; an empty value in the environment overrides the file.
+- **Brevo needs its DNS records on `tuni-vibe.com`** before e-mails from `noreply@tuni-vibe.com` are delivered reliably. Setting them up and testing real e-mails is part of the "Going live" feature.
+- `send` throws if Brevo refuses. The reset request still answers 204 and logs the error. `team:add` stops with the error, but the account is already created: the new member gets a link with "Mot de passe oublié ?".
+- The end-to-end tests replace the service with `test/helpers/email-recorder.ts`, which keeps the sent e-mails so a test can read the link.

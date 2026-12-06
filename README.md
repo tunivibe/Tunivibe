@@ -26,7 +26,16 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 cp apps/dashboard/.env.example apps/dashboard/.env
 pnpm db:up                                     # starts PostgreSQL in Docker
+pnpm db:migrate                                # creates the tables
 ```
+
+Then put a random value in `AUTH_JWT_SECRET` in `apps/api/.env` (the API refuses to start without it):
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
+
+To sign in to the dashboard, add yourself to the team (below) and open the link printed in the API's terminal.
 
 ## Everyday commands
 
@@ -38,9 +47,12 @@ Run these from the repository root.
 | `pnpm dev:api` / `pnpm dev:web` / `pnpm dev:dashboard` | Starts one app |
 | `pnpm build` | Builds every app |
 | `pnpm lint` | Lints every app |
-| `pnpm test` | Runs unit tests (API and dashboard) |
+| `pnpm test` | Runs unit tests (API, dashboard, store and shared packages) |
+| `pnpm --filter @tunivibe/api test:e2e` | Runs the API's end-to-end tests on their own database (`TEST_DATABASE_URL`, created by the tests) |
+| `pnpm --filter @tunivibe/api team:add --name "Prénom Nom" --email adresse@exemple.com` | Adds a team member and e-mails them a link to choose their password (printed in the terminal when `BREVO_API_KEY` is empty) |
+| `pnpm --filter @tunivibe/api team:remove --email adresse@exemple.com` | Removes a team member's access at once |
 | `pnpm db:up` / `pnpm db:down` | Starts / stops PostgreSQL |
-| `pnpm db:migrate` | Creates and applies a Prisma migration after editing `apps/api/prisma/schema.prisma` |
+| `pnpm db:migrate` | Creates and applies a Prisma migration after editing `apps/api/prisma/schema.prisma`, and regenerates the client and [database.md](docs/database.md) |
 | `pnpm db:studio` | Opens Prisma Studio to browse the database |
 
 The live API reference is at http://localhost:4000/api/docs while the API runs. `GET http://localhost:4000/api/health` reports whether the API and the database are up. The home pages of the web store and the dashboard show the same status, as a check that everything is wired together.
@@ -49,9 +61,11 @@ The live API reference is at http://localhost:4000/api/docs while the API runs. 
 
 Each app reads its own `.env` file (see the `.env.example` next to it):
 
-- `apps/api/.env`: `PORT`, `DATABASE_URL`, `CORS_ORIGINS` (the store and dashboard URLs allowed to call the API)
-- `apps/web/.env`: `NUXT_PUBLIC_API_BASE`
-- `apps/dashboard/.env`: `VITE_API_BASE_URL`
+- `apps/api/.env`: `PORT`, `DATABASE_URL`, `CORS_ORIGINS` (the store and dashboard URLs allowed to call the API), `AUTH_JWT_SECRET`, `DASHBOARD_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `TEST_DATABASE_URL`
+- `apps/web/.env`: `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_I18N_BASE_URL`
+- `apps/dashboard/.env`: `VITE_API_BASE_URL`, `VITE_STORE_URL`
+
+The full list, with the values on the server, is in [docs/architecture.md](docs/architecture.md#configuration). With `BREVO_API_KEY` set, e-mails are really sent, even on a computer.
 
 The database credentials in `docker-compose.yml` and `.env.example` are for local development only.
 

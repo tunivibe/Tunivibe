@@ -38,9 +38,10 @@ TunivibePlatform/
 │   ├── web/                 Nuxt web store
 │   │   └── app/             pages, components, layouts
 │   └── dashboard/           Vue + Vite admin dashboard
-│       └── src/             layout, views, router
+│       └── src/             layout, views, router, API client, session
 ├── packages/
-│   └── ui/                  the shared look: colours, fonts, icons, logo, button
+│   ├── ui/                  the shared look: colours, fonts, icons, logo, button
+│   └── schemas/             the shared data rules (Zod), used by the API and the dashboard
 ├── docs/                    this documentation
 ├── docker-compose.yml       local PostgreSQL
 ├── package.json             root scripts (dev, build, lint, test, db:*)
@@ -67,6 +68,11 @@ Versions installed on 2026-12-05.
 | Fontsource | 5.3 | The fonts, served from our own server |
 | NestJS | 12.6 | API framework |
 | Prisma | 7.10 | Database access and migrations |
+| Zod | 4.6 | Data rules shared by the API and the dashboard (`@tunivibe/schemas`, [D-023](decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)) |
+| @nestjs/jwt | 12.0 | The team's access tokens ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)) |
+| @nestjs/throttler | 6.8 | At most 10 sign-in requests a minute per IP |
+| cookie-parser | 1.4 | Reads the sign-in cookies |
+| Brevo | API v3 | Sends e-mails ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)) |
 | @nestjs/swagger | 12.1 | Live API reference at `/api/docs` |
 | prisma-markdown | 4.0 | Generates the database diagram in [database.md](database.md) |
 | PostgreSQL | 18.7 | Database |
@@ -79,6 +85,7 @@ Versions installed on 2026-12-05.
 - All API routes start with `/api` (for example `GET /api/health`).
 - The API only accepts browser requests from the addresses listed in `CORS_ORIGINS` (the store and the dashboard).
 - The web store reads the API address from `NUXT_PUBLIC_API_BASE`; the dashboard from `VITE_API_BASE_URL`.
+- The dashboard's calls carry the team's sign-in cookies (`credentials: 'include'`); every dashboard route sits under `/api/admin/` and needs a signed-in team member ([modules/api-auth.md](modules/api-auth.md)).
 - Every endpoint is listed, with its request and response, in the live API reference at http://localhost:4000/api/docs (raw OpenAPI JSON at `/api/docs-json`). It is generated from the NestJS code, so it is always current.
 
 ## Configuration
@@ -91,6 +98,11 @@ Each app has its own `.env` file (not committed) and a `.env.example` (committed
 | API | `API_DOCS` | `true` forces the API reference on (it is on by default except when `NODE_ENV=production`) | empty |
 | API | `DATABASE_URL` | PostgreSQL connection string | see `apps/api/.env.example` |
 | API | `CORS_ORIGINS` | Browser addresses allowed to call the API, comma-separated | `http://localhost:3000,http://localhost:5173` |
+| API | `AUTH_JWT_SECRET` | Signs the team's access tokens; at least 32 characters; the API refuses to start without it | a random value (see `.env.example`) |
+| API | `DASHBOARD_URL` | The dashboard's address: links in e-mails, and the only `Origin` allowed to call `/api/auth/*` | `http://localhost:5173` |
+| API | `BREVO_API_KEY` | Brevo's key; empty means e-mails are printed in the terminal instead of sent | empty |
+| API | `EMAIL_FROM` | Sender of the e-mails | `TUNIVIBE <noreply@tuni-vibe.com>` |
+| API | `TEST_DATABASE_URL` | Database of the end-to-end tests, created and migrated by them | `…/tunivibe_test` (see `.env.example`) |
 | Web store | `NUXT_PUBLIC_API_BASE` | API address | `http://localhost:4000/api` |
 | Dashboard | `VITE_API_BASE_URL` | API address | `http://localhost:4000/api` |
 | Web store | `NUXT_PUBLIC_I18N_BASE_URL` | The store's own address, used in the links to each page's other-language version | `http://localhost:3000` |
@@ -101,6 +113,10 @@ On the server, the [addresses](#hosting) give these values:
 | App | Variable | Live site | Dev site |
 |-----|----------|-----------|----------|
 | API | `CORS_ORIGINS` | `https://tuni-vibe.com,https://admin.tuni-vibe.com` | `https://dev.tuni-vibe.com,https://admin.dev.tuni-vibe.com` |
+| API | `AUTH_JWT_SECRET` | its own random value | its own random value |
+| API | `DASHBOARD_URL` | `https://admin.tuni-vibe.com` | `https://admin.dev.tuni-vibe.com` |
+| API | `BREVO_API_KEY` | the Brevo key | the Brevo key |
+| API | `EMAIL_FROM` | `TUNIVIBE <noreply@tuni-vibe.com>` | `TUNIVIBE <noreply@tuni-vibe.com>` |
 | Web store | `NUXT_PUBLIC_API_BASE` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 | Dashboard | `VITE_API_BASE_URL` | `https://api.tuni-vibe.com/api` | `https://api.dev.tuni-vibe.com/api` |
 | Web store | `NUXT_PUBLIC_I18N_BASE_URL` | `https://tuni-vibe.com` | `https://dev.tuni-vibe.com` |
@@ -108,7 +124,7 @@ On the server, the [addresses](#hosting) give these values:
 
 ## Database
 
-- Schema: `apps/api/prisma/schema.prisma`. No models yet.
+- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's: `TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`.
 - Migrations: `apps/api/prisma/migrations/` (created by `pnpm db:migrate`).
 - The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
 - The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
@@ -150,7 +166,7 @@ On the server, the [addresses](#hosting) give these values:
 
 These will become entries in [decisions.md](decisions.md) when we choose:
 
-- How customers sign in (Phase 2), and what each team role may do (Phase 4)
+- How customers sign in (Phase 2), and what each team role may do (Phase 4); the team's sign-in is decided ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt))
 - The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
 
-Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)); store addresses `/fr/` and `/en/` ([D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)); the light version first ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)); how the server runs, with photos on its disk ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)); emails through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)); the dashboard in French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)); one shared look package, `@tunivibe/ui`, and `@nuxtjs/i18n` for the store ([D-021](decisions.md#d-021--how-the-look-and-the-languages-are-built)).
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)); store addresses `/fr/` and `/en/` ([D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)); the light version first ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)); how the server runs, with photos on its disk ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)); emails through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)); the dashboard in French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)); one shared look package, `@tunivibe/ui`, and `@nuxtjs/i18n` for the store ([D-021](decisions.md#d-021--how-the-look-and-the-languages-are-built)); the team signs in with tokens in cookies ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)); data rules written once with Zod ([D-023](decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)).

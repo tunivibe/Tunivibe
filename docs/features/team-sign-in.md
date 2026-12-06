@@ -185,8 +185,20 @@ On the server, `tuni-vibe.com` needs Brevo's DNS records ([D-019](../decisions.m
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-06 (branch `feature/team-sign-in`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - `@tunivibe/schemas` is compiled to `dist/` on install and build, because the API runs as plain Node; `pnpm dev` builds it first.
+  - Signing in accepts any password of 1 to 256 characters: the 12-character rule applies only when choosing one.
+  - The end-to-end tests run on their own database, `tunivibe_test` (`TEST_DATABASE_URL`), created and migrated by the tests. `pnpm db:migrate` now also regenerates the Prisma client and [database.md](../database.md).
+  - Passwords are normalised (Unicode NFKC) before hashing, so the same password typed on another keyboard still matches.
+  - The team commands run the compiled API (`nest build`, then `node`), because NestJS needs decorator data that tsx can't produce. Removing a member also ends their unused password links.
+  - An unknown address is checked against a dummy password hash, so it takes as long as a wrong password, not only giving the same answer.
+  - When an address is paused, its count starts again at 0, so after the pause it has 5 new tries.
+  - Signing out needs no valid access token (the refresh cookie is enough), so an expired token never stops anyone from signing out.
+  - The `Origin` check applies to requests that change something (`POST`), not to `GET`.
+  - `?suite=` is followed only to a page of the dashboard: `//…`, `/\…` and full addresses go to Commandes.
+  - The wording the design didn't cover: "Indique ton mot de passe." (empty password), "Connexion impossible pour le moment. Réessaie dans un instant." (API unreachable), "Trop de demandes. Réessaie dans une minute." (too many requests for a link), and "Nouveau mot de passe" as the field's label.
+  - `/nouveau-mot-de-passe` without a link shows "Ce lien a expiré ou a déjà servi." straight away.
+  - Found by hand: in the side menu the name sits above "Se déconnecter", so a usual name is never cut; on a phone the red band's logo lines up with the form on the left.
+  - Checked by hand with e-mails printed in the terminal. Real e-mails through Brevo, and trusting Caddy's `X-Forwarded-For` for the throttle, are left to "Going live".
+- **Modules:** [api-auth](../modules/api-auth.md), [api-email](../modules/api-email.md), [dashboard-sign-in](../modules/dashboard-sign-in.md), [schemas](../modules/schemas.md)

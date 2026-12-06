@@ -18,6 +18,8 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 | [Core](api-core.md) | `src/main.ts`, `src/app.setup.ts`, `src/app.module.ts` | Starting the API and its app-wide HTTP settings |
 | [Database](api-database.md) | `src/prisma/`, `prisma/` | The shared connection to PostgreSQL |
 | [Health](api-health.md) | `src/health/` | Reporting whether the API and the database are up |
+| [Team sign-in](api-auth.md) | `src/auth/`, `src/team/`, `src/cli/`, `src/admin/`, `src/config/` | Signing the team in and out, password links, the team commands, protecting `/api/admin` |
+| [E-mail](api-email.md) | `src/email/` | Sending e-mails through Brevo, or printing them on a computer |
 
 ## Web store (`apps/web`)
 
@@ -30,9 +32,11 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 | Module | Location | Responsible for |
 |--------|----------|-----------------|
 | [Frame](dashboard-frame.md) | `src/layout/`, `src/router/` | The side menu, the phone bars and the sections |
+| [Sign-in](dashboard-sign-in.md) | `src/lib/api.ts`, `src/stores/session.ts`, `src/views/`, `src/layout/AuthLayout.vue` | The sign-in pages, the guard, calling the API |
 
 ## Shared packages (`packages/`)
 
 | Module | Location | Responsible for |
 |--------|----------|-----------------|
 | [The look](ui.md) | `packages/ui/` | Colours, fonts, icons, logo and button, shared by both apps |
+| [Data rules](schemas.md) | `packages/schemas/` | The Zod rules for valid data, shared by the API and the dashboard |

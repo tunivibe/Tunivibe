@@ -107,16 +107,16 @@ async function signOut() {
   background: rgba(11, 11, 11, 0.06);
 }
 
+/* The name on its own line, so a usual name is never cut */
 .side__me {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
   padding: 10px 4px 0 12px;
 }
 
 .side__name {
-  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;

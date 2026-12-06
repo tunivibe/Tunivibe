@@ -38,7 +38,7 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 | Feature | Used by | Status |
 |---------|---------|--------|
 | [Groundwork: the light look (colours, fonts, icons), French and English (`/fr/`, `/en/`)](features/groundwork.md) | Customer, team | Done |
-| [Team sign-in, with password links by e-mail](features/team-sign-in.md) | Team | Designed |
+| [Team sign-in, with password links by e-mail](features/team-sign-in.md) | Team | Done |
 | Hoodies: add and edit, photos, line, colours and sizes with stock | Team | Planned |
 | Drops | Team | Planned |
 | Home page | Customer | Planned |

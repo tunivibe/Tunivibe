@@ -61,6 +61,7 @@ import './auth-forms.css'
 
   .auth__brand {
     flex-direction: row;
+    justify-content: flex-start;
     align-items: baseline;
     gap: 12px;
     padding: 24px 16px;

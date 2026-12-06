@@ -8,7 +8,7 @@ The frame of the dashboard, in French ([D-020](../decisions.md#d-020--the-dashbo
 
 ## Not responsible for
 
-The content of each section: Commandes, Hoodies, Drops and Réglages are empty until their features are built. Signing in comes with the team sign-in feature.
+The content of each section: Commandes, Hoodies, Drops and Réglages are empty until their features are built. Signing in, the guard and the sign-in pages: [Sign-in](dashboard-sign-in.md).
 
 ## Depends on
 
@@ -18,5 +18,6 @@ The content of each section: Commandes, Hoodies, Drops and Réglages are empty u
 
 - The sections are listed once, in `src/layout/sections.ts`: add a section there (name, French label, address, icon) and the menu, the "Plus" panel and the router follow.
 - `/` and any unknown address go to `/commandes`.
+- `App.vue` shows the sign-in pages (`meta.public`) in `AuthLayout`, and every other page in `AdminLayout`. The side menu and the "Plus" panel show who is signed in, and "Se déconnecter".
 - `AdminLayout` shares whether the "Plus" panel is open with `PhoneBars` (`plusPanel.ts`), and makes the content `inert` while it is.
 - The dashboard is a single-page app with real addresses: on the server, every address must return `index.html` ([D-018](../decisions.md#d-018--how-the-platform-runs-on-the-server)).
