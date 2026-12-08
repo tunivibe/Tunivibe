@@ -46,7 +46,7 @@ export interface SavedFormOptions<Form extends { id: string }, Detail extends Sa
   remove(id: string): Promise<void>
   conflictOf(error: unknown): Conflict | null
   /** The refusals only this page knows, all but `changed`. Returns its message, or null when it says it another way. */
-  explain(conflict: Conflict): Own | null | Promise<Own | null>
+  explain(conflict: Conflict): Own | CommonNotice | null | Promise<Own | CommonNotice | null>
   /** Something is still on its way: wait before saving or leaving */
   isBusy?(): boolean
   /** The page forgets its own messages too */
@@ -224,7 +224,9 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
     } else if (error instanceof ApiError && error.status === 404) {
       state.value = 'gone'
     } else if (error instanceof ApiError && error.status === 400) {
+      serverErrors.value = messagesOf(error)
       notice.value = 'refused'
+      await goToFirstError()
     } else if (!(error instanceof ApiError && error.status === 401)) {
       unanswered = attempt
       notice.value = 'failed'
@@ -320,6 +322,12 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
   })
 
   return { page, state, form, base, changed, isNew, notice, shownNotice, errors, serverErrors, saving, save, load, reload, question, answer, askToDelete }
+}
+
+/** The messages of the fields the API didn't accept, although the page did: its clock may be wrong, for example. */
+function messagesOf({ body }: ApiError): Record<string, string> {
+  const issues = (body as { issues?: { path: string; message: string }[] } | undefined)?.issues ?? []
+  return Object.fromEntries(issues.map(({ path, message }) => [path, message]))
 }
 
 /** What SavedPage needs of it. */

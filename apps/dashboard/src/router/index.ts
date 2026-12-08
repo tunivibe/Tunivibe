@@ -52,13 +52,13 @@ export function createAppRouter(history: RouterHistory): Router {
       {
         path: '/drops/nouveau',
         name: 'drop-nouveau',
-        component: () => import('@/views/EmptySection.vue'),
+        component: () => import('@/views/drops/DropView.vue'),
         meta: { title: 'Nouveau drop', section: 'drops' },
       },
       {
         path: '/drops/:id',
         name: 'drop',
-        component: () => import('@/views/EmptySection.vue'),
+        component: () => import('@/views/drops/DropView.vue'),
         meta: { title: 'Drop', section: 'drops' },
       },
       {
