@@ -88,6 +88,9 @@ export type UpdateDropInput = z.infer<typeof updateDropSchema>
  */
 export type DropStatus = 'undated' | 'planned' | 'waiting' | 'live' | 'ended'
 
+/** The same for one of its hoodies, which only needs to know this much; "planned" also without a date. */
+export type ProductDropState = 'planned' | 'waiting' | 'out'
+
 export interface DropListItem {
   id: string
   name: string

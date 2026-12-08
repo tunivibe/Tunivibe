@@ -62,6 +62,22 @@ erDiagram
   Int version
   String recentSaveIds
   DateTime firstLiveAt "nullable"
+  String dropId FK "nullable"
+  Int dropPosition "nullable"
+  DateTime createdAt
+  DateTime updatedAt
+}
+"Drop" {
+  String id PK
+  String name
+  String nameKey UK
+  String introFr
+  String introEn
+  DateTime releaseAt UK "nullable"
+  DateTime releasedAt "nullable"
+  Boolean announced
+  Int version
+  String recentSaveIds
   DateTime createdAt
   DateTime updatedAt
 }
@@ -95,6 +111,7 @@ erDiagram
 }
 "TeamSession" }o--|| "TeamMember" : teamMember
 "PasswordLink" }o--|| "TeamMember" : teamMember
+"Product" }o--o| "Drop" : drop
 "ProductColour" }o--|| "Product" : product
 "ProductColour" }o--|| "Colour" : colour
 "Variant" }o--|| "ProductColour" : productColour
@@ -179,7 +196,29 @@ Properties as follows:
 - `searchText`: Name and line without capitals or accents, for the dashboard's search
 - `version`: Goes up at every save that changes something other than stock numbers, to notice two people editing
 - `recentSaveIds`: Ids of the last 10 saves, so the same save received twice is applied once
-- `firstLiveAt`: When it first went online
+- `firstLiveAt`: When customers could first see it: the first time online, or the release of its drop if that came later
+- `dropId`: The drop it comes out with; empty without a drop
+- `dropPosition`: Its place in the drop, from 0; empty without a drop
+- `createdAt`: When it was added
+- `updatedAt`: When it last changed
+
+### `Drop`
+
+Hoodies that come out together, by themselves, at a chosen time (features/drops.md, D-026).
+Whether it is out is worked out from the clock in src/drops/release.ts; no status is stored
+
+Properties as follows:
+
+- `id`: Unique id, chosen by the page that creates the drop
+- `name`: Name, for example "Drop 002"
+- `nameKey`: Name without capitals or accents, so two drops can't have the same one
+- `introFr`: One sentence for the home page, in French
+- `introEn`: The same in English; when empty, the French one is shown
+- `releaseAt`: When it is planned to come out, on a whole minute; empty without a date
+- `releasedAt`: When it really came out, written by the next change that touches it: empty doesn't mean "not out"
+- `announced`: Whether the store shows its name, its sentence and the time left before it comes out
+- `version`: Goes up at every save, to notice two people editing
+- `recentSaveIds`: Ids of the last 10 saves, so the same save received twice is applied once
 - `createdAt`: When it was added
 - `updatedAt`: When it last changed
 

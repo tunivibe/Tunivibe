@@ -4,6 +4,7 @@ import type { PrismaService } from '../../src/prisma/prisma.service.js';
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   await prisma.photo.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.drop.deleteMany();
   await prisma.colour.deleteMany();
   await prisma.passwordLink.deleteMany();
   await prisma.teamSession.deleteMany();

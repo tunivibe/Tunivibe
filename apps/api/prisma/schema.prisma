@@ -181,8 +181,14 @@ model Product {
   version       Int             @default(1)
   /// Ids of the last 10 saves, so the same save received twice is applied once
   recentSaveIds String[]
-  /// When it first went online
+  /// When customers could first see it: the first time online, or the release of its drop if that came later
   firstLiveAt   DateTime?
+  /// The drop it comes out with; empty without a drop
+  dropId        String?         @db.Uuid
+  /// The drop it comes out with; a drop can't be deleted while it has hoodies
+  drop          Drop?           @relation(fields: [dropId], references: [id], onDelete: Restrict)
+  /// Its place in the drop, from 0; empty without a drop
+  dropPosition  Int?
   /// When it was added
   createdAt     DateTime        @default(now())
   /// When it last changed
@@ -191,6 +197,38 @@ model Product {
   colours       ProductColour[]
 
   @@index([createdAt])
+  @@index([dropId])
+}
+
+/// Hoodies that come out together, by themselves, at a chosen time (features/drops.md, D-026).
+/// Whether it is out is worked out from the clock in src/drops/release.ts; no status is stored
+model Drop {
+  /// Unique id, chosen by the page that creates the drop
+  id            String    @id @db.Uuid
+  /// Name, for example "Drop 002"
+  name          String
+  /// Name without capitals or accents, so two drops can't have the same one
+  nameKey       String    @unique
+  /// One sentence for the home page, in French
+  introFr       String    @default("")
+  /// The same in English; when empty, the French one is shown
+  introEn       String    @default("")
+  /// When it is planned to come out, on a whole minute; empty without a date
+  releaseAt     DateTime? @unique
+  /// When it really came out, written by the next change that touches it: empty doesn't mean "not out"
+  releasedAt    DateTime?
+  /// Whether the store shows its name, its sentence and the time left before it comes out
+  announced     Boolean   @default(false)
+  /// Goes up at every save, to notice two people editing
+  version       Int       @default(1)
+  /// Ids of the last 10 saves, so the same save received twice is applied once
+  recentSaveIds String[]
+  /// When it was added
+  createdAt     DateTime  @default(now())
+  /// When it last changed
+  updatedAt     DateTime  @updatedAt
+  /// Its hoodies, in the order of their dropPosition
+  products      Product[]
 }
 
 /// A colour of the list shared by all hoodies, so customers can filter by colour
