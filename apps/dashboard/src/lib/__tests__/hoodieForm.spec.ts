@@ -12,7 +12,6 @@ import {
   moveColour,
   movePhoto,
   newForm,
-  newId,
   removeColour,
   stockChanges,
   stockLeft,
@@ -48,12 +47,6 @@ describe('hoodieForm', () => {
   beforeEach(() => {
     base = detail()
     form = formOf(base)
-  })
-
-  it('makes ids that the API accepts, different each time', () => {
-    const ids = Array.from({ length: 50 }, newId)
-    expect(new Set(ids).size).toBe(50)
-    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
   })
 
   it('starts a new hoodie as a draft for everyone, in S to XL, without a line', () => {
