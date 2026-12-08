@@ -5,7 +5,7 @@ import { ENV, type Env } from '../src/config/env.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import { makeDrop, minutes } from './helpers/drops.js';
 import { jpeg } from './helpers/images.js';
-import { colour } from './helpers/products.js';
+import { colour, updateBody } from './helpers/products.js';
 
 const url = '/api/admin/products';
 
@@ -33,15 +33,6 @@ describe('Hoodies: saving (e2e)', () => {
     id: randomUUID(), saveId: randomUUID(), stock: [],
     name: 'Test', priceMillimes: null, audience: 'unisex', status: 'draft', line: null, lineSource: '',
     summary: '', description: '', fit: '', care: '', sizes: ['s', 'm', 'l', 'xl'], colours: [],
-    ...overrides,
-  });
-
-  const updateBody = (detail: ProductDetail, overrides: Partial<UpdateProductInput> = {}): UpdateProductInput => ({
-    saveId: randomUUID(), version: detail.version, stock: [],
-    name: detail.name, priceMillimes: detail.priceMillimes, audience: detail.audience, status: detail.status,
-    line: detail.line, lineSource: detail.lineSource, summary: detail.summary, description: detail.description,
-    fit: detail.fit, care: detail.care, sizes: detail.sizes,
-    colours: detail.colours.map((entry) => ({ colourId: entry.colour.id, photoIds: entry.photos.map((one) => one.id) })),
     ...overrides,
   });
 

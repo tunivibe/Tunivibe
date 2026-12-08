@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Size } from '@tunivibe/schemas';
+import type { ProductDetail, Size, UpdateProductInput } from '@tunivibe/schemas';
 import { searchable } from '../../src/common/text.js';
 import type { Prisma } from '../../src/generated/prisma/client.js';
 import type { PrismaService } from '../../src/prisma/prisma.service.js';
@@ -44,3 +44,13 @@ export async function makeProduct(
   }
   return id;
 }
+
+/** What the hoodie's page sends when nothing but these fields changed. */
+export const updateBody = (detail: ProductDetail, overrides: Partial<UpdateProductInput> = {}): UpdateProductInput => ({
+  saveId: randomUUID(), version: detail.version, stock: [],
+  name: detail.name, priceMillimes: detail.priceMillimes, audience: detail.audience, status: detail.status,
+  line: detail.line, lineSource: detail.lineSource, summary: detail.summary, description: detail.description,
+  fit: detail.fit, care: detail.care, sizes: detail.sizes,
+  colours: detail.colours.map((entry) => ({ colourId: entry.colour.id, photoIds: entry.photos.map((one) => one.id) })),
+  ...overrides,
+});

@@ -67,13 +67,13 @@ export async function lockDrop(tx: Tx, id: string): Promise<void> {
 /**
  * The release, written down. Every change of a drop or of one of its hoodies calls this
  * under the drop's lock, before changing anything: if the drop came out while nobody
- * touched it, it did so at its planned time.
+ * touched it, it did so at its planned time. Returns whether it is out.
  */
-export async function noteReleaseBefore(tx: Tx, dropId: string, now: Date): Promise<void> {
+export async function noteReleaseBefore(tx: Tx, dropId: string, now: Date): Promise<boolean> {
   const drop = await tx.drop.findUniqueOrThrow({ where: { id: dropId }, include: withOnline });
-  if (drop.releasedAt) return;
   const since = outSince(drop, now);
-  if (since) await noteRelease(tx, dropId, since);
+  if (since && !drop.releasedAt) await noteRelease(tx, dropId, since);
+  return since !== null;
 }
 
 /** And this after the change: if the drop has just come out, it did so now. Hoodies that joined one already out are dated too. */
