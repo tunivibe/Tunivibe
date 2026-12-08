@@ -1,7 +1,7 @@
 # Vision
 
 > **Status:** Draft. The founder's description is in, and [the design](brand.md#the-design) answers several questions. The open questions are below.
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-08
 
 ## In the founder's words
 
@@ -29,7 +29,7 @@
 ### What it sells
 
 - **Hoodies**, for **men and women**, to start with. Each hoodie is for men, for women, or for both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)).
-- Released in **drops**: a drop is a group of hoodies released together on a release date. The live drop is the one on the home page.
+- Released in **drops**: a drop is a group of hoodies that come out together, by themselves, at a chosen day and hour ([D-026](decisions.md#d-026--drops-come-out-by-themselves-at-a-chosen-time)). The live drop is the one on the home page; when the next one comes out, the hoodies left stay on sale.
 
 ### The web store
 
@@ -84,7 +84,7 @@ From the design:
 
 - What do the hoodies without a line show: the logo only, a graphic, or nothing?
 - Which sizes and colours? (The design shows S to XL, and black, white and grey, as samples.)
-- How many hoodies and pieces does a drop have? Once a drop sells out, is it gone for good?
+- How many hoodies and pieces does a drop have? Once a hoodie sells out, is it ever made again?
 
 ### Orders and delivery
 

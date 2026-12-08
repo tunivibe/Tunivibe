@@ -1,7 +1,7 @@
 # Glossary
 
 > **Status:** Draft. *Decided* terms come from the founder ([vision](vision.md), [decisions](decisions.md)). *Design* terms come from [the design](brand.md#the-design) and hold unless the owner changes them. *Proposed* terms are to confirm.
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-08
 
 The words we use for the TUNIVIBE business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
 
@@ -30,7 +30,9 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 | **Hoodie** | The only kind of clothing TUNIVIBE sells at launch. Each hoodie is for men, for women, or for both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)). | `Product.audience` | Decided |
 | **Line** | The text some hoodies carry: a lyric, a punchline or a quote. Not every hoodie has one. Called "phrase" in the dashboard. | `Product.line` | Decided |
 | **Line source** | Where a line comes from: the song, the artist or the street. Shown under the line. | `Product.lineSource` | Design |
-| **Drop** | A group of hoodies released together on a release date. A drop is Planned, Live or Ended; the live drop is the one on the home page. How many hoodies and pieces a drop has is still open. | `Drop` | Design |
+| **Drop** | A group of hoodies that come out together, by themselves, at a chosen day and hour ([D-026](decisions.md#d-026--drops-come-out-by-themselves-at-a-chosen-time)). Its status follows from its date and its hoodies: Sans date, Prévu, En attente (its time has passed with nothing online), En cours (the one the store shows) or Terminé. How many hoodies and pieces a drop has is still open. | `Drop` | Decided |
+| **On sale** | What customers can buy at a given moment: a hoodie that is online and has no drop, or whose drop is out. One rule in the API says so, and everything uses it. | `onSale` | Decided |
+| **Announcement** | What the store shows of a drop before it comes out: its name, its sentence and the time left. | `Drop.announced` | Decided |
 | **Product** | One hoodie as shown in the store: its name, line (if it has one), photos, price, description, and who it is for. Its texts are in French only. It is Live, or a Draft hidden from customers. | `Product` | Design |
 | **Variant** | One colour and one size of a product, with its own stock. | `Variant` | Design |
 | **Colour** | A colour in the list shared by all hoodies, with its French and English names. Each colour of a hoodie has its own photos. | `Colour`, `ProductColour` | Decided |

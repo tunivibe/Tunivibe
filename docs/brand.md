@@ -1,7 +1,7 @@
 # Brand
 
 > **Status:** Draft. The look and the voice come from [the design](#the-design). Parts marked *proposed* are still to confirm, and parts marked *to decide* are open.
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-08
 
 How TUNIVIBE looks and speaks. We use it to design the web store and the dashboard, and to write product descriptions, emails and social posts.
 
@@ -20,7 +20,7 @@ How TUNIVIBE looks and speaks. We use it to design the web store and the dashboa
 
 Every screen of the web store and the dashboard, in a dark and a light version, for computers and phones: [TUNIVIBE Design](https://claude.ai/artifact/C2pwobDknMtdH6BtRCHDzJ) on claude.ai (private to the owner's account). Its `DESIGN.md` file holds the detailed rules: layout, components, motion.
 
-The build follows the design, except in eight places where the owner decided differently on 2026-12-06:
+The build follows the design, except in nine places that were decided differently:
 
 | Topic | The design | What we build |
 |-------|------------|---------------|
@@ -31,6 +31,7 @@ The build follows the design, except in eight places where the owner decided dif
 | Default look | Dark, with a light version of every screen | Light; the dark version comes in Phase 4 ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)) |
 | Photos of a hoodie | One set for all its colours | One set per colour ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)) |
 | Who a hoodie is for | Men or women | Men, women or both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)) |
+| A hoodie's drop | Chosen on the hoodie's page | Chosen on the drop's page, which the design didn't have ([D-026](decisions.md#d-026--drops-come-out-by-themselves-at-a-chosen-time)) |
 | Colours | Two reds, black and bone | Burgundy, bone and dark brown, with four status colours ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)) |
 
 Values in the design that are samples, not decisions: every `[PLACEHOLDER]`, the numbers, "Drop 001", the colours Black, White and Grey, the sizes S to XL, and the photos (stand-ins from Unsplash).

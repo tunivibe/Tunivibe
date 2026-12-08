@@ -1,6 +1,6 @@
 # Decisions
 
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-08
 
 Choices that are hard to undo, with the reason behind each. Add a new entry at the bottom with the next number. If a decision changes, don't delete it: mark it `Replaced by D-0xx` and add the new one.
 
@@ -243,3 +243,14 @@ Three places where the platform goes further than the design:
 - **The team types the stock number,** as in the design. It is the pieces **left to sell**: a piece already ordered no longer counts, even on the shelf. A number is saved only if it hasn't moved since the page was opened, so a sale at the same moment is never lost.
 - **Gave up:** recording what comes in and goes out, with its history. It can be added later.
 - Details in [features/hoodies.md](features/hoodies.md).
+
+## D-026 · Drops come out by themselves, at a chosen time
+
+**Date:** 2026-12-08 · **Decided by:** owner (the three choices), dev (how it is worked out) · **Status:** Active
+
+- **A drop comes out by itself** at the day and hour the team chose, in Tunisian time. Until then its hoodies are hidden, even when they are ready.
+- **When the next drop comes out, the hoodies left stay on sale,** under Homme and Femme, until the last piece.
+- **A drop can be announced before it comes out:** its name, its sentence and the time left, never its hoodies.
+- **How it works:** whether a hoodie is on sale is worked out from the clock each time, by one rule in the API that everything uses. Nothing has to run at the release, so a server restarting at that moment can't make it late.
+- **Gave up:** a "release" button, hoodies that disappear with their drop, and choosing a hoodie's drop from the hoodie's page, as the design had it.
+- Details in [features/drops.md](features/drops.md).
