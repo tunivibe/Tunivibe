@@ -9,5 +9,6 @@ import { SaveProduct } from './save-product.js';
   imports: [AuthModule, PhotosModule],
   controllers: [ProductsController],
   providers: [ProductsService, SaveProduct],
+  exports: [ProductsService],
 })
 export class ProductsModule {}

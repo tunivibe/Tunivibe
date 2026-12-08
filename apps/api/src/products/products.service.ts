@@ -4,6 +4,7 @@ import {
   SIZES,
   stockState,
   type ProductDetail,
+  type ProductDropRef,
   type ProductList,
   type ProductListItem,
   type ShownStatus,
@@ -11,45 +12,69 @@ import {
 } from '@tunivibe/schemas';
 import { z } from 'zod';
 import { toColourRef } from '../colours/colours.service.js';
+import { RunAgain, runSave, type Tx } from '../common/saving.js';
 import { searchable } from '../common/text.js';
+import { isNotOut, lockDrop, noteReleaseBefore, onSale, stateOf, withOnline } from '../drops/release.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const PAGE_SIZE = 20;
-const SHOWN_STATUSES = ['live', 'draft', 'soldOut'] as const satisfies readonly ShownStatus[];
+const SHOWN_STATUSES = ['live', 'ready', 'draft', 'soldOut'] as const satisfies readonly ShownStatus[];
 
 export const productListQuerySchema = z.object({
   search: z.string().trim().max(80).default(''),
   audience: z.enum(AUDIENCES).optional(),
   status: z.enum(SHOWN_STATUSES).optional(),
+  /** The id of a drop, or the hoodies without one */
+  drop: z.union([z.uuid(), z.literal('none')]).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 
-/** A hoodie with its colours, photos and stock, each in order. */
-export const withColours = {
+/** A hoodie with its drop, and its colours, photos and stock, each in order. */
+export const wholeProduct = {
+  drop: { include: withOnline },
   colours: {
     orderBy: { position: 'asc' },
     include: { colour: true, photos: { orderBy: { position: 'asc' } }, variants: true },
   },
 } as const satisfies Prisma.ProductInclude;
 
-export type ProductWithColours = Prisma.ProductGetPayload<{ include: typeof withColours }>;
+export type WholeProduct = Prisma.ProductGetPayload<{ include: typeof wholeProduct }>;
 
 const inStock = { some: { variants: { some: { stock: { gt: 0 } } } } } satisfies Prisma.ProductColourListRelationFilter;
 const nothingInStock = { none: { variants: { some: { stock: { gt: 0 } } } } } satisfies Prisma.ProductColourListRelationFilter;
 
-/** "Sold out" isn't stored: it is an online hoodie without a single piece left. */
-const statusFilters: Record<ShownStatus, Prisma.ProductWhereInput> = {
-  draft: { status: 'draft' },
-  live: { status: 'live', colours: inStock },
-  soldOut: { status: 'live', colours: nothingInStock },
+/**
+ * Two statuses aren't stored: "ready" is an online hoodie whose drop isn't out, and
+ * "sold out" one that is on sale without a single piece left.
+ */
+const statusFilters: Record<ShownStatus, (now: Date) => Prisma.ProductWhereInput> = {
+  draft: () => ({ status: 'draft' }),
+  ready: (now) => ({ status: 'live', drop: isNotOut(now) }),
+  live: (now) => ({ ...onSale(now), colours: inStock }),
+  soldOut: (now) => ({ ...onSale(now), colours: nothingInStock }),
 };
 
-/** Until the transaction ends, other saves and deletions of this hoodie wait. Sales don't: they only touch the stock. */
-export async function lockProduct(tx: Prisma.TransactionClient, id: string): Promise<void> {
+/**
+ * Until the transaction ends, other saves and deletions of this hoodie wait, and those of
+ * its drop too. Sales don't: they only touch the stock. Returns the id of its drop.
+ * The drop is locked first, as when the drop itself is saved, so they never wait for each other.
+ */
+export async function lockProduct(tx: Tx, id: string): Promise<string | null> {
+  const dropOf = async () => (await tx.product.findUnique({ where: { id }, select: { dropId: true } }))?.dropId ?? null;
+  const dropId = await dropOf();
+  if (dropId) await lockDrop(tx, dropId);
   await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${id}::uuid FOR UPDATE`;
+  // It was put in a drop, or taken out of one, while this waited
+  if ((await dropOf()) !== dropId) throw new RunAgain();
+  return dropId;
+}
+
+function dropRef(drop: WholeProduct['drop'], now: Date): ProductDropRef | null {
+  if (!drop) return null;
+  return { id: drop.id, name: drop.name, releaseAt: drop.releaseAt?.toISOString() ?? null, state: stateOf(drop, now) };
 }
 
 /** In a LIKE pattern, % and _ stand for anything: make them ordinary characters. */
@@ -64,34 +89,37 @@ export class ProductsService {
   ) {}
 
   async get(id: string): Promise<ProductDetail> {
-    const product = await this.prisma.product.findUnique({ where: { id }, include: withColours });
+    const product = await this.prisma.product.findUnique({ where: { id }, include: wholeProduct });
     if (!product) throw new NotFoundException();
     return this.toDetail(product);
   }
 
-  async list({ search, audience, status, page }: ProductListQuery): Promise<ProductList> {
+  async list({ search, audience, status, drop, page }: ProductListQuery): Promise<ProductList> {
+    const now = new Date();
     const where: Prisma.ProductWhereInput = {
       ...(search ? { searchText: { contains: literal(searchable(search)) } } : {}),
       ...(audience ? { audience } : {}),
-      ...(status ? statusFilters[status] : {}),
+      ...(status ? statusFilters[status](now) : {}),
+      ...(drop ? { dropId: drop === 'none' ? null : drop } : {}),
     };
     const total = await this.prisma.product.count({ where });
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const shown = Math.min(page, pages);
     const products = await this.prisma.product.findMany({
       where,
-      include: withColours,
+      include: wholeProduct,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: (shown - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     });
-    return { items: products.map((product) => this.toListItem(product)), total, page: shown, pages };
+    return { items: products.map((product) => this.toListItem(product, now)), total, page: shown, pages };
   }
 
   async remove(id: string): Promise<void> {
-    const photoIds = await this.prisma.$transaction(async (tx) => {
+    const photoIds = await runSave(this.prisma, async (tx) => {
       // Waits for a colleague's save to finish, as saves do for each other
-      await lockProduct(tx, id);
+      const dropId = await lockProduct(tx, id);
+      if (dropId) await noteReleaseBefore(tx, dropId, new Date());
       const photos = await tx.photo.findMany({ where: { productColour: { productId: id } }, select: { id: true } });
       const ids = photos.map((photo) => photo.id);
       await tx.photo.deleteMany({ where: { id: { in: ids } } });
@@ -102,12 +130,13 @@ export class ProductsService {
     await this.photos.removeFiles(photoIds);
   }
 
-  toDetail(product: ProductWithColours): ProductDetail {
+  toDetail(product: WholeProduct): ProductDetail {
     const { id, name, slug, priceMillimes, audience, status, line, lineSource, summary, description, fit, care, version, recentSaveIds } = product;
     return {
       id, name, slug, priceMillimes, audience, status, line, lineSource, summary, description, fit, care, version, recentSaveIds,
       sizes: SIZES.filter((size) => product.sizes.includes(size)),
       firstLiveAt: product.firstLiveAt?.toISOString() ?? null,
+      drop: dropRef(product.drop, new Date()),
       colours: product.colours.map((entry) => ({
         colour: toColourRef(entry.colour),
         photos: entry.photos.map((photo) => this.photos.toDto(photo)),
@@ -116,7 +145,8 @@ export class ProductsService {
     };
   }
 
-  private toListItem(product: ProductWithColours): ProductListItem {
+  toListItem(product: WholeProduct, now: Date): ProductListItem {
+    const drop = dropRef(product.drop, now);
     const stock = SIZES.filter((size) => product.sizes.includes(size)).flatMap((size) => this.sizeTotal(product, size) ?? []);
     const main = product.colours[0]?.photos[0];
     return {
@@ -125,14 +155,21 @@ export class ProductsService {
       line: product.line,
       audience: product.audience,
       priceMillimes: product.priceMillimes,
-      status: product.status === 'live' && stock.every((entry) => entry.total === 0) ? 'soldOut' : product.status,
+      status: this.shownStatus(product, drop, stock),
       photo: main ? this.photos.toDto(main) : null,
       stock,
+      drop,
     };
   }
 
+  private shownStatus(product: WholeProduct, drop: ProductDropRef | null, stock: ProductListItem['stock']): ShownStatus {
+    if (product.status === 'draft') return 'draft';
+    if (drop && drop.state !== 'out') return 'ready';
+    return stock.every((entry) => entry.total === 0) ? 'soldOut' : 'live';
+  }
+
   /** The pieces of all colours together; one colour running low is enough to warn. */
-  private sizeTotal(product: ProductWithColours, size: Size): ProductListItem['stock'][number] | null {
+  private sizeTotal(product: WholeProduct, size: Size): ProductListItem['stock'][number] | null {
     const pieces = product.colours.flatMap((entry) => entry.variants.filter((variant) => variant.size === size).map((variant) => variant.stock));
     if (pieces.length === 0) return null;
     const total = pieces.reduce((sum, count) => sum + count, 0);

@@ -1,4 +1,5 @@
 import type { DropStatus, ProductDropState } from '@tunivibe/schemas';
+import type { Tx } from '../common/saving.js';
 import type { Drop, Prisma } from '../generated/prisma/client.js';
 
 /**
@@ -7,8 +8,6 @@ import type { Drop, Prisma } from '../generated/prisma/client.js';
  * the clock each time. A drop is out once its time has passed and one of its hoodies
  * is online, and it then stays out for good.
  */
-
-type Tx = Prisma.TransactionClient;
 
 /** Included with a drop, it counts the hoodies that are online. */
 export const withOnline = { _count: { select: { products: { where: { status: 'live' } } } } } as const satisfies Prisma.DropInclude;
@@ -82,6 +81,12 @@ export async function noteReleaseAfter(tx: Tx, dropId: string, now: Date): Promi
   const drop = await tx.drop.findUniqueOrThrow({ where: { id: dropId }, include: withOnline });
   if (drop.releasedAt) await dateHoodies(tx, dropId, now);
   else if (outSince(drop, now)) await noteRelease(tx, dropId, now);
+}
+
+/** The same after a change of one hoodie, which may have no drop: online, it is then on sale at once. */
+export async function noteHoodieAfter(tx: Tx, { id, dropId }: { id: string; dropId: string | null }, now: Date): Promise<void> {
+  if (dropId) await noteReleaseAfter(tx, dropId, now);
+  else await tx.product.updateMany({ where: { id, status: 'live', firstLiveAt: null }, data: { firstLiveAt: now } });
 }
 
 async function noteRelease(tx: Tx, dropId: string, releasedAt: Date): Promise<void> {

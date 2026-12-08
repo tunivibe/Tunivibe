@@ -12,6 +12,13 @@ export const isForeignKeyViolation = (error: unknown): boolean =>
 export const isNotFound = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
 
-/** P2034: two transactions got in each other's way, and this one was undone. */
-export const isWriteConflict = (error: unknown): boolean =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034';
+/**
+ * Two transactions got in each other's way (they waited for each other, for example),
+ * and this one was undone. P2034, or P2010 when it was noticed by a raw query, such as a lock.
+ */
+export function isWriteConflict(error: unknown): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (error.code === 'P2034') return true;
+  const { driverAdapterError } = (error.meta ?? {}) as { driverAdapterError?: { cause?: { kind?: string } } };
+  return error.code === 'P2010' && driverAdapterError?.cause?.kind === 'TransactionWriteConflict';
+}

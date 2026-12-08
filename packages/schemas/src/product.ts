@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { ColourRef } from './colour.js'
+import type { ProductDropState } from './drop.js'
 
 /** The sizes a hoodie can come in, in the order they are shown. */
 export const SIZES = ['xs', 's', 'm', 'l', 'xl', 'xxl'] as const
@@ -161,6 +162,14 @@ export interface ProductColourDetail {
   stock: Partial<Record<Size, number>>
 }
 
+/** The drop a hoodie comes out with. */
+export interface ProductDropRef {
+  id: string
+  name: string
+  releaseAt: string | null
+  state: ProductDropState
+}
+
 /** A hoodie as the dashboard's form needs it. */
 export interface ProductDetail extends Omit<ProductContent, 'colours'> {
   id: string
@@ -170,13 +179,17 @@ export interface ProductDetail extends Omit<ProductContent, 'colours'> {
   version: number
   /** The last saves, to recognise one whose answer was lost */
   recentSaveIds: string[]
-  /** When it first went online, as an ISO date */
+  /** When customers could first see it, as an ISO date */
   firstLiveAt: string | null
+  drop: ProductDropRef | null
   colours: ProductColourDetail[]
 }
 
-/** The status shown in the list: an online hoodie without any stock is sold out. */
-export type ShownStatus = ProductStatus | 'soldOut'
+/**
+ * The status shown in the list: an online hoodie is "ready" until its drop is out,
+ * and sold out when it is on sale without any stock.
+ */
+export type ShownStatus = ProductStatus | 'ready' | 'soldOut'
 
 export interface ProductListItem {
   id: string
@@ -189,6 +202,7 @@ export interface ProductListItem {
   photo: PhotoDto | null
   /** Per size, the pieces of all colours together; "low" when one colour runs low */
   stock: { size: Size; total: number; state: StockState }[]
+  drop: ProductDropRef | null
 }
 
 export interface ProductList {

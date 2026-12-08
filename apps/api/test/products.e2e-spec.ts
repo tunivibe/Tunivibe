@@ -3,6 +3,7 @@ import { readdir } from 'node:fs/promises';
 import type { ProductList } from '@tunivibe/schemas';
 import { ENV, type Env } from '../src/config/env.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
+import { makeDrop, minutes } from './helpers/drops.js';
 import { jpeg } from './helpers/images.js';
 import { makeProduct } from './helpers/products.js';
 
@@ -35,7 +36,7 @@ describe('Hoodies: reading and deleting (e2e)', () => {
     const { body } = await t.agent.get(`${url}/${id}`).expect(200);
     expect(body).toMatchObject({
       id, name: 'Été', slug: null, priceMillimes: 89500, audience: 'unisex', status: 'draft', line: 'Ma phrase', lineSource: '',
-      summary: '', description: '', fit: '', care: '', sizes: ['s', 'm', 'l', 'xl'], version: 1, recentSaveIds: [], firstLiveAt: null,
+      summary: '', description: '', fit: '', care: '', sizes: ['s', 'm', 'l', 'xl'], version: 1, recentSaveIds: [], firstLiveAt: null, drop: null,
     });
     expect(body.colours.map((entry: { colour: { nameFr: string } }) => entry.colour.nameFr)).toEqual(['Noir', 'Blanc']);
     expect(body.colours[0].stock).toEqual({ s: 1, m: 2, l: 3, xl: 4 });
@@ -129,6 +130,59 @@ describe('Hoodies: reading and deleting (e2e)', () => {
     expect([await t.prisma.variant.count(), await t.prisma.photo.count(), await t.prisma.colour.count()]).toEqual([1, 0, 1]);
     expect(await readdir(t.app.get<Env>(ENV).photosDir)).toEqual([]);
     await t.agent.delete(`${url}/${id}`).expect(404);
+  });
+
+  describe('in a drop', () => {
+    const inStock = { colours: [{ name: 'Noir', stock: { s: 5 } }] };
+    const nothing = { colours: [{ name: 'Noir', stock: { s: 0 } }] };
+    const hoodie = (name: string, rest: Parameters<typeof makeProduct>[1] = {}) => makeProduct(t.prisma, { name, status: 'live', ...inStock, ...rest });
+
+    it('is ready until the drop is out, even without stock', async () => {
+      await hoodie('Sans drop');
+      await makeDrop(t.prisma, { releaseAt: null, hoodies: [await hoodie('Sans date')] });
+      await makeDrop(t.prisma, { releaseAt: minutes(60), hoodies: [await hoodie('Prévu'), await hoodie('Prévu sans stock', nothing), await hoodie('Prévu en brouillon', { status: 'draft' })] });
+      await makeDrop(t.prisma, { releaseAt: minutes(-60), hoodies: [await hoodie('Sorti'), await hoodie('Sorti et épuisé', nothing), await hoodie('Brouillon', { status: 'draft' })] });
+
+      const found = async (status: string) => names(await list({ status })).sort();
+      expect(await found('ready')).toEqual(['Prévu', 'Prévu sans stock', 'Sans date']);
+      expect(await found('live')).toEqual(['Sans drop', 'Sorti']);
+      expect(await found('soldOut')).toEqual(['Sorti et épuisé']);
+      expect(await found('draft')).toEqual(['Brouillon', 'Prévu en brouillon']);
+      for (const { name, status } of (await list()).items) expect([name, await found(status)]).toEqual([name, expect.arrayContaining([name])]);
+    });
+
+    it('is found by its drop, and the others by having none', async () => {
+      const seul = await hoodie('Sans drop');
+      const id = await makeDrop(t.prisma, { name: 'Drop 002', hoodies: [await hoodie('Dedans')] });
+      expect(names(await list({ drop: id }))).toEqual(['Dedans']);
+      expect(names(await list({ drop: 'none' }))).toEqual(['Sans drop']);
+      expect((await list({ drop: seul })).total).toBe(0);
+      await t.agent.get(url).query({ drop: 'autre' }).expect(400);
+    });
+
+    it('says which drop it is in, and whether that one is out', async () => {
+      const [planned, undated, out, draftOut, waiting] = [
+        await hoodie('prévu'), await hoodie('sans date'), await hoodie('sorti'), await hoodie('brouillon sorti', { status: 'draft' }), await hoodie('en attente', { status: 'draft' }),
+      ];
+      const later = await makeDrop(t.prisma, { name: 'Drop 003', releaseAt: minutes(60), hoodies: [planned] });
+      await makeDrop(t.prisma, { name: 'Drop 004', hoodies: [undated] });
+      await makeDrop(t.prisma, { name: 'Drop 001', releaseAt: minutes(-60), hoodies: [out, draftOut] });
+      await makeDrop(t.prisma, { name: 'Drop 002', releaseAt: minutes(-30), hoodies: [waiting] });
+      const dropOf = async (id: string) => (await t.agent.get(`${url}/${id}`).expect(200)).body.drop;
+      expect(await dropOf(planned)).toEqual({ id: later, name: 'Drop 003', releaseAt: minutes(60).toISOString(), state: 'planned' });
+      expect(await dropOf(undated)).toMatchObject({ name: 'Drop 004', releaseAt: null, state: 'planned' });
+      expect(await dropOf(out)).toMatchObject({ name: 'Drop 001', state: 'out' });
+      expect(await dropOf(draftOut)).toMatchObject({ name: 'Drop 001', state: 'out' });
+      expect(await dropOf(waiting)).toMatchObject({ name: 'Drop 002', state: 'waiting' });
+      expect((await list({ drop: later })).items[0]!.drop).toMatchObject({ name: 'Drop 003', state: 'planned' });
+    });
+
+    it('leaves a drop that came out remembered as out when its last hoodie online is deleted', async () => {
+      const last = await hoodie('Le dernier');
+      const id = await makeDrop(t.prisma, { releaseAt: minutes(-60), hoodies: [last] });
+      await t.agent.delete(`${url}/${last}`).expect(204);
+      expect(await t.prisma.drop.findUniqueOrThrow({ where: { id } })).toMatchObject({ releasedAt: minutes(-60) });
+    });
   });
 
   it('is closed without signing in', async () => {

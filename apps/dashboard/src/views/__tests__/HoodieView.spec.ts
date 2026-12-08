@@ -21,7 +21,7 @@ const refOf = ({ usedBy: _usedBy, ...ref }: ColourDto) => ref
 
 const detail = (overrides: Partial<ProductDetail> = {}): ProductDetail => ({
   id: ID, name: 'Nuit', slug: 'nuit', priceMillimes: 89500, audience: 'men', status: 'live', line: 'Ma phrase', lineSource: 'La rue',
-  summary: 'Court.', description: '', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z',
+  summary: 'Court.', description: '', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z', drop: null,
   colours: [
     { colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } },
     { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 } },

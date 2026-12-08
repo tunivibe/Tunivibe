@@ -3,9 +3,11 @@ import { searchable } from '../../src/common/text.js';
 import type { Prisma } from '../../src/generated/prisma/client.js';
 import type { PrismaService } from '../../src/prisma/prisma.service.js';
 
-/** The whole minute this many minutes from now (negative: in the past). */
+const start = Math.floor(Date.now() / 60_000);
+
+/** The whole minute this many minutes from now (negative: in the past). The same all along a test file. */
 export function minutes(count: number): Date {
-  return new Date((Math.floor(Date.now() / 60_000) + count) * 60_000);
+  return new Date((start + count) * 60_000);
 }
 
 /** A drop written straight into the database, with these hoodies in order. */

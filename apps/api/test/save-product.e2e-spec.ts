@@ -3,6 +3,7 @@ import { readdir } from 'node:fs/promises';
 import type { CreateProductInput, ProductDetail, Size, StockChange, UpdateProductInput } from '@tunivibe/schemas';
 import { ENV, type Env } from '../src/config/env.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
+import { makeDrop, minutes } from './helpers/drops.js';
 import { jpeg } from './helpers/images.js';
 import { colour } from './helpers/products.js';
 
@@ -319,6 +320,62 @@ describe('Hoodies: saving (e2e)', () => {
       const res = await t.agent.post(url).send(createBody({ id: existing.id, name: 'Autre' })).expect(409);
       expect(res.body).toEqual({ reason: 'changed' });
       expect((await read(existing.id)).name).toBe('Test');
+    });
+  });
+
+  describe('in a drop', () => {
+    /** An unfinished hoodie that has everything to go online, in a drop */
+    async function draftIn(drop: Parameters<typeof makeDrop>[1], others: string[] = []) {
+      const draft = await online({ status: 'draft' });
+      const id = await makeDrop(t.prisma, { ...drop, hoodies: [draft.id, ...others] });
+      return { draft, drop: () => t.prisma.drop.findUniqueOrThrow({ where: { id } }) };
+    }
+    /** Between the start of the test and now: the moment of the save, not a planned one */
+    const start = () => {
+      const from = Date.now();
+      return (moment: Date | string | null | undefined) => {
+        const at = new Date(moment!).getTime();
+        expect(at).toBeGreaterThanOrEqual(from);
+        expect(at).toBeLessThanOrEqual(Date.now());
+      };
+    };
+
+    it('gives a ready hoodie its address, but no date online', async () => {
+      const { draft, drop } = await draftIn({ releaseAt: minutes(60) });
+      const { body } = await save(draft, { status: 'live' }).expect(200);
+      expect(body).toMatchObject({ slug: 'test', firstLiveAt: null, drop: { state: 'planned' } });
+      expect((await drop()).releasedAt).toBeNull();
+    });
+
+    it('brings a waiting drop out when one of its hoodies goes online', async () => {
+      const { draft, drop } = await draftIn({ releaseAt: minutes(-60) });
+      const isNow = start();
+      const { body } = await save(draft, { status: 'live' }).expect(200);
+      isNow(body.firstLiveAt);
+      isNow((await drop()).releasedAt);
+      expect(body.drop.state).toBe('out');
+    });
+
+    it('remembers that a drop came out when its last hoodie online goes back to draft', async () => {
+      const { draft: hoodie, drop } = await draftIn({ releaseAt: minutes(-60) });
+      await t.prisma.product.update({ where: { id: hoodie.id }, data: { status: 'live', slug: 'test' } });
+      const { body } = await save(hoodie, { status: 'draft' }).expect(200);
+      expect((await drop()).releasedAt).toEqual(minutes(-60));
+      expect(body).toMatchObject({ status: 'draft', firstLiveAt: minutes(-60).toISOString(), drop: { state: 'out' } });
+    });
+
+    it('dates a hoodie put online in a drop that is already out', async () => {
+      const { draft, drop } = await draftIn({ releaseAt: minutes(-60), releasedAt: minutes(-60) });
+      const isNow = start();
+      isNow((await save(draft, { status: 'live' }).expect(200)).body.firstLiveAt);
+      expect((await drop()).releasedAt).toEqual(minutes(-60));
+    });
+
+    it('keeps the first date of a hoodie that goes back online with another drop', async () => {
+      const first = await online();
+      const draft = (await save(first, { status: 'draft' }).expect(200)).body as ProductDetail;
+      await makeDrop(t.prisma, { releaseAt: minutes(-60), hoodies: [draft.id] });
+      expect((await save(draft, { status: 'live' }).expect(200)).body.firstLiveAt).toBe(first.firstLiveAt);
     });
   });
 

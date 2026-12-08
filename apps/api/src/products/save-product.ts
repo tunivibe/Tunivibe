@@ -1,18 +1,14 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { CreateProductInput, ProductDetail, SaveConflict, Size, StockChange, UpdateProductInput } from '@tunivibe/schemas';
-import { isForeignKeyViolation, isUniqueViolation, isWriteConflict } from '../common/prisma-errors.js';
+import { remembered, runSave, type Tx } from '../common/saving.js';
 import { searchable, slugify } from '../common/text.js';
+import { noteHoodieAfter, noteReleaseBefore } from '../drops/release.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { lockProduct, ProductsService, withColours, type ProductWithColours } from './products.service.js';
+import { lockProduct, ProductsService, wholeProduct, type WholeProduct } from './products.service.js';
 
-type Tx = Prisma.TransactionClient;
 type SaveInput = Omit<CreateProductInput, 'id'>;
-
-/** How many saves a hoodie remembers, to recognise one that arrives twice. */
-const REMEMBERED_SAVES = 10;
-const MAX_TRIES = 10;
 
 const conflict = (body: SaveConflict) => new ConflictException(body);
 const numberKey = (colourId: string, size: Size) => `${colourId} ${size}`;
@@ -39,18 +35,10 @@ export class SaveProduct {
     return this.run((tx) => this.updateIn(tx, id, version, input));
   }
 
-  /** Runs the save again when it only met another one at the same moment (an address just taken, a deadlock). */
-  private async run(save: (tx: Tx) => Promise<{ product: ProductWithColours; removedPhotos: string[] }>): Promise<ProductDetail> {
-    for (let tries = 1; ; tries++) {
-      try {
-        const { product, removedPhotos } = await this.prisma.$transaction(save, { maxWait: 10_000, timeout: 20_000 });
-        await this.photos.removeFiles(removedPhotos);
-        return this.products.toDetail(product);
-      } catch (error) {
-        const passing = isUniqueViolation(error) || isWriteConflict(error) || isForeignKeyViolation(error);
-        if (!passing || tries === MAX_TRIES) throw error;
-      }
-    }
+  private async run(save: (tx: Tx) => Promise<{ product: WholeProduct; removedPhotos: string[] }>): Promise<ProductDetail> {
+    const { product, removedPhotos } = await runSave(this.prisma, save);
+    await this.photos.removeFiles(removedPhotos);
+    return this.products.toDetail(product);
   }
 
   private async createIn(tx: Tx, id: string, input: SaveInput) {
@@ -71,15 +59,15 @@ export class SaveProduct {
     return this.write(tx, before, input, sameContent(before, input) ? version : version + 1);
   }
 
-  private async lock(tx: Tx, id: string): Promise<ProductWithColours> {
+  private async lock(tx: Tx, id: string): Promise<WholeProduct> {
     await lockProduct(tx, id);
-    const product = await tx.product.findUnique({ where: { id }, include: withColours });
+    const product = await tx.product.findUnique({ where: { id }, include: wholeProduct });
     if (!product) throw new NotFoundException();
     return product;
   }
 
   /** A photo forgotten after 24 hours, one of another hoodie, or a colour removed from the list. */
-  private async refuseMissing(tx: Tx, before: ProductWithColours, { colours }: SaveInput): Promise<void> {
+  private async refuseMissing(tx: Tx, before: WholeProduct, { colours }: SaveInput): Promise<void> {
     const colourIds = colours.map((entry) => entry.colourId);
     const photoIds = colours.flatMap((entry) => entry.photoIds);
     const knownColours = await tx.colour.findMany({ where: { id: { in: colourIds } }, select: { id: true } });
@@ -89,10 +77,12 @@ export class SaveProduct {
     if (body.photoIds.length || body.colourIds.length) throw conflict({ reason: 'missing', ...body });
   }
 
-  private async write(tx: Tx, before: ProductWithColours, input: SaveInput, version: number) {
+  private async write(tx: Tx, before: WholeProduct, input: SaveInput, version: number) {
     refuseMovedStock(before, input);
 
-    const { id } = before;
+    const { id, dropId } = before;
+    const now = new Date();
+    if (dropId) await noteReleaseBefore(tx, dropId, now);
     const places = await this.writeColours(tx, before, input);
     await this.writeStock(tx, before, input, places);
     const removedPhotos = await this.writePhotos(tx, before, input, places);
@@ -106,15 +96,16 @@ export class SaveProduct {
         ...content,
         version,
         searchText: searchable(`${input.name} ${input.line ?? ''}`),
-        recentSaveIds: [...before.recentSaveIds, saveId].slice(-REMEMBERED_SAVES),
-        ...(firstTimeOnline ? { slug: await this.freeSlug(tx, input.name), firstLiveAt: new Date() } : {}),
+        recentSaveIds: remembered(before.recentSaveIds, saveId),
+        ...(firstTimeOnline ? { slug: await this.freeSlug(tx, input.name) } : {}),
       },
     });
-    return { product: await tx.product.findUniqueOrThrow({ where: { id }, include: withColours }), removedPhotos };
+    await noteHoodieAfter(tx, before, now);
+    return { product: await tx.product.findUniqueOrThrow({ where: { id }, include: wholeProduct }), removedPhotos };
   }
 
   /** Keeps the rows of the colours that stay, so their stock and photos stay too. Returns each colour's row. */
-  private async writeColours(tx: Tx, { id: productId }: ProductWithColours, { colours }: SaveInput): Promise<Map<string, string>> {
+  private async writeColours(tx: Tx, { id: productId }: WholeProduct, { colours }: SaveInput): Promise<Map<string, string>> {
     const places = new Map<string, string>();
     for (const [position, { colourId }] of colours.entries()) {
       const row = await tx.productColour.upsert({
@@ -128,7 +119,7 @@ export class SaveProduct {
   }
 
   /** Each number is written only if it is still what the page showed: a sale may happen at this very moment. */
-  private async writeStock(tx: Tx, before: ProductWithColours, { colours, sizes, stock }: SaveInput, places: Map<string, string>): Promise<void> {
+  private async writeStock(tx: Tx, before: WholeProduct, { colours, sizes, stock }: SaveInput, places: Map<string, string>): Promise<void> {
     const rows = new Map(before.colours.map((entry) => [entry.colourId, entry.id]));
     for (const { colourId, size, was, now } of stock) {
       if (was === null) continue;
@@ -151,7 +142,7 @@ export class SaveProduct {
   }
 
   /** Attaches the photos in their order, and returns the ids of those that were removed. */
-  private async writePhotos(tx: Tx, before: ProductWithColours, { colours }: SaveInput, places: Map<string, string>): Promise<string[]> {
+  private async writePhotos(tx: Tx, before: WholeProduct, { colours }: SaveInput, places: Map<string, string>): Promise<string[]> {
     for (const { colourId, photoIds } of colours) {
       for (const [position, id] of photoIds.entries()) {
         const { count } = await tx.photo.updateMany({ where: { id, ...usableBy(before.id) }, data: { productColourId: places.get(colourId)!, position } });
@@ -181,7 +172,7 @@ const usableBy = (productId: string): Prisma.PhotoWhereInput => ({
   OR: [{ productColourId: null }, { productColour: { productId } }],
 });
 
-function currentStock(product: ProductWithColours): Map<string, { colourId: string; size: Size; stock: number }> {
+function currentStock(product: WholeProduct): Map<string, { colourId: string; size: Size; stock: number }> {
   return new Map(
     product.colours.flatMap(({ colourId, variants }) =>
       variants.map(({ size, stock }) => [numberKey(colourId, size), { colourId, size, stock }] as const),
@@ -190,7 +181,7 @@ function currentStock(product: ProductWithColours): Map<string, { colourId: stri
 }
 
 /** Refuses numbers that moved since the page was opened, and the removal of numbers the page didn't know about. */
-function refuseMovedStock(before: ProductWithColours, { colours, sizes, stock }: SaveInput): void {
+function refuseMovedStock(before: WholeProduct, { colours, sizes, stock }: SaveInput): void {
   const known = currentStock(before);
   const wanted = new Set(colours.flatMap(({ colourId }) => sizes.map((size) => numberKey(colourId, size))));
   const listed = new Set(stock.map((change) => numberKey(change.colourId, change.size)));
@@ -207,8 +198,8 @@ function refuseMovedStock(before: ProductWithColours, { colours, sizes, stock }:
 }
 
 /** Whether a save changes nothing but stock numbers. */
-function sameContent(before: ProductWithColours, input: SaveInput): boolean {
-  const content = (source: ProductWithColours | SaveInput, colours: { colourId: string; photoIds: string[] }[]) =>
+function sameContent(before: WholeProduct, input: SaveInput): boolean {
+  const content = (source: WholeProduct | SaveInput, colours: { colourId: string; photoIds: string[] }[]) =>
     JSON.stringify([
       source.name, source.priceMillimes, source.audience, source.status, source.line, source.lineSource,
       source.summary, source.description, source.fit, source.care, source.sizes, colours,

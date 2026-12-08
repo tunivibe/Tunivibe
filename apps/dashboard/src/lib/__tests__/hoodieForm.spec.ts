@@ -30,7 +30,7 @@ const photo = (n: number): PhotoDto => ({ id: uuid(100 + n), width: 1200, height
 
 const detail = (overrides: Partial<ProductDetail> = {}): ProductDetail => ({
   id: uuid(9), name: 'Nuit', slug: 'nuit', priceMillimes: 89500, audience: 'men', status: 'live', line: 'Ma phrase', lineSource: 'La rue',
-  summary: 'Court.', description: 'Coton.', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z',
+  summary: 'Court.', description: 'Coton.', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z', drop: null,
   colours: [
     { colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } },
     { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } },

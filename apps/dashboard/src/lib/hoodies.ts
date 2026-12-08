@@ -16,7 +16,7 @@ import { apiFetch, ApiError, withTimeout } from './api'
 /** The hoodies, as the dashboard asks the API for them (features/hoodies.md). */
 
 export const audienceLabels: Record<Audience, string> = { men: 'Homme', women: 'Femme', unisex: 'Mixte' }
-export const statusLabels: Record<ShownStatus, string> = { live: 'En ligne', draft: 'Brouillon', soldOut: 'Épuisé' }
+export const statusLabels: Record<ShownStatus, string> = { live: 'En ligne', ready: 'Prêt', draft: 'Brouillon', soldOut: 'Épuisé' }
 export const sizeLabel = (size: Size): string => size.toUpperCase()
 
 export interface HoodieQuery {

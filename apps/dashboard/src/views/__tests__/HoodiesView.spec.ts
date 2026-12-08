@@ -12,6 +12,7 @@ const item = (overrides: Partial<ProductListItem> = {}): ProductListItem => ({
     { size: 'm', total: 2, state: 'low' },
     { size: 'l', total: 0, state: 'out' },
   ],
+  drop: null,
   ...overrides,
 })
 const listOf = (items: ProductListItem[], rest: Partial<ProductList> = {}): ProductList => ({ items, total: items.length, page: 1, pages: 1, ...rest })
