@@ -40,7 +40,7 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 | [Groundwork: the light look (colours, fonts, icons), French and English (`/fr/`, `/en/`)](features/groundwork.md) | Customer, team | Done |
 | [Team sign-in, with password links by e-mail](features/team-sign-in.md) | Team | Done |
 | [Hoodies: add and edit, photos, line, colours and sizes with stock](features/hoodies.md) | Team | Done |
-| [Drops: prepare a group of hoodies that comes out by itself on time](features/drops.md) | Team | Designed |
+| [Drops: prepare a group of hoodies that comes out by itself on time](features/drops.md) | Team | Done |
 | Home page | Customer | Planned |
 | Shop, with filters and sorting | Customer | Planned |
 | Hoodie page | Customer | Planned |

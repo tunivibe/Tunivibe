@@ -201,8 +201,14 @@ How the two pages share what they have in common (saving, a lost answer, leaving
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-08 (branch `feature/drops`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - **The words the design left open:** "Cette date est incomplète.", "Choisis aussi l'heure." and "Choisis aussi le jour."; "Tu peux choisir la date plus tard."; "Rien n'est enregistré : regarde ce qui est en rouge."; "Sorti vendredi 18 décembre à 18:00." once out, with the moment it really came out; "La boutique ne montrera plus de drop." when there is no previous one.
+  - **The hoodie's page** has two more sentences: "L'heure de Drop 002 est passée. Il sortira dès qu'un de ses hoodies sera en ligne." (drop "En attente"), and "Dans Drop 001, déjà sorti." for a draft in a drop that is out.
+  - **Without a date there are no warnings** about the release; each hoodie still shows its state. "Drop 001 se termine à ce moment." only appears when the new drop has something to bring out.
+  - **The day and hour use the browser's own fields.** A half-typed date is noticed, and never saved as "no date".
+  - **The panel** shows 20 hoodies at a time, with "Afficher plus".
+  - **Both pages share their saving, lost answers and leaving** (`useSavedForm`, `SavedPage`). The hoodie page was measured before and after the move: the same at both sizes.
+  - **Found on the way:** two saves that wait for each other are now both finished instead of one failing.
+- **Checked by hand** on a separate copy (its own database), at computer and phone size: a drop planned a few minutes ahead, that came out by itself while its page was open; one whose time passed with nothing online, then brought out from a hoodie's page; taking its last hoodie out; dragging; deleting a planned drop. Other time zones are covered by tests only.
+- **Modules:** [api-drops](../modules/api-drops.md), [dashboard-drops](../modules/dashboard-drops.md), [api-hoodies](../modules/api-hoodies.md), [dashboard-hoodies](../modules/dashboard-hoodies.md), [schemas](../modules/schemas.md)

@@ -1,6 +1,6 @@
 # Hoodies
 
-> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-07
+> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-08
 
 This file grows with the feature: fill in **Idea** when it is proposed, **Design** before we build it, and **Shipped** when it is done.
 
@@ -264,4 +264,5 @@ The library for dragging photos (it must work with a finger), how the form's sta
   - Found in the final review, now tested: after a save whose answer was lost, the page never overwrites a colleague's text (also when only stock numbers were sent), and a number retyped since is compared with the one the page showed, so a sale in between is noticed. "Recharger" works on a hoodie that was just created. A photo being sent can be cancelled, and the page gives up after 3 minutes for a photo and 30 seconds for a save. A full or unreachable photo folder is no longer reported as a damaged photo, and photos with a harmless mistake in their file are accepted.
   - The review's ten small findings, fixed too: signing out asks before losing unsaved changes; a first save that arrives very late is recognised as our own; a hoodie can be deleted while a colleague saves it; the search box follows the address; the photo menu stays on the screen at every width; the focus stays on a colour after moving it; the page goes to a photo or colour that no longer exists; a stock above 9,999 says the maximum; a long name takes one line in the top bar; a colour that a colleague has just added appears in the panel.
 - **Checked by hand** on a separate copy (its own database and photo folder), at computer and phone size: everything except a real iPhone, which is still to do by the owner.
+- **Changed since by [drops](drops.md):** the shown status "Prêt", the drop of each hoodie in the list and on its page, and "En ligne depuis le…", which is now the first time customers could see the hoodie.
 - **Modules:** [api-hoodies](../modules/api-hoodies.md), [api-photos](../modules/api-photos.md), [dashboard-hoodies](../modules/dashboard-hoodies.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md)

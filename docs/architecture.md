@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last updated:** 2026-12-07
+> **Last updated:** 2026-12-08
 
 ## Overview
 
@@ -130,7 +130,7 @@ On the server, the [addresses](#hosting) give these values:
 
 ## Database
 
-- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's (`TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`) and the hoodies' (`Product`, `Colour`, `ProductColour`, `Variant`, `Photo`).
+- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's (`TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`), the hoodies' (`Product`, `Colour`, `ProductColour`, `Variant`, `Photo`) and the drops' (`Drop`).
 - Migrations: `apps/api/prisma/migrations/` (created by `pnpm db:migrate`).
 - The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
 - The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
@@ -169,6 +169,7 @@ On the server, the [addresses](#hosting) give these values:
   - **Emails:** sent through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)).
   - **Before going live** (from [team sign-in](features/team-sign-in.md)): the API must trust exactly one proxy hop (`trust proxy` = 1), so the sign-in throttle counts each visitor's own address; `NODE_ENV=production` so the cookies are `Secure`; Brevo's DNS records on `tuni-vibe.com`; the dev site's password must cover the dev store and dashboard, not the dev API; and the team commands (`nest build` first) need the API's dev dependencies, or a variant that runs `node dist/cli/team.js` directly.
   - **Before going live** (from [hoodies](features/hoodies.md)): `PHOTOS_DIR` is a folder outside the API's container, included in the backups, and not the same for the live and dev sites; Caddy must accept requests of at least 16 MB to the API, for the photos.
+  - **Before going live** (from [drops](features/drops.md)): the server's clock must be kept right automatically (NTP), because drops come out by it.
 
 ## Not decided yet
 
@@ -177,4 +178,4 @@ These will become entries in [decisions.md](decisions.md) when we choose:
 - How customers sign in (Phase 2), and what each team role may do (Phase 4); the team's sign-in is decided ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt))
 - The Tunisian card payment provider, and the delivery courier (and whether we connect to its system or hand orders over by hand)
 
-Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)); store addresses `/fr/` and `/en/` ([D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)); the light version first ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)); how the server runs, with photos on its disk ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)); emails through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)); the dashboard in French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)); one shared look package, `@tunivibe/ui`, and `@nuxtjs/i18n` for the store ([D-021](decisions.md#d-021--how-the-look-and-the-languages-are-built)); the team signs in with tokens in cookies ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)); data rules written once with Zod ([D-023](decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)); the burgundy and bone palette ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)).
+Already decided, with consequences for the build: Tunisia only, prices in dinars stored as whole millimes ([D-011](decisions.md#d-011--tunisia-only-at-launch)); store in French and English, opening in French ([vision](vision.md)), with hoodie texts in French only ([D-015](decisions.md#d-015--hoodie-texts-are-written-in-french-only)); hosted on a Contabo VPS at `tuni-vibe.com` ([D-014](decisions.md#d-014--hosting-on-a-contabo-vps)); store addresses `/fr/` and `/en/` ([D-016](decisions.md#d-016--store-addresses-per-language-fr-and-en)); the light version first ([D-017](decisions.md#d-017--the-light-version-is-the-default-look)); how the server runs, with photos on its disk ([D-018](decisions.md#d-018--how-the-platform-runs-on-the-server)); emails through Brevo ([D-019](decisions.md#d-019--emails-are-sent-through-brevo)); the dashboard in French only ([D-020](decisions.md#d-020--the-dashboard-is-in-french-only)); one shared look package, `@tunivibe/ui`, and `@nuxtjs/i18n` for the store ([D-021](decisions.md#d-021--how-the-look-and-the-languages-are-built)); the team signs in with tokens in cookies ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)); data rules written once with Zod ([D-023](decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)); the burgundy and bone palette ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)); drops that come out by themselves, from the clock ([D-026](decisions.md#d-026--drops-come-out-by-themselves-at-a-chosen-time)).
