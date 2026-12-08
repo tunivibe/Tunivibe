@@ -27,6 +27,7 @@ import {
   toggleSize,
 } from '@/lib/hoodieForm'
 import { audienceLabels, conflictOf, createHoodie, deleteHoodie, getHoodie, sizeLabel, updateHoodie } from '@/lib/hoodies'
+import { useNow } from '@/lib/useNow'
 import { usePhotoUploads } from '@/lib/usePhotoUploads'
 import { useSavedForm } from '@/lib/useSavedForm'
 import ColourBlock from './ColourBlock.vue'
@@ -98,10 +99,14 @@ const notices = {
 // ——— What the page shows
 
 const title = computed(() => base.value?.name ?? 'Nouveau hoodie')
+const now = useNow()
 const drop = computed(() => base.value?.drop ?? null)
+/** The time of the drop has come since the page was opened. With this hoodie online, the drop is then out. */
+const hasPassed = computed(() => drop.value?.state === 'planned' && drop.value.releaseAt !== null && new Date(drop.value.releaseAt) <= now.value)
+const isOut = computed(() => drop.value?.state === 'out' || (hasPassed.value && base.value?.status === 'live'))
 const shownStatus = computed<ShownStatus>(() => {
   if (!base.value || base.value.status === 'draft') return 'draft'
-  if (drop.value && drop.value.state !== 'out') return 'ready'
+  if (drop.value && !isOut.value) return 'ready'
   return base.value.colours.some((entry) => Object.values(entry.stock).some((pieces) => pieces > 0)) ? 'live' : 'soldOut'
 })
 const onlineSince = computed(() => {
@@ -112,11 +117,12 @@ const onlineSince = computed(() => {
 /** What the chosen status means for customers; a drop "En attente" comes out as soon as one of its hoodies is online. */
 const statusNote = computed(() => {
   if (form.value.status === 'draft') return 'Un brouillon est caché des clients.'
-  if (drop.value?.state === 'planned') return "Caché jusqu'à la sortie du drop."
-  if (drop.value?.state === 'waiting') return `${drop.value.name} sortira dès l'enregistrement.`
-  return 'Les clients peuvent le voir.'
+  if (!drop.value || isOut.value) return 'Les clients peuvent le voir.'
+  if (drop.value.state === 'waiting') return `${drop.value.name} sortira dès l'enregistrement.`
+  if (hasPassed.value) return `L'heure de ${drop.value.name} est passée : ce hoodie sera en vente dès l'enregistrement.`
+  return "Caché jusqu'à la sortie du drop."
 })
-const releaseText = computed(() => (drop.value?.releaseAt ? releaseWords(drop.value.releaseAt, new Date()) : "sans date pour l'instant"))
+const releaseText = computed(() => (drop.value?.releaseAt ? releaseWords(drop.value.releaseAt, now.value) : "sans date pour l'instant"))
 const cardPrice = computed(() => {
   const millimes = parsePrice(form.value.price)
   return millimes === null ? '' : formatPrice(millimes)
@@ -258,7 +264,7 @@ function typeStock(colourId: string, size: Size, typed: string) {
       <section class="card" aria-labelledby="hoodie-drop">
         <h2 id="hoodie-drop" class="card__title">Drop</h2>
         <p v-if="!drop" class="note">Aucun drop. Il est en vente dès qu'il est en ligne.</p>
-        <p v-else-if="drop.state === 'planned'" class="note">Sort avec <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>, {{ releaseText }}.</p>
+        <p v-else-if="drop.state === 'planned' && !isOut" class="note">Sort avec <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>, {{ releaseText }}.</p>
         <p v-else-if="drop.state === 'waiting'" class="note">L'heure de <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink> est passée. Il sortira dès qu'un de ses hoodies sera en ligne.</p>
         <p v-else-if="shownStatus === 'draft'" class="note">Dans <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>, déjà sorti.</p>
         <p v-else class="note">Sorti avec <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>.</p>

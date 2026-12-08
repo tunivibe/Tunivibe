@@ -15,6 +15,8 @@ const props = defineProps<{
   isOut: boolean
   /** Why a hoodie can't stay, by its id */
   errors: Record<string, string | undefined>
+  /** The ones that were removed, then put back because the drop came out meanwhile */
+  putBack: string[]
 }>()
 const emit = defineEmits<{ move: [from: number, to: number]; remove: [hoodie: ProductListItem] }>()
 
@@ -55,6 +57,7 @@ async function move(from: number, to: number) {
           <button class="row__action" type="button" :aria-label="`Retirer ${hoodie.name}`" @click="emit('remove', hoodie)">Retirer</button>
         </span>
         <p v-if="errors[hoodie.id]" class="field__error row__error" tabindex="-1" data-invalid>{{ errors[hoodie.id] }}</p>
+        <p v-else-if="putBack.includes(hoodie.id)" class="row__note">Remis dans la liste : sans drop, il resterait en vente. Pour le cacher, mets-le en brouillon sur sa page.</p>
       </li>
     </ul>
     <p class="rows__said visually-hidden" role="status">{{ said }}</p>
@@ -172,8 +175,16 @@ async function move(from: number, to: number) {
   text-decoration-color: var(--tv-accent);
 }
 
-.row__error {
+.row__error,
+.row__note {
   grid-column: 2 / -1;
+}
+
+.row__note {
+  margin: 0;
+  color: var(--tv-warning);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* On a phone: the state under the name, and the buttons on their own line */

@@ -174,7 +174,9 @@ Everything needs a signed-in team member. Bodies are checked with Zod schemas in
 - **A drop whose pieces are all sold** stays "En cours" until the next one comes out.
 - **Deleting a hoodie** takes it out of its drop. An open drop page finds out when saving (`missing`).
 - **Tunisian time** is always one hour ahead of UTC (no summer time since 2009). The conversion is written once, in the shared package.
-- The dashboard's clock texts ("dans 10 jours") and statuses are refreshed when the page is opened, not every second.
+- **After "Le drop est sorti pendant ce temps",** everything typed stays, except what can't be done any more: the date is the one of the release again, and the hoodies online that had been removed come back in the list, with a note: "Remis dans la liste : sans drop, il resterait en vente. Pour le cacher, mets-le en brouillon sur sa page." The same happens when the page finds out about the release another way, for example after a save whose answer was lost.
+- **The time can also pass with nothing online while a page is open.** The drop's page then asks "Sortir maintenant" before the save that brings it out, and the hoodie's page says "L'heure de Drop 002 est passée : ce hoodie sera en vente dès l'enregistrement."
+- The dashboard's clock texts ("dans 10 jours") follow the clock every few seconds; a drop's status is read when the page is opened and after each save.
 
 ### Security and permissions
 
@@ -210,5 +212,6 @@ How the two pages share what they have in common (saving, a lost answer, leaving
   - **The panel** shows 20 hoodies at a time, with "Afficher plus".
   - **Both pages share their saving, lost answers and leaving** (`useSavedForm`, `SavedPage`). The hoodie page was measured before and after the move: the same at both sizes.
   - **Found on the way:** two saves that wait for each other are now both finished instead of one failing.
+  - **Found in the final review, now tested:** around the minute of the release, the page could leave a hoodie on sale that it had promised to make a draft, or say that a postponed date was saved when the drop was out, if an answer had been lost just before; a page left open past the time said "caché" when saving brought the drop out; "En ligne depuis le…" was missing until somebody saved something in the drop. The two new rules above come from there.
 - **Checked by hand** on a separate copy (its own database), at computer and phone size: a drop planned a few minutes ahead, that came out by itself while its page was open; one whose time passed with nothing online, then brought out from a hoodie's page; taking its last hoodie out; dragging; deleting a planned drop. Other time zones are covered by tests only.
 - **Modules:** [api-drops](../modules/api-drops.md), [dashboard-drops](../modules/dashboard-drops.md), [api-hoodies](../modules/api-hoodies.md), [dashboard-hoodies](../modules/dashboard-hoodies.md), [schemas](../modules/schemas.md)

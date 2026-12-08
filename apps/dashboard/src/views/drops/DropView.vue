@@ -12,22 +12,26 @@ import {
   afterDropSave,
   afterRelease,
   chooseDay,
+  chooseHour,
   dropBodyOf,
   dropErrorsOf,
   dropFormOf,
+  hasComeOut,
   isDropChanged,
   moveHoodie,
   newDropForm,
   onHome,
   questionToAdd,
   questionToHide,
+  questionToRelease,
   questionToRemove,
   releaseSentence,
   removeHoodie,
   warningsOf,
 } from '@/lib/dropForm'
 import { createDrop, deleteDrop, dropConflictOf, getDrop, listDrops, updateDrop } from '@/lib/drops'
-import { useSavedForm } from '@/lib/useSavedForm'
+import { useNow } from '@/lib/useNow'
+import { useSavedForm, type Question } from '@/lib/useSavedForm'
 import AddHoodiesPanel from './AddHoodiesPanel.vue'
 import DropHoodies from './DropHoodies.vue'
 import DropStatus from './DropStatus.vue'
@@ -48,6 +52,12 @@ const saved = useSavedForm({
   remove: deleteDrop,
   conflictOf: dropConflictOf,
   explain,
+  lookAgain: (before, found) => (hasComeOut(before, found) ? 'out' : null),
+  askFirst: askToRelease,
+  // The notes about hoodies that were put back have been read by the next save
+  onForget: () => {
+    form.value.putBack = []
+  },
 })
 const { form, base, isNew, errors, serverErrors, question, askToDelete } = saved
 
@@ -91,6 +101,20 @@ function askToHide(ids: string[]) {
   }
 }
 
+/** The time may have passed since the hoodies were chosen: this save would bring the drop out at once. */
+function askToRelease(): Question | null {
+  const asked = questionToRelease(form.value, base.value, others.value, new Date())
+  if (!asked) return null
+  return {
+    title: asked.title,
+    confirm: asked.confirm,
+    act: () => {
+      form.value.releases = true
+      return saved.save()
+    },
+  }
+}
+
 /** The drop came out while the page was open. The same changes now mean something else, so the person looks at them again. */
 async function takeRelease(): Promise<'out' | 'changed' | 'failed'> {
   const found = await getDrop(form.value.id).catch(() => null)
@@ -123,8 +147,9 @@ watch(
 
 const title = computed(() => base.value?.name ?? 'Nouveau drop')
 const isOut = computed(() => base.value?.outAt != null)
-const sentence = computed(() => releaseSentence(form.value, base.value, others.value, new Date()))
-const warnings = computed(() => warningsOf(form.value, base.value))
+const now = useNow()
+const sentence = computed(() => releaseSentence(form.value, base.value, others.value, now.value))
+const warnings = computed(() => warningsOf(form.value, base.value, now.value))
 const hoodieErrors = computed(() => Object.fromEntries(form.value.hoodies.map(({ id }) => [id, errors.value[hoodieKey(id)]])))
 
 /** The other drops, only to name them in the sentences: the one that ends, or comes back */
@@ -139,12 +164,13 @@ const panelOpen = ref(false)
 const block = useTemplateRef<HTMLElement>('block')
 
 function add(hoodies: ProductListItem[]) {
-  const act = (hides: string[] = []) => {
-    addHoodies(form.value, hoodies, hides)
+  const asked = questionToAdd(form.value, base.value, hoodies, others.value, new Date())
+  const act = () => {
+    addHoodies(form.value, hoodies, asked?.hides)
+    if (asked?.releases) form.value.releases = true
     panelOpen.value = false
   }
-  const asked = questionToAdd(form.value, base.value, hoodies, others.value)
-  if (asked) question.value = { title: asked.title, text: asked.text, confirm: asked.confirm, act: () => act(asked.hides) }
+  if (asked) question.value = { title: asked.title, text: asked.text, confirm: asked.confirm, act }
   else act()
 }
 
@@ -198,6 +224,7 @@ const askToDeleteDrop = () => askToDelete(`Supprimer ${title.value} ?`, 'Ses hoo
           :home="onHome(form)"
           :is-out="isOut"
           :errors="hoodieErrors"
+          :put-back="form.putBack"
           @move="(from, to) => moveHoodie(form, from, to)"
           @remove="remove"
         />
@@ -217,7 +244,7 @@ const askToDeleteDrop = () => askToDelete(`Supprimer ${title.value} ?`, 'Ses hoo
           :fixed="isOut"
           @unreadable="form.unreadable = $event"
           @day="chooseDay(form, $event, form.unreadable)"
-          @hour="form.hour = $event"
+          @hour="chooseHour(form, $event)"
         />
       </section>
 

@@ -37,7 +37,7 @@ export interface SavedFormOptions<Form extends { id: string }, Detail extends Sa
   /** The messages of the fields, by field */
   errorsOf(form: Form, base: Detail | null): Record<string, string>
   /** The form and its base after a save, with whatever was typed since it was sent */
-  afterSave(form: Form, sent: Form, detail: Detail): { form: Form; base: Detail }
+  afterSave(form: Form, sent: Form, detail: Detail, before: Detail | null): { form: Form; base: Detail }
   /** The record's version once this save is applied */
   versionAfter(form: Form, base: Detail | null): number
   get(id: string): Promise<Detail>
@@ -47,6 +47,13 @@ export interface SavedFormOptions<Form extends { id: string }, Detail extends Sa
   conflictOf(error: unknown): Conflict | null
   /** The refusals only this page knows, all but `changed`. Returns its message, or null when it says it another way. */
   explain(conflict: Conflict): Own | CommonNotice | null | Promise<Own | CommonNotice | null>
+  /**
+   * The saved record may show that the changes typed since it was sent no longer mean the same.
+   * Returns the message that says so: they stay in the page, and the person looks at them before saving them.
+   */
+  lookAgain?(before: Detail | null, saved: Detail): Own | CommonNotice | null
+  /** What to ask before sending, if anything. Its answer saves again. */
+  askFirst?(): Question | null
   /** Something is still on its way: wait before saving or leaving */
   isBusy?(): boolean
   /** The page forgets its own messages too */
@@ -135,16 +142,22 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
   async function save() {
     if (saving.value || isBusy()) return
     forgetMessages()
-    tried.value = true
-    if (Object.keys(errors.value).length > 0) {
-      notice.value = 'incomplete'
-      await goToFirstError()
-      return
-    }
     saving.value = true
     try {
+      // First, because what is saved decides what can still be wrong: a date that was saved may have passed since
       if (unanswered && !(await findOutWhatHappened(unanswered))) return
-      if (base.value && !changed.value) notice.value = 'success'
+      if (base.value && !changed.value) {
+        notice.value = 'success'
+        return
+      }
+      tried.value = true
+      if (Object.keys(errors.value).length > 0) {
+        notice.value = 'incomplete'
+        await goToFirstError()
+        return
+      }
+      const asked = options.askFirst?.() ?? null
+      if (asked) question.value = asked
       else await send()
     } finally {
       saving.value = false
@@ -158,22 +171,24 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
       version: options.versionAfter(form.value, base.value),
     }
     try {
-      accept(await options.send(form.value, base.value, attempt.saveId), attempt.sent)
-      notice.value = 'success'
+      notice.value = accept(await options.send(form.value, base.value, attempt.saveId), attempt.sent) ?? 'success'
     } catch (error) {
       await explain(error, attempt)
     }
   }
 
-  /** Goes on from the saved record, with whatever was typed since. */
-  function accept(detail: Detail, sent: Form) {
-    const next = options.afterSave(form.value, sent, detail)
+  /** Goes on from the saved record, with whatever was typed since. Returns a message when that must be looked at again first. */
+  function accept(detail: Detail, sent: Form): Own | CommonNotice | null {
+    const isTyped = JSON.stringify(form.value) !== JSON.stringify(sent)
+    const again = isTyped ? (options.lookAgain?.(base.value, detail) ?? null) : null
+    const next = options.afterSave(form.value, sent, detail, base.value)
     form.value = next.form
     base.value = next.base
     unanswered = null
     late = []
     tried.value = false
     if (route.name === routes.create) void router.replace(`${routes.list}/${detail.id}`)
+    return again
   }
 
   /** Before trying again: did the save without an answer work? True when there is something left to send. */
@@ -186,10 +201,10 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
         notice.value = 'changed'
         return false
       }
-      if (worked) accept(found, attempt.sent)
+      if (worked) notice.value = accept(found, attempt.sent)
       else late.push(attempt)
       unanswered = null
-      return true
+      return notice.value === null
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 404)) {
         notice.value = 'failed'
@@ -208,8 +223,9 @@ export function useSavedForm<Form extends { id: string }, Detail extends SavedRe
     const found = await options.get(form.value.id).catch(() => null)
     const own = found && late.find((attempt) => found.recentSaveIds.includes(attempt.saveId) && found.version === attempt.version)
     if (!own) return false
-    accept(found, own.sent)
-    if (changed.value) await send()
+    const again = accept(found, own.sent)
+    if (again) notice.value = again
+    else if (changed.value) await send()
     else notice.value = 'success'
     return true
   }

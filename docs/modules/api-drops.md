@@ -19,7 +19,7 @@
 ## Watch out for
 
 - **Anything that shows or sells a hoodie to a customer filters with `onSale(now)`,** never with the hoodie's own status: "En ligne" also means "ready, hidden until the release". The checkout checks it again when the order is placed.
-- **Nothing runs at the release.** Whether a drop is out follows from the clock and its hoodies. Only the moment it really came out is stored (`releasedAt`), by the next change that touches it: an empty `releasedAt` doesn't mean "not out". Use `stateOf`, `outSince` or `isOut`, never the column alone.
+- **Nothing runs at the release.** Whether a drop is out follows from the clock and its hoodies. Only the moment it really came out is stored (`releasedAt`), by the next change that touches it: an empty `releasedAt` doesn't mean "not out". Use `stateOf`, `outSince` or `isOut`, never the column alone. The same goes for a hoodie's `firstLiveAt`: use `firstSeen`, and when the shop sorts by it, remember that it may still be empty after a release.
 - **Every transaction that changes a drop or one of its hoodies** calls `noteReleaseBefore` before changing anything, and `noteReleaseAfter` (or `noteHoodieAfter`) after. Without them, a drop that loses its last hoodie online would be forgotten as if it had never come out.
 - **Locks: the drop first, then its hoodies by id.** Nothing locks a hoodie and then a drop. `lockProduct` does it for a hoodie, `lockDrop` then `lockHoodies` for a drop.
 - **The clock is read once per save, after the lock.** The release may happen while a save waits.

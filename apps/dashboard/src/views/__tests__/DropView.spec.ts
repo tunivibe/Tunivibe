@@ -328,6 +328,65 @@ describe('DropView', () => {
       expect(sent()[0]).toMatchObject({ out: false, productIds: [uuid(1), uuid(11)], hides: [] })
     })
 
+    describe('when the time passes while the page is open', () => {
+      const RELEASES = "Drop 002 sortira dès l'enregistrement, et Drop 001 se terminera."
+      const pass = () => vi.setSystemTime(new Date('2026-12-18T17:05:00Z'))
+
+      it('no longer says that a hoodie would be hidden', async () => {
+        await open(dropDetail({ hoodies: [draft(1)] }))
+        pass()
+        await add(11)
+        expect(asks()).toContain(RELEASES)
+        await reply('Sortir maintenant')
+        await save()
+        expect(asks()).toBeNull()
+        expect(sent()).toHaveLength(1)
+      })
+
+      it('asks before the save that brings the drop out', async () => {
+        await open(dropDetail({ hoodies: [draft(1)] }))
+        await add(11)
+        await reply('Ajouter quand même')
+        pass()
+        await save()
+        expect(asks()).toContain(RELEASES)
+        await reply('Annuler')
+        expect(sent()).toEqual([])
+        await save()
+        await reply('Sortir maintenant')
+        expect(sent()).toEqual([expect.objectContaining({ out: false, productIds: [uuid(1), uuid(11)] })])
+      })
+
+      it('asks too when the date of a waiting drop is moved, then put back', async () => {
+        await open(waiting())
+        await field('Jour').setValue('2026-12-20')
+        await add(11)
+        await reply('Ajouter quand même')
+        await field('Jour').setValue('2026-12-07')
+        await save()
+        expect(asks()).toContain(RELEASES)
+      })
+
+      it('asks nothing when the drop had something to bring out: it is out already', async () => {
+        await open()
+        await field('Nom').setValue('Autre')
+        pass()
+        api[`PUT /admin/drops/${DROP_ID}`] = refuse({ reason: 'out' })
+        await save()
+        expect(asks()).toBeNull()
+        expect(sent()).toHaveLength(1)
+      })
+
+      it('says it in the list of hoodies', async () => {
+        await open(dropDetail({ hoodies: [draft(1)] }))
+        expect(warnings()).toEqual(["Aucun hoodie n'est en ligne : le drop ne sortira pas."])
+        pass()
+        document.dispatchEvent(new Event('visibilitychange'))
+        await flushPromises()
+        expect(warnings()).toEqual(["L'heure est passée, mais aucun hoodie n'est en ligne. Mets-en un en ligne, ou choisis une autre date."])
+      })
+    })
+
     it('asks before removing a ready hoodie, not a draft', async () => {
       await open()
       await button('Retirer Hoodie 3').trigger('click')
@@ -426,7 +485,117 @@ describe('DropView', () => {
     })
 
     describe('and the drop came out', () => {
-      const released = () => out({ releaseAt: '2026-12-18T17:00:00.000Z', outAt: '2026-12-18T17:00:00.000Z', hoodies: [onSale(1), onSale(2), draft(3)] })
+      const RELEASE = '2026-12-18T17:00:00.000Z'
+      const released = () => out({ releaseAt: RELEASE, outAt: RELEASE, hoodies: [onSale(1), onSale(2), draft(3)] })
+      const OUT = 'Le drop est sorti pendant ce temps. Vérifie tes changements, puis enregistre à nouveau.'
+      const PUT_BACK = 'Remis dans la liste : sans drop, il resterait en vente. Pour le cacher, mets-le en brouillon sur sa page.'
+
+      it('puts back a ready hoodie that was removed: it would stay on sale, not become a draft', async () => {
+        await open()
+        await field('Nom').setValue('Nouveau nom')
+        await button('Retirer Hoodie 1').trigger('click')
+        await reply('Retirer')
+        stored = released()
+        api[put] = refuse({ reason: 'out' })
+        await save()
+        expect(notice()).toBe(OUT)
+        expect(names()).toEqual(['Hoodie 1', 'Hoodie 2', 'Hoodie 3'])
+        expect(row(1).text()).toContain(PUT_BACK)
+        expect(row(2).text()).not.toContain(PUT_BACK)
+        api[put] = saved
+        await save()
+        expect(sent().at(-1)).toMatchObject({ out: true, name: 'Nouveau nom', productIds: [1, 2, 3].map(uuid) })
+        expect(notice()).toBe('Modifications enregistrées.')
+        expect(row(1).text()).not.toContain(PUT_BACK)
+      })
+
+      describe('after a save whose answer was lost', () => {
+        /** Like the API: what the page believes about the release must be true */
+        const strict = (body: Body) => (body.out === (stored.outAt !== null) ? saved(body) : json(409, { reason: 'out' }))
+        const losesAnswer = (body: Body) => {
+          strict(body)
+          throw new TypeError('Failed to fetch')
+        }
+        /** It is 18:01: the drop came out with what it had */
+        const comesOut = () => {
+          vi.setSystemTime(new Date('2026-12-18T17:01:00Z'))
+          const online = (one: ProductListItem) => (one.status === 'draft' ? one : { ...one, status: 'live' as const })
+          stored = { ...stored, status: 'live', outAt: stored.releaseAt, hoodies: stored.hoodies.map(online) }
+        }
+        async function loseAnswer() {
+          vi.setSystemTime(new Date('2026-12-18T16:50:00Z'))
+          api[put] = losesAnswer
+          await save()
+          expect(notice()).toContain("L'enregistrement a échoué.")
+          api[put] = strict
+        }
+
+        it('never leaves a hoodie on sale that was promised a draft', async () => {
+          await open()
+          await field('Nom').setValue('Premier essai')
+          await loseAnswer()
+          await button('Retirer Hoodie 1').trigger('click')
+          await reply('Retirer')
+          comesOut()
+          await save()
+          expect(sent()).toHaveLength(1)
+          expect(notice()).toBe(OUT)
+          expect(row(1).text()).toContain(PUT_BACK)
+          // Back as it was: there is nothing left to send, and the note was read
+          await save()
+          expect(sent()).toHaveLength(1)
+          expect(notice()).toBe('Modifications enregistrées.')
+          expect(row(1).text()).not.toContain(PUT_BACK)
+        })
+
+        it('never says that a postponed date is saved when the drop is out', async () => {
+          await open()
+          await field('Nom').setValue('Premier essai')
+          await loseAnswer()
+          await field('Heure, en Tunisie').setValue('20:00')
+          comesOut()
+          await save()
+          expect(sent()).toHaveLength(1)
+          expect(notice()).toBe(OUT)
+          expect([field('Heure, en Tunisie').element.value, field('Heure, en Tunisie').element.disabled]).toEqual(['18:00', true])
+        })
+
+        it('finds out that its date was saved before saying that it has passed', async () => {
+          await open(dropDetail({ releaseAt: null, status: 'undated' }))
+          await field('Jour').setValue('2026-12-18')
+          await loseAnswer()
+          comesOut()
+          await save()
+          expect(sent()).toHaveLength(1)
+          // Nothing was typed since: what was sent is what is saved
+          expect(notice()).toBe('Modifications enregistrées.')
+          expect(wrapper.get('.head .status').text()).toBe('En cours')
+        })
+
+        it('looks again too when the lost save arrives very late', async () => {
+          await open()
+          await field('Nom').setValue('Premier essai')
+          vi.setSystemTime(new Date('2026-12-18T16:50:00Z'))
+          let late!: Body
+          api[put] = (body) => {
+            late = body
+            throw new TypeError('Failed to fetch')
+          }
+          await save()
+          await button('Retirer Hoodie 1').trigger('click')
+          await reply('Retirer')
+          // The page reads the drop and doesn't find its save; then that one arrives, the drop comes out, and the second try is refused
+          api[put] = () => {
+            strict(late)
+            comesOut()
+            return json(409, { reason: 'changed' })
+          }
+          await save()
+          expect(sent()).toHaveLength(2)
+          expect(notice()).toBe(OUT)
+          expect(row(1).text()).toContain(PUT_BACK)
+        })
+      })
 
       it('says so once, keeps the changes except the date, then saves them', async () => {
         await open()

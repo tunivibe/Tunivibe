@@ -30,6 +30,10 @@ export interface DropForm {
   hoodies: ProductListItem[]
   /** The hoodies on sale that the person agreed to hide until the release */
   hides: string[]
+  /** The person agreed that this save brings the drop out, because its time has passed */
+  releases: boolean
+  /** The hoodies that were removed, then put back because the drop came out meanwhile */
+  putBack: string[]
 }
 
 /** How many of its hoodies the home page shows. */
@@ -41,7 +45,7 @@ const hasStock = (hoodie: ProductListItem) => hoodie.stock.some((entry) => entry
 const inForm = (form: DropForm, id: string) => form.hoodies.some((hoodie) => hoodie.id === id)
 
 export function newDropForm(id: string): DropForm {
-  return { id, name: '', introFr: '', introEn: '', day: '', hour: '', unreadable: false, announced: false, hoodies: [], hides: [] }
+  return { id, name: '', introFr: '', introEn: '', day: '', hour: '', unreadable: false, announced: false, hoodies: [], hides: [], releases: false, putBack: [] }
 }
 
 function dateOf({ releaseAt }: DropDetail): Pick<DropForm, 'day' | 'hour' | 'unreadable'> {
@@ -50,7 +54,7 @@ function dateOf({ releaseAt }: DropDetail): Pick<DropForm, 'day' | 'hour' | 'unr
 
 export function dropFormOf(detail: DropDetail): DropForm {
   const { id, name, introFr, introEn, announced, hoodies } = detail
-  return { id, name, introFr, introEn, ...dateOf(detail), announced, hoodies: [...hoodies], hides: [] }
+  return { id, name, introFr, introEn, ...dateOf(detail), announced, hoodies: [...hoodies], hides: [], releases: false, putBack: [] }
 }
 
 // ——— The date
@@ -64,9 +68,15 @@ function releaseOf({ day, hour, unreadable }: DropForm): string | null | undefin
 
 /** The first day comes with an hour. While a day is being typed it is empty for a moment: the hour stays. */
 export function chooseDay(form: DropForm, day: string, unreadable = false): void {
+  form.releases = false
   form.day = day
   if (day) form.hour ||= DEFAULT_HOUR
   else if (!unreadable) form.hour = ''
+}
+
+export function chooseHour(form: DropForm, hour: string): void {
+  form.releases = false
+  form.hour = hour
 }
 
 function dateError(form: DropForm, base: DropDetail | null, now: Date): string | undefined {
@@ -80,8 +90,15 @@ function dateError(form: DropForm, base: DropDetail | null, now: Date): string |
   return isNew && new Date(release) <= now ? 'Choisis une date à venir.' : undefined
 }
 
-/** Its time has passed with nothing online, and the date is still the same: it comes out with the first hoodie online. */
-export const isWaiting = (form: DropForm, base: DropDetail | null): boolean => base?.status === 'waiting' && releaseOf(form) === base.releaseAt
+/**
+ * Its time has passed with nothing online, and the date is still the same: it comes out with the
+ * first hoodie online. The time may also have passed since the page was opened; with something
+ * online it is then out already, and the API says so when saving.
+ */
+export function isWaiting(form: DropForm, base: DropDetail | null, now: Date): boolean {
+  if (!base?.releaseAt || base.outAt || releaseOf(form) !== base.releaseAt) return false
+  return base.status === 'waiting' || (new Date(base.releaseAt) <= now && !base.hoodies.some(isOnline))
+}
 
 /** The date in words, under its fields. */
 export function releaseSentence(form: DropForm, base: DropDetail | null, others: DropListItem[], now: Date): string {
@@ -123,6 +140,7 @@ export function addHoodies(form: DropForm, hoodies: ProductListItem[], hides: st
 export function removeHoodie(form: DropForm, id: string): void {
   form.hoodies = form.hoodies.filter((hoodie) => hoodie.id !== id)
   form.hides = form.hides.filter((one) => one !== id)
+  form.putBack = form.putBack.filter((one) => one !== id)
 }
 
 export function moveHoodie(form: DropForm, from: number, to: number): void {
@@ -140,12 +158,12 @@ export function rowStatus(hoodie: ProductListItem, isOut: boolean): ShownStatus 
 }
 
 /** What the release would miss. Nothing without a date, nor once the drop is out. */
-export function warningsOf(form: DropForm, base: DropDetail | null): string[] {
+export function warningsOf(form: DropForm, base: DropDetail | null, now: Date): string[] {
   if (base?.outAt || releaseOf(form) === null) return []
   const ready = form.hoodies.filter(isOnline)
   if (ready.length === 0) {
     return [
-      isWaiting(form, base)
+      isWaiting(form, base, now)
         ? "L'heure est passée, mais aucun hoodie n'est en ligne. Mets-en un en ligne, ou choisis une autre date."
         : "Aucun hoodie n'est en ligne : le drop ne sortira pas.",
     ]
@@ -168,6 +186,8 @@ export interface AddQuestion {
   confirm: string
   /** The hoodies this would hide */
   hides: string[]
+  /** It would bring the drop out */
+  releases?: true
 }
 
 /** Hoodies on sale that would disappear from the store until the release. */
@@ -181,15 +201,18 @@ export function questionToHide(hoodies: ProductListItem[]): AddQuestion {
   }
 }
 
+/** A drop whose time has passed comes out with the first save that gives it a hoodie online, and that can't be undone. */
+export function questionToRelease(form: DropForm, base: DropDetail | null, others: DropListItem[], now: Date, hoodies = form.hoodies): AddQuestion | null {
+  if (!isWaiting(form, base, now) || form.releases || !hoodies.some(isOnline)) return null
+  const name = form.name.trim() || base!.name
+  const ends = shownNow(form.id, others)
+  return { title: `${name} sortira dès l'enregistrement${ends ? `, et ${ends} se terminera` : ''}.`, confirm: 'Sortir maintenant', hides: [], releases: true }
+}
+
 /** What to ask before adding these, if anything. */
-export function questionToAdd(form: DropForm, base: DropDetail | null, hoodies: ProductListItem[], others: DropListItem[]): AddQuestion | null {
+export function questionToAdd(form: DropForm, base: DropDetail | null, hoodies: ProductListItem[], others: DropListItem[], now: Date): AddQuestion | null {
   if (base?.outAt) return null
-  if (isWaiting(form, base)) {
-    if (!hoodies.some(isOnline) || form.hoodies.some(isOnline)) return null
-    const name = form.name.trim() || base!.name
-    const ends = shownNow(form.id, others)
-    return { title: `${name} sortira dès l'enregistrement${ends ? `, et ${ends} se terminera` : ''}.`, confirm: 'Sortir maintenant', hides: [] }
-  }
+  if (isWaiting(form, base, now)) return questionToRelease(form, base, others, now, hoodies)
   const sold = hoodies.filter(isOnSale)
   return sold.length > 0 ? questionToHide(sold) : null
 }
@@ -246,14 +269,29 @@ export function dropBodyOf(form: DropForm, base: DropDetail | null, saveId: stri
 /** The page's hoodies, as the API now shows them. */
 const refreshed = (form: DropForm, { hoodies }: DropDetail) => form.hoodies.map((hoodie) => hoodies.find((one) => one.id === hoodie.id) ?? hoodie)
 
+/** Whether the drop came out since the page last read it: the changes made before that no longer mean the same. */
+export const hasComeOut = (before: DropDetail | null, found: DropDetail): boolean => found.outAt !== null && !before?.outAt
+
 /** Goes on from the saved drop, with whatever was typed since it was sent. */
-export function afterDropSave(form: DropForm, sent: DropForm, detail: DropDetail): { form: DropForm; base: DropDetail } {
+export function afterDropSave(form: DropForm, sent: DropForm, detail: DropDetail, before: DropDetail | null): { form: DropForm; base: DropDetail } {
   if (JSON.stringify(form) === JSON.stringify(sent)) return { form: dropFormOf(detail), base: detail }
   const hides = form.hides.filter((id) => !detail.hoodies.some((hoodie) => hoodie.id === id))
-  return { form: { ...form, ...(detail.outAt ? dateOf(detail) : {}), hoodies: refreshed(form, detail), hides }, base: detail }
+  if (hasComeOut(before, detail)) return { form: { ...afterRelease(form, detail), hides }, base: detail }
+  return { form: { ...form, ...(detail.outAt ? dateOf(detail) : {}), hoodies: refreshed(form, detail), hides, putBack: [] }, base: detail }
 }
 
-/** The drop came out while the page was open: everything typed stays, except what can't change any more. */
+/**
+ * The drop came out while the page was open. Everything typed stays, except what can't be done
+ * any more: the date is the one of the release, and the hoodies online that were removed come
+ * back where they were. Removing them was going to make them drafts; now it would leave them on sale.
+ */
 export function afterRelease(form: DropForm, found: DropDetail): DropForm {
-  return { ...form, ...dateOf(found), announced: found.announced, hoodies: refreshed(form, found) }
+  const hoodies = refreshed(form, found)
+  const putBack: string[] = []
+  for (const [place, hoodie] of found.hoodies.entries()) {
+    if (!isOnline(hoodie) || inForm(form, hoodie.id)) continue
+    hoodies.splice(place, 0, hoodie)
+    putBack.push(hoodie.id)
+  }
+  return { ...form, ...dateOf(found), announced: found.announced, hoodies, putBack, releases: false }
 }

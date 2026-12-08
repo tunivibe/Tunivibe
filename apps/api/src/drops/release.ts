@@ -36,6 +36,12 @@ export function outSince(drop: DropMoments, now: Date): Date | null {
   return drop.releaseAt && drop.releaseAt <= now && drop._count.products > 0 ? drop.releaseAt : null;
 }
 
+/** When customers could first see a hoodie. Until something in its drop is saved, the release isn't written down on it. */
+export function firstSeen(hoodie: { status: string; firstLiveAt: Date | null; drop: DropMoments | null }, now: Date): Date | null {
+  if (hoodie.firstLiveAt || hoodie.status !== 'live' || !hoodie.drop) return hoodie.firstLiveAt;
+  return outSince(hoodie.drop, now);
+}
+
 /** "planned" also without a date; "waiting" when its time has passed with nothing online. */
 export function stateOf(drop: DropMoments, now: Date): ProductDropState {
   if (outSince(drop, now)) return 'out';

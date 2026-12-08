@@ -177,6 +177,18 @@ describe('Hoodies: reading and deleting (e2e)', () => {
       expect((await list({ drop: later })).items[0]!.drop).toMatchObject({ name: 'Drop 003', state: 'planned' });
     });
 
+    it('has been online since the release, even if nobody touched the drop since', async () => {
+      const [sold, older, draft, ready] = [
+        await hoodie('en vente'), await hoodie('déjà en vente avant', { firstLiveAt: minutes(-500) }), await hoodie('brouillon', { status: 'draft' }), await hoodie('prêt'),
+      ];
+      await makeDrop(t.prisma, { releaseAt: minutes(-60), hoodies: [sold, older, draft] });
+      await makeDrop(t.prisma, { releaseAt: minutes(60), hoodies: [ready] });
+      const since = async (id: string) => (await t.agent.get(`${url}/${id}`).expect(200)).body.firstLiveAt;
+      expect(await since(sold)).toBe(minutes(-60).toISOString());
+      expect(await since(older)).toBe(minutes(-500).toISOString());
+      expect([await since(draft), await since(ready)]).toEqual([null, null]);
+    });
+
     it('leaves a drop that came out remembered as out when its last hoodie online is deleted', async () => {
       const last = await hoodie('Le dernier');
       const id = await makeDrop(t.prisma, { releaseAt: minutes(-60), hoodies: [last] });

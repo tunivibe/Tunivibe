@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { toColourRef } from '../colours/colours.service.js';
 import { RunAgain, runSave, type Tx } from '../common/saving.js';
 import { searchable } from '../common/text.js';
-import { isNotOut, lockDrop, noteReleaseBefore, onSale, stateOf, withOnline } from '../drops/release.js';
+import { firstSeen, isNotOut, lockDrop, noteReleaseBefore, onSale, stateOf, withOnline } from '../drops/release.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -131,12 +131,13 @@ export class ProductsService {
   }
 
   toDetail(product: WholeProduct): ProductDetail {
+    const now = new Date();
     const { id, name, slug, priceMillimes, audience, status, line, lineSource, summary, description, fit, care, version, recentSaveIds } = product;
     return {
       id, name, slug, priceMillimes, audience, status, line, lineSource, summary, description, fit, care, version, recentSaveIds,
       sizes: SIZES.filter((size) => product.sizes.includes(size)),
-      firstLiveAt: product.firstLiveAt?.toISOString() ?? null,
-      drop: dropRef(product.drop, new Date()),
+      firstLiveAt: firstSeen(product, now)?.toISOString() ?? null,
+      drop: dropRef(product.drop, now),
       colours: product.colours.map((entry) => ({
         colour: toColourRef(entry.colour),
         photos: entry.photos.map((photo) => this.photos.toDto(photo)),

@@ -5,6 +5,7 @@ import {
   afterDropSave,
   afterRelease,
   chooseDay,
+  chooseHour,
   dropBodyOf,
   dropErrorsOf,
   dropFormOf,
@@ -15,6 +16,7 @@ import {
   onHome,
   questionToAdd,
   questionToHide,
+  questionToRelease,
   questionToRemove,
   releaseSentence,
   removeHoodie,
@@ -63,7 +65,7 @@ describe('the state of the drop form', () => {
 
   it('starts empty, and unchanged', () => {
     const fresh = newDropForm(ID)
-    expect(fresh).toEqual({ id: ID, name: '', introFr: '', introEn: '', day: '', hour: '', unreadable: false, announced: false, hoodies: [], hides: [] })
+    expect(fresh).toEqual({ id: ID, name: '', introFr: '', introEn: '', day: '', hour: '', unreadable: false, announced: false, hoodies: [], hides: [], releases: false, putBack: [] })
     expect(isDropChanged(fresh, null)).toBe(false)
     fresh.name = 'Drop 003'
     expect(isDropChanged(fresh, null)).toBe(true)
@@ -189,31 +191,31 @@ describe('the state of the drop form', () => {
     })
 
     it('warn before a release that would miss some of them', () => {
-      expect(warningsOf(withHoodies(hoodie(1), hoodie(2)), base)).toEqual([])
-      expect(warningsOf(withHoodies(hoodie(1), draft(2)), base)).toEqual(['1 hoodie est encore en brouillon : il ne sortira pas avec le drop.'])
-      expect(warningsOf(withHoodies(hoodie(1), draft(2), draft(3)), base)).toEqual(['2 hoodies sont encore en brouillon : ils ne sortiront pas avec le drop.'])
-      expect(warningsOf(withHoodies(hoodie(1), empty(2)), base)).toEqual(["1 hoodie n'a pas de stock : il sortira épuisé."])
-      expect(warningsOf(withHoodies(draft(1), empty(2), empty(3)), base)).toEqual([
+      expect(warningsOf(withHoodies(hoodie(1), hoodie(2)), base, NOW)).toEqual([])
+      expect(warningsOf(withHoodies(hoodie(1), draft(2)), base, NOW)).toEqual(['1 hoodie est encore en brouillon : il ne sortira pas avec le drop.'])
+      expect(warningsOf(withHoodies(hoodie(1), draft(2), draft(3)), base, NOW)).toEqual(['2 hoodies sont encore en brouillon : ils ne sortiront pas avec le drop.'])
+      expect(warningsOf(withHoodies(hoodie(1), empty(2)), base, NOW)).toEqual(["1 hoodie n'a pas de stock : il sortira épuisé."])
+      expect(warningsOf(withHoodies(draft(1), empty(2), empty(3)), base, NOW)).toEqual([
         '1 hoodie est encore en brouillon : il ne sortira pas avec le drop.',
         "2 hoodies n'ont pas de stock : ils sortiront épuisés.",
       ])
-      for (const none of [withHoodies(draft(1)), withHoodies()]) expect(warningsOf(none, base)).toEqual(["Aucun hoodie n'est en ligne : le drop ne sortira pas."])
+      for (const none of [withHoodies(draft(1)), withHoodies()]) expect(warningsOf(none, base, NOW)).toEqual(["Aucun hoodie n'est en ligne : le drop ne sortira pas."])
     })
 
     it('warn about nothing without a date, nor once out', () => {
-      expect(warningsOf({ ...withHoodies(draft(1)), day: '', hour: '' }, base)).toEqual([])
-      expect(warningsOf(withHoodies(draft(1)), out())).toEqual([])
+      expect(warningsOf({ ...withHoodies(draft(1)), day: '', hour: '' }, base, NOW)).toEqual([])
+      expect(warningsOf(withHoodies(draft(1)), out(), NOW)).toEqual([])
     })
 
     it('say when the time has passed with nothing online', () => {
       const late = waiting()
       const lateForm = dropFormOf(late)
       const passed = "L'heure est passée, mais aucun hoodie n'est en ligne. Mets-en un en ligne, ou choisis une autre date."
-      expect(isWaiting(lateForm, late)).toBe(true)
-      expect(warningsOf(lateForm, late)).toEqual([passed])
+      expect(isWaiting(lateForm, late, NOW)).toBe(true)
+      expect(warningsOf(lateForm, late, NOW)).toEqual([passed])
       lateForm.day = '2026-12-20'
-      expect(isWaiting(lateForm, late)).toBe(false)
-      expect(warningsOf(lateForm, late)).toEqual(["Aucun hoodie n'est en ligne : le drop ne sortira pas."])
+      expect(isWaiting(lateForm, late, NOW)).toBe(false)
+      expect(warningsOf(lateForm, late, NOW)).toEqual(["Aucun hoodie n'est en ligne : le drop ne sortira pas."])
     })
   })
 
@@ -221,34 +223,58 @@ describe('the state of the drop form', () => {
     const hide = { text: "Il sera caché jusqu'à la sortie du drop.", confirm: 'Ajouter quand même' }
 
     it('asks before hiding what is on sale', () => {
-      expect(questionToAdd(form, base, [hoodie(3), draft(4)], [])).toBeNull()
-      expect(questionToAdd(form, base, [onSale(3), draft(4)], [])).toEqual({ title: 'Hoodie 3 est en vente.', ...hide, hides: [uuid(3)] })
+      expect(questionToAdd(form, base, [hoodie(3), draft(4)], [], NOW)).toBeNull()
+      expect(questionToAdd(form, base, [onSale(3), draft(4)], [], NOW)).toEqual({ title: 'Hoodie 3 est en vente.', ...hide, hides: [uuid(3)] })
       const soldOut = hoodie(5, { status: 'soldOut', stock: noStock })
       const many = { title: '2 hoodies sont en vente.', text: "Ils seront cachés jusqu'à la sortie du drop.", confirm: 'Ajouter quand même', hides: [uuid(3), uuid(5)] }
-      expect(questionToAdd(form, base, [onSale(3), soldOut], [])).toEqual(many)
+      expect(questionToAdd(form, base, [onSale(3), soldOut], [], NOW)).toEqual(many)
       expect(questionToHide([onSale(3), soldOut])).toEqual(many)
-      expect(questionToAdd(newDropForm(ID), null, [onSale(3)], [])).toMatchObject({ hides: [uuid(3)] })
+      expect(questionToAdd(newDropForm(ID), null, [onSale(3)], [], NOW)).toMatchObject({ hides: [uuid(3)] })
     })
 
     it('asks nothing once the drop is out', () => {
       const sorti = out()
-      expect(questionToAdd(dropFormOf(sorti), sorti, [onSale(3)], [])).toBeNull()
+      expect(questionToAdd(dropFormOf(sorti), sorti, [onSale(3)], [], NOW)).toBeNull()
     })
 
     it('asks before bringing out a drop whose time has passed', () => {
       const late = waiting()
       const lateForm = dropFormOf(late)
-      expect(questionToAdd(lateForm, late, [onSale(3)], [other()])).toEqual({
-        title: "Drop 002 sortira dès l'enregistrement, et Drop 001 se terminera.", confirm: 'Sortir maintenant', hides: [],
+      expect(questionToAdd(lateForm, late, [onSale(3)], [other()], NOW)).toEqual({
+        title: "Drop 002 sortira dès l'enregistrement, et Drop 001 se terminera.", confirm: 'Sortir maintenant', hides: [], releases: true,
       })
-      expect(questionToAdd(lateForm, late, [onSale(3)], [])).toMatchObject({ title: "Drop 002 sortira dès l'enregistrement." })
-      expect(questionToAdd(lateForm, late, [draft(3)], [other()])).toBeNull()
+      expect(questionToAdd(lateForm, late, [onSale(3)], [], NOW)).toMatchObject({ title: "Drop 002 sortira dès l'enregistrement." })
+      expect(questionToAdd(lateForm, late, [draft(3)], [other()], NOW)).toBeNull()
       // Agreed already
       addHoodies(lateForm, [onSale(3)])
-      expect(questionToAdd(lateForm, late, [onSale(4)], [other()])).toBeNull()
+      lateForm.releases = true
+      expect(questionToAdd(lateForm, late, [onSale(4)], [other()], NOW)).toBeNull()
       // With a new date, it no longer comes out at once: the hoodie would be hidden
       lateForm.day = '2026-12-20'
-      expect(questionToAdd(lateForm, late, [onSale(4)], [other()])).toMatchObject({ hides: [uuid(4)] })
+      expect(questionToAdd(lateForm, late, [onSale(4)], [other()], NOW)).toMatchObject({ hides: [uuid(4)] })
+    })
+
+    it('asks before the save that brings the drop out, unless that was agreed', () => {
+      const after = new Date('2026-12-18T17:05:00Z')
+      const release = { title: "Drop 002 sortira dès l'enregistrement, et Drop 001 se terminera.", confirm: 'Sortir maintenant', hides: [], releases: true }
+      const empty = detail({ hoodies: [draft(1)] })
+      const emptyForm = dropFormOf(empty)
+      addHoodies(emptyForm, [onSale(3)], [uuid(3)])
+      expect(questionToRelease(emptyForm, empty, [other()], NOW)).toBeNull()
+      expect(questionToRelease(emptyForm, empty, [other()], after)).toEqual(release)
+      emptyForm.releases = true
+      expect(questionToRelease(emptyForm, empty, [other()], after)).toBeNull()
+      // Another date is another decision
+      chooseHour(emptyForm, '19:00')
+      chooseHour(emptyForm, '18:00')
+      expect(questionToRelease(emptyForm, empty, [other()], after)).toEqual(release)
+      emptyForm.releases = true
+      chooseDay(emptyForm, '2026-12-18')
+      expect(emptyForm.releases).toBe(false)
+      // Nothing to bring out; or out already, with what it had
+      expect(questionToRelease(dropFormOf(empty), empty, [other()], after)).toBeNull()
+      expect(questionToRelease(form, base, [other()], after)).toBeNull()
+      expect(questionToRelease(dropFormOf(out()), out(), [other()], after)).toBeNull()
     })
 
     it('asks before removing a ready hoodie, but not a draft', () => {
@@ -262,7 +288,7 @@ describe('the state of the drop form', () => {
       expect(questionToRemove(form, base, onSale(3), [])).toBeNull()
       removeHoodie(form, uuid(1))
       const still = hoodie(1, { drop: { id: ID, name: 'Drop 002', releaseAt: RELEASE, state: 'planned' } })
-      expect(questionToAdd(form, base, [still], [])).toBeNull()
+      expect(questionToAdd(form, base, [still], [], NOW)).toBeNull()
     })
 
     it('asks before removing the last one online of the drop the store shows', () => {
@@ -293,7 +319,7 @@ describe('the state of the drop form', () => {
   describe('after saving', () => {
     it('goes on from the saved drop', () => {
       const saved = detail({ version: 5, hoodies: [hoodie(2), hoodie(1)] })
-      expect(afterDropSave(form, dropFormOf(base), saved)).toEqual({ form: dropFormOf(saved), base: saved })
+      expect(afterDropSave(form, dropFormOf(base), saved, base)).toEqual({ form: dropFormOf(saved), base: saved })
     })
 
     it('keeps what was typed while saving', () => {
@@ -301,7 +327,7 @@ describe('the state of the drop form', () => {
       const sent = JSON.parse(JSON.stringify(form)) as DropForm
       form.name = 'Tapé après'
       addHoodies(form, [onSale(4)], [uuid(4)])
-      const next = afterDropSave(form, sent, detail({ version: 5, hoodies: [hoodie(1), hoodie(2), hoodie(3)] }))
+      const next = afterDropSave(form, sent, detail({ version: 5, hoodies: [hoodie(1), hoodie(2), hoodie(3)] }), base)
       expect(next.form).toMatchObject({ name: 'Tapé après', introFr: 'La nuit.', hides: [uuid(4)] })
       expect(next.form.hoodies.map((one) => [one.id, one.status])).toEqual([[uuid(1), 'ready'], [uuid(2), 'ready'], [uuid(3), 'ready'], [uuid(4), 'live']])
       expect(next.base.version).toBe(5)
@@ -310,10 +336,31 @@ describe('the state of the drop form', () => {
 
     it('keeps everything but the date when the drop came out meanwhile', () => {
       form = { ...form, name: 'Autre nom', day: '2026-12-25', hour: '20:00', unreadable: true, announced: true, hoodies: [hoodie(2), draft(3)] }
-      const found = out({ hoodies: [onSale(1), onSale(2)] })
+      const found = out({ hoodies: [draft(1), onSale(2)] })
       const next = afterRelease(form, found)
       expect(next).toMatchObject({ name: 'Autre nom', day: '2026-12-04', hour: '18:00', unreadable: false, announced: false })
       expect(next.hoodies.map((one) => [one.id, one.status])).toEqual([[uuid(2), 'live'], [uuid(3), 'draft']])
+      expect(next.putBack).toEqual([])
+    })
+
+    it('puts back the ones that would stay on sale, where they were', () => {
+      const found = out({ hoodies: [onSale(1), draft(2), onSale(3), onSale(4)] })
+      const next = afterRelease({ ...form, hoodies: [hoodie(4), draft(5)] }, found)
+      expect(next.hoodies.map((one) => one.id)).toEqual([1, 4, 3, 5].map(uuid))
+      expect(next.putBack).toEqual([uuid(1), uuid(3)])
+      expect(isDropChanged(next, found)).toBe(true)
+      removeHoodie(next, uuid(1))
+      expect(next.putBack).toEqual([uuid(3)])
+    })
+
+    it('does the same when the save itself brought the drop out, but not once it was known', () => {
+      const late = waiting({ hoodies: [onSale(1), draft(2)] })
+      const lateForm = { ...dropFormOf(late), name: 'Tapé après', hour: '23:00', hoodies: [draft(2)] }
+      const found = out({ hoodies: [onSale(1), draft(2)] })
+      const released = afterDropSave(lateForm, dropFormOf(late), found, late).form
+      expect(released).toMatchObject({ name: 'Tapé après', hour: '18:00', putBack: [uuid(1)] })
+      const known = afterDropSave({ ...dropFormOf(found), hoodies: [draft(2)] }, dropFormOf(found), found, found).form
+      expect([known.hoodies.map((one) => one.id), known.putBack]).toEqual([[uuid(2)], []])
     })
   })
 })

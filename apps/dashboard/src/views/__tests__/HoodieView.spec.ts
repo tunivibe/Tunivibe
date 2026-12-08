@@ -166,6 +166,16 @@ describe('HoodieView', () => {
         expect(wrapper.text()).toContain('En ligne depuis le 6 décembre 2026.')
       })
 
+      it('no longer says "hidden" when the time of the drop passes while the page is open', async () => {
+        await openIn({ status: 'draft', drop })
+        await option('En ligne').setValue(true)
+        expect(note()).toBe("Caché jusqu'à la sortie du drop.")
+        vi.setSystemTime(new Date('2026-12-18T17:05:00Z'))
+        document.dispatchEvent(new Event('visibilitychange'))
+        await flushPromises()
+        expect(note()).toBe("L'heure de Drop 002 est passée : ce hoodie sera en vente dès l'enregistrement.")
+      })
+
       it('warns that going online brings out a drop whose time has passed', async () => {
         await openIn({ status: 'draft', drop: { ...drop, state: 'waiting' } })
         expect(block().text()).toContain("L'heure de Drop 002 est passée. Il sortira dès qu'un de ses hoodies sera en ligne.")
