@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
+import type { Component } from 'vue'
 import { sections, type SectionName } from '@/layout/sections'
 import { onSignedOut } from '@/lib/api'
 import { useSessionStore } from '@/stores/session'
@@ -19,6 +20,12 @@ export function safeNext(value: unknown): string {
   return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/commandes'
 }
 
+/** The sections that have their page; the others are still empty. */
+const views: Partial<Record<SectionName, () => Promise<Component>>> = {
+  hoodies: () => import('@/views/hoodies/HoodiesView.vue'),
+  drops: () => import('@/views/drops/DropsView.vue'),
+}
+
 export function createAppRouter(history: RouterHistory): Router {
   const router = createRouter({
     history,
@@ -27,7 +34,7 @@ export function createAppRouter(history: RouterHistory): Router {
       ...sections.map((section) => ({
         path: section.path,
         name: section.name,
-        component: section.name === 'hoodies' ? () => import('@/views/hoodies/HoodiesView.vue') : () => import('@/views/EmptySection.vue'),
+        component: views[section.name] ?? (() => import('@/views/EmptySection.vue')),
         meta: { title: section.label, section: section.name },
       })),
       {
@@ -41,6 +48,18 @@ export function createAppRouter(history: RouterHistory): Router {
         name: 'hoodie',
         component: () => import('@/views/hoodies/HoodieView.vue'),
         meta: { title: 'Hoodie', section: 'hoodies' },
+      },
+      {
+        path: '/drops/nouveau',
+        name: 'drop-nouveau',
+        component: () => import('@/views/EmptySection.vue'),
+        meta: { title: 'Nouveau drop', section: 'drops' },
+      },
+      {
+        path: '/drops/:id',
+        name: 'drop',
+        component: () => import('@/views/EmptySection.vue'),
+        meta: { title: 'Drop', section: 'drops' },
       },
       {
         path: '/connexion',

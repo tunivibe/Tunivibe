@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { formatPrice, type Audience, type ProductList, type ShownStatus } from '@tunivibe/schemas'
+import { formatPrice, type Audience, type DropListItem, type ProductList, type ShownStatus } from '@tunivibe/schemas'
 import { TvButton, TvIcon, TvTape } from '@tunivibe/ui'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import AppMessage from '@/components/AppMessage.vue'
-import { audienceLabels, listHoodies, type HoodieQuery } from '@/lib/hoodies'
+import { listDrops } from '@/lib/drops'
+import { audienceLabels, listHoodies, statusLabels, type HoodieQuery } from '@/lib/hoodies'
 import HoodieStatus from './HoodieStatus.vue'
 import StockBoxes from './StockBoxes.vue'
 
 const SEARCH_DELAY_MS = 300
 const audiences: Record<string, Audience> = { homme: 'men', femme: 'women', mixte: 'unisex' }
-const statuses: Record<string, ShownStatus> = { 'en-ligne': 'live', brouillon: 'draft', epuise: 'soldOut' }
+const statuses: Record<string, ShownStatus> = { 'en-ligne': 'live', pret: 'ready', brouillon: 'draft', epuise: 'soldOut' }
+const NO_DROP = 'sans'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,20 +20,27 @@ const router = useRouter()
 /** The search, the filters and the page live in the address, so going back finds the same list. */
 const textOf = (value: LocationQueryValue | LocationQueryValue[] | undefined) => (typeof value === 'string' ? value : '')
 const chosen = computed(() => {
-  const { recherche, pour, statut, page } = route.query
+  const { recherche, pour, drop, statut, page } = route.query
   return {
     recherche: textOf(recherche),
     pour: textOf(pour) in audiences ? textOf(pour) : '',
+    drop: textOf(drop) === NO_DROP || /^[0-9a-f-]{36}$/.test(textOf(drop)) ? textOf(drop) : '',
     statut: textOf(statut) in statuses ? textOf(statut) : '',
     page: /^[1-9]\d{0,5}$/.test(textOf(page)) ? Number(textOf(page)) : 1,
   }
 })
-const isFiltered = computed(() => Boolean(chosen.value.recherche || chosen.value.pour || chosen.value.statut))
+const isFiltered = computed(() => Boolean(chosen.value.recherche || chosen.value.pour || chosen.value.drop || chosen.value.statut))
 
 function show(change: Partial<typeof chosen.value>) {
-  const { recherche, pour, statut, page } = { ...chosen.value, page: 1, ...change }
+  const { recherche, pour, drop, statut, page } = { ...chosen.value, page: 1, ...change }
   void router.replace({
-    query: { ...(recherche && { recherche }), ...(pour && { pour }), ...(statut && { statut }), ...(page > 1 && { page: String(page) }) },
+    query: {
+      ...(recherche && { recherche }),
+      ...(pour && { pour }),
+      ...(drop && { drop }),
+      ...(statut && { statut }),
+      ...(page > 1 && { page: String(page) }),
+    },
   })
 }
 
@@ -61,7 +70,7 @@ watch(
 function clearSearch() {
   stopTyping()
   search.value = ''
-  show({ recherche: '', pour: '', statut: '' })
+  show({ recherche: '', pour: '', drop: '', statut: '' })
 }
 
 const list = ref<ProductList | null>(null)
@@ -70,8 +79,14 @@ let lastAsked = 0
 
 async function load() {
   const asked = ++lastAsked
-  const { recherche, pour, statut, page } = chosen.value
-  const query: HoodieQuery = { search: recherche, audience: audiences[pour], status: statuses[statut], page: page > 1 ? page : undefined }
+  const { recherche, pour, drop, statut, page } = chosen.value
+  const query: HoodieQuery = {
+    search: recherche,
+    audience: audiences[pour],
+    status: statuses[statut],
+    drop: drop === NO_DROP ? 'none' : drop,
+    page: page > 1 ? page : undefined,
+  }
   try {
     const found = await listHoodies(query)
     // An older, slower answer must not replace a newer one
@@ -83,6 +98,13 @@ async function load() {
   }
 }
 
+/** Only for the filter: without them, the list of hoodies still works. */
+const drops = ref<DropListItem[]>([])
+listDrops().then(
+  (found) => (drops.value = found),
+  () => undefined,
+)
+
 watch(
   () => JSON.stringify(chosen.value),
   () => void load(),
@@ -92,8 +114,8 @@ watch(
 
 <template>
   <div class="hoodies">
-    <header class="hoodies__top">
-      <h1 class="hoodies__title">Hoodies</h1>
+    <header class="list__top">
+      <h1 class="list__title">Hoodies</h1>
       <TvButton :as="RouterLink" to="/hoodies/nouveau" size="md">
         <TvIcon name="plus" :size="20" />
         Ajouter un hoodie
@@ -121,11 +143,14 @@ watch(
           <option value="">Homme, femme et mixte</option>
           <option v-for="(audience, word) in audiences" :key="word" :value="word">{{ audienceLabels[audience] }}</option>
         </select>
+        <select class="control control--drop" aria-label="Drop" :value="chosen.drop" @change="show({ drop: ($event.target as HTMLSelectElement).value })">
+          <option value="">Tous les drops</option>
+          <option :value="NO_DROP">Sans drop</option>
+          <option v-for="drop in drops" :key="drop.id" :value="drop.id">{{ drop.name }}</option>
+        </select>
         <select class="control" aria-label="Statut" :value="chosen.statut" @change="show({ statut: ($event.target as HTMLSelectElement).value })">
           <option value="">Tous les statuts</option>
-          <option value="en-ligne">En ligne</option>
-          <option value="brouillon">Brouillon</option>
-          <option value="epuise">Épuisé</option>
+          <option v-for="(status, word) in statuses" :key="word" :value="word">{{ statusLabels[status] }}</option>
         </select>
       </div>
 
@@ -140,6 +165,7 @@ watch(
             <tr>
               <th scope="col">Hoodie</th>
               <th scope="col">Pour</th>
+              <th scope="col">Drop</th>
               <th scope="col">Prix</th>
               <th scope="col">Stock par taille</th>
               <th scope="col">Statut</th>
@@ -161,6 +187,7 @@ watch(
                 </RouterLink>
               </td>
               <td class="table__audience muted">{{ audienceLabels[hoodie.audience] }}</td>
+              <td class="table__drop muted">{{ hoodie.drop?.name }}</td>
               <td class="table__price">{{ hoodie.priceMillimes === null ? '' : formatPrice(hoodie.priceMillimes) }}</td>
               <td class="table__stock"><StockBoxes :stock="hoodie.stock" /></td>
               <td class="table__status"><HoodieStatus :status="hoodie.status" /></td>
@@ -182,33 +209,13 @@ watch(
   </div>
 </template>
 
+<style scoped src="@/components/list.css"></style>
+
 <style scoped>
-.hoodies__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  min-height: 44px;
-  margin-bottom: 24px;
-}
-
-.hoodies__title {
-  margin: 0;
-  font-size: var(--tv-size-page-title);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.muted,
-.legend {
-  color: var(--tv-text-muted);
-  font-size: 14px;
-}
-
 .legend {
   margin: 14px 0 0;
+  color: var(--tv-text-muted);
+  font-size: 14px;
 }
 
 .filters {
@@ -253,35 +260,13 @@ watch(
   opacity: 1;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+.control--drop {
+  max-width: 240px;
 }
 
-.table th {
-  padding: 0 12px 10px;
-  border-bottom: 1px solid var(--tv-border);
-  color: var(--tv-text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--tv-divider);
-}
-
-.table th:first-child,
-.table td:first-child {
-  padding-left: 0;
-}
-
-.table th:last-child,
-.table td:last-child {
-  padding-right: 0;
-  text-align: right;
+.table__drop {
+  max-width: 180px;
+  overflow-wrap: anywhere;
 }
 
 .table__price {
@@ -325,47 +310,6 @@ watch(
   overflow-wrap: anywhere;
 }
 
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--tv-text-muted);
-  cursor: pointer;
-}
-
-.link:hover {
-  text-decoration-color: var(--tv-accent);
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 96px 24px;
-  border: 1px dashed var(--tv-border);
-  border-radius: var(--tv-radius);
-  text-align: center;
-}
-
-.empty__title {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.empty__text {
-  max-width: 44ch;
-  margin: 0;
-  color: var(--tv-text-muted);
-}
-
 .pages {
   display: flex;
   flex-wrap: wrap;
@@ -385,11 +329,19 @@ watch(
   pointer-events: none;
 }
 
+/* Where there is room, the four usual sizes stay on one line */
+@media (min-width: 1200px) {
+  .table__stock {
+    min-width: 240px;
+  }
+}
+
 /* On a phone: one card per hoodie, with its photo, name, status, line and stock */
 @media (max-width: 900px) {
   .control {
     flex: 1 1 140px;
     min-width: 0;
+    max-width: none;
     font-size: 16px;
   }
 
@@ -398,44 +350,22 @@ watch(
     max-width: none;
   }
 
-  .table,
-  .table tbody {
-    display: block;
-  }
-
-  .table thead,
   .table .table__audience,
-  .table .table__price,
-  .table .table__edit {
+  .table .table__price {
     display: none;
   }
 
-  .table tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 12px;
-    align-items: start;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--tv-divider);
+  .table .table__drop {
+    grid-column: 1 / -1;
+    max-width: none;
   }
 
-  .table td {
-    padding: 0;
-    border: 0;
-  }
-
-  .table .table__status {
-    grid-row: 1;
-    grid-column: 2;
-    padding-top: 4px;
+  .table .table__drop:empty {
+    display: none;
   }
 
   .table .table__stock {
     grid-column: 1 / -1;
-  }
-
-  .empty {
-    padding: 56px 16px;
   }
 }
 </style>

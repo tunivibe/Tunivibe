@@ -13,6 +13,17 @@ export class ApiError extends Error {
   }
 }
 
+/** How long a page waits for a save, or for what it saves, before giving up. */
+export const SAVE_TIMEOUT_MS = 30_000
+
+/** The reason the API gives with a refusal, if it gives one. */
+export const reasonOf = (error: unknown): unknown =>
+  error instanceof ApiError && typeof error.body === 'object' && error.body !== null && 'reason' in error.body ? error.body.reason : undefined
+
+/** What a save was refused for because something changed meanwhile (409 with a reason), or null for any other failure. */
+export const refusalOf = <T extends { reason: string }>(error: unknown): T | null =>
+  error instanceof ApiError && error.status === 409 && reasonOf(error) ? (error.body as T) : null
+
 const apiBase = () => import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api'
 
 /** Calls that must never trigger a renewal: they are the sign-in itself. */

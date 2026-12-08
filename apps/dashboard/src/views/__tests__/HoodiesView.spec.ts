@@ -17,12 +17,19 @@ const item = (overrides: Partial<ProductListItem> = {}): ProductListItem => ({
 })
 const listOf = (items: ProductListItem[], rest: Partial<ProductList> = {}): ProductList => ({ items, total: items.length, page: 1, pages: 1, ...rest })
 
+const DROP = '00000000-0000-4000-8000-000000000002'
+const OTHER = '00000000-0000-4000-8000-000000000001'
+
 describe('HoodiesView', () => {
   let answer: (query: URLSearchParams) => Response | Promise<Response>
-  const fetch = vi.fn<(url: string) => Promise<Response>>(async (url) => answer(new URL(url).searchParams))
-  const asked = () => fetch.mock.calls.map(([url]) => new URL(url).search)
+  let drops: () => Response
+  const isList = (url: string) => new URL(url).pathname.endsWith('/products')
+  const fetch = vi.fn<(url: string) => Promise<Response>>(async (url) => (isList(url) ? answer(new URL(url).searchParams) : drops()))
+  /** The lists of hoodies asked for */
+  const asked = () => fetch.mock.calls.filter(([url]) => isList(url)).map(([url]) => new URL(url).search)
 
   beforeEach(() => {
+    drops = () => json(200, [{ id: DROP, name: 'Drop 002' }, { id: OTHER, name: 'Drop 001' }])
     answer = () => json(200, listOf([item()]))
     fetch.mockClear()
     vi.stubGlobal('fetch', fetch)
@@ -80,7 +87,7 @@ describe('HoodiesView', () => {
     const { wrapper } = await open('/hoodies?recherche=ete&pour=femme&statut=epuise&page=3')
     expect(asked()).toEqual(['?search=ete&audience=women&status=soldOut&page=3'])
     expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('ete')
-    expect(wrapper.findAll('select').map((select) => (select.element as HTMLSelectElement).value)).toEqual(['femme', 'epuise'])
+    expect(wrapper.findAll('select').map((select) => (select.element as HTMLSelectElement).value)).toEqual(['femme', '', 'epuise'])
   })
 
   it('empties the search when the list is opened again from the menu', async () => {
@@ -101,7 +108,7 @@ describe('HoodiesView', () => {
   })
 
   it('ignores an unknown filter or page in the address', async () => {
-    await open('/hoodies?pour=chat&statut=x&page=-2')
+    await open('/hoodies?pour=chat&statut=x&page=-2&drop=1')
     expect(asked()).toEqual([''])
   })
 
@@ -110,6 +117,45 @@ describe('HoodiesView', () => {
     await wrapper.get('select[aria-label="Statut"]').setValue('brouillon')
     await vi.waitFor(() => expect(asked().at(-1)).toBe('?status=draft'))
     expect(router.currentRoute.value.query).toEqual({ statut: 'brouillon' })
+  })
+
+  describe('drops', () => {
+    it('shows the drop of each hoodie, and the ones that are ready', async () => {
+      const ref = { id: DROP, name: 'Drop 002', releaseAt: null, state: 'planned' } as const
+      answer = () => json(200, listOf([item({ status: 'ready', drop: ref }), item({ id: 'h2' })]))
+      const { wrapper } = await open()
+      const [first, second] = wrapper.findAll('tbody tr')
+      expect(first!.get('.table__drop').text()).toBe('Drop 002')
+      expect(first!.get('.status').text()).toBe('Prêt')
+      expect(second!.get('.table__drop').text()).toBe('')
+    })
+
+    it('filters by drop, and those without one', async () => {
+      const { wrapper, router } = await open('/hoodies?page=2')
+      const filter = wrapper.get<HTMLSelectElement>('select[aria-label="Drop"]')
+      await vi.waitFor(() => expect(filter.findAll('option').map((option) => option.text())).toEqual(['Tous les drops', 'Sans drop', 'Drop 002', 'Drop 001']))
+      await filter.setValue(DROP)
+      await vi.waitFor(() => expect(asked().at(-1)).toBe(`?drop=${DROP}`))
+      expect(router.currentRoute.value.query).toEqual({ drop: DROP })
+      await filter.setValue('sans')
+      await vi.waitFor(() => expect(asked().at(-1)).toBe('?drop=none'))
+      expect(router.currentRoute.value.query).toEqual({ drop: 'sans' })
+    })
+
+    it('opens with the drop and "ready" of its address', async () => {
+      const { wrapper } = await open(`/hoodies?drop=${DROP}&statut=pret`)
+      expect(asked()).toEqual([`?status=ready&drop=${DROP}`])
+      await vi.waitFor(() => expect(wrapper.get<HTMLSelectElement>('select[aria-label="Drop"]').element.value).toBe(DROP))
+      expect(wrapper.get<HTMLSelectElement>('select[aria-label="Statut"]').element.value).toBe('pret')
+    })
+
+    it('still lists the hoodies when the drops cannot be read', async () => {
+      drops = () => json(500)
+      const { wrapper } = await open()
+      expect(wrapper.text()).toContain('Nuit')
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(wrapper.findAll('select[aria-label="Drop"] option').map((option) => option.text())).toEqual(['Tous les drops', 'Sans drop'])
+    })
   })
 
   it('turns the pages', async () => {

@@ -2,11 +2,13 @@
 import { AUDIENCES, formatPrice, LIMITS, parsePrice, SIZES, type ColourRef, type SaveConflict, type ShownStatus, type Size } from '@tunivibe/schemas'
 import { TvButton, TvIcon, TvProductCard, TvTape } from '@tunivibe/ui'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppChoice from '@/components/AppChoice.vue'
 import AppField from '@/components/AppField.vue'
 import AppSwitch from '@/components/AppSwitch.vue'
 import AppTextArea from '@/components/AppTextArea.vue'
 import SavedPage from '@/components/SavedPage.vue'
+import { releaseWords } from '@/lib/drops'
 import {
   addColour,
   afterSave,
@@ -96,14 +98,25 @@ const notices = {
 // ——— What the page shows
 
 const title = computed(() => base.value?.name ?? 'Nouveau hoodie')
+const drop = computed(() => base.value?.drop ?? null)
 const shownStatus = computed<ShownStatus>(() => {
   if (!base.value || base.value.status === 'draft') return 'draft'
+  if (drop.value && drop.value.state !== 'out') return 'ready'
   return base.value.colours.some((entry) => Object.values(entry.stock).some((pieces) => pieces > 0)) ? 'live' : 'soldOut'
 })
 const onlineSince = computed(() => {
-  const date = base.value?.firstLiveAt
+  // Online before it joined its drop, a hoodie is hidden again until the release
+  const date = shownStatus.value === 'ready' ? null : base.value?.firstLiveAt
   return date ? new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Tunis' }) : ''
 })
+/** What the chosen status means for customers; a drop "En attente" comes out as soon as one of its hoodies is online. */
+const statusNote = computed(() => {
+  if (form.value.status === 'draft') return 'Un brouillon est caché des clients.'
+  if (drop.value?.state === 'planned') return "Caché jusqu'à la sortie du drop."
+  if (drop.value?.state === 'waiting') return `${drop.value.name} sortira dès l'enregistrement.`
+  return 'Les clients peuvent le voir.'
+})
+const releaseText = computed(() => (drop.value?.releaseAt ? releaseWords(drop.value.releaseAt, new Date()) : "sans date pour l'instant"))
 const cardPrice = computed(() => {
   const millimes = parsePrice(form.value.price)
   return millimes === null ? '' : formatPrice(millimes)
@@ -238,8 +251,17 @@ function typeStock(colourId: string, size: Size, typed: string) {
     <template #side>
       <section class="card">
         <AppChoice v-model="form.status" class="status-choice" legend="Statut" :options="statusOptions" stacked />
-        <p class="note">{{ form.status === 'live' ? 'Les clients peuvent le voir.' : 'Un brouillon est caché des clients.' }}</p>
+        <p class="note status-note">{{ statusNote }}</p>
         <p v-if="onlineSince" class="note">En ligne depuis le {{ onlineSince }}.</p>
+      </section>
+
+      <section class="card" aria-labelledby="hoodie-drop">
+        <h2 id="hoodie-drop" class="card__title">Drop</h2>
+        <p v-if="!drop" class="note">Aucun drop. Il est en vente dès qu'il est en ligne.</p>
+        <p v-else-if="drop.state === 'planned'" class="note">Sort avec <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>, {{ releaseText }}.</p>
+        <p v-else-if="drop.state === 'waiting'" class="note">L'heure de <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink> est passée. Il sortira dès qu'un de ses hoodies sera en ligne.</p>
+        <p v-else-if="shownStatus === 'draft'" class="note">Dans <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>, déjà sorti.</p>
+        <p v-else class="note">Sorti avec <RouterLink class="inline" :to="`/drops/${drop.id}`">{{ drop.name }}</RouterLink>.</p>
       </section>
 
       <section class="card" aria-labelledby="hoodie-carte">
@@ -264,6 +286,13 @@ function typeStock(colourId: string, size: Size, typed: string) {
 <style scoped src="@/components/page.css"></style>
 
 <style scoped>
+.inline {
+  color: var(--tv-text);
+  font-weight: 600;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
 .status-choice :deep(.field__label) {
   font-size: 17px;
 }

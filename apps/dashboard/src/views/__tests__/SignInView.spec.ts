@@ -5,8 +5,8 @@ import { signedOutPinia } from '@/test-utils/session'
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
-function stubApi(signIn: () => Response) {
-  const fetch = vi.fn<Fetch>(async (url) => (url.endsWith('/auth/sign-in') ? signIn() : json(401)))
+function stubApi(signIn: () => Response, others = () => json(401)) {
+  const fetch = vi.fn<Fetch>(async (url) => (url.endsWith('/auth/sign-in') ? signIn() : others()))
   vi.stubGlobal('fetch', fetch)
   return fetch
 }
@@ -49,7 +49,15 @@ describe('SignInView', () => {
   })
 
   it('opens the page asked for after signing in', async () => {
-    stubApi(() => json(200, { id: 'm1', name: 'Sadek', email: 'sadek@example.tn' }))
+    let isSignedIn = false
+    stubApi(
+      () => {
+        isSignedIn = true
+        return json(200, { id: 'm1', name: 'Sadek', email: 'sadek@example.tn' })
+      },
+      // The page it opens asks for its own list
+      () => (isSignedIn ? json(200, []) : json(401)),
+    )
     const { wrapper, router } = await mountAt('/connexion?suite=/drops', signedOutPinia())
     await fillAndSubmit(wrapper, 'sadek@example.tn', 'un mot de passe solide')
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/drops'))

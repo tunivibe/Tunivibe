@@ -123,6 +123,58 @@ describe('HoodieView', () => {
       expect(blockOf('Blanc').text()).toContain('Épuisé')
     })
 
+    describe('its drop', () => {
+      const drop = { id: uuid(50), name: 'Drop 002', releaseAt: '2026-12-18T17:00:00.000Z', state: 'planned' } as const
+      const openIn = async (overrides: Partial<ProductDetail>) => {
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T10:00:00Z') })
+        api[`GET /admin/products/${ID}`] = () => json(200, detail(overrides))
+        await open()
+      }
+      const block = () => wrapper.get('section[aria-labelledby="hoodie-drop"]')
+      const status = () => wrapper.get('.head .status').text()
+      const note = () => wrapper.get('.status-note').text()
+
+      it('says when there is none', async () => {
+        await openIn({ drop: null })
+        expect(block().text()).toContain("Aucun drop. Il est en vente dès qu'il est en ligne.")
+        expect(block().find('a').exists()).toBe(false)
+        expect(note()).toBe('Les clients peuvent le voir.')
+      })
+
+      it('is ready, and hidden, until the drop comes out', async () => {
+        await openIn({ drop })
+        expect(block().text()).toContain('Sort avec Drop 002, vendredi 18 décembre à 18:00.')
+        expect(block().get('a').attributes('href')).toBe(`/drops/${drop.id}`)
+        expect(status()).toBe('Prêt')
+        expect(note()).toBe("Caché jusqu'à la sortie du drop.")
+        // It was online before it joined the drop, but it isn't any more
+        expect(wrapper.text()).not.toContain('En ligne depuis')
+        await option('Brouillon').setValue(true)
+        expect(note()).toBe('Un brouillon est caché des clients.')
+      })
+
+      it('says when the drop has no date yet', async () => {
+        await openIn({ drop: { ...drop, releaseAt: null } })
+        expect(block().text()).toContain("Sort avec Drop 002, sans date pour l'instant.")
+      })
+
+      it('says when the drop is out', async () => {
+        await openIn({ drop: { ...drop, state: 'out' } })
+        expect(block().text()).toContain('Sorti avec Drop 002.')
+        expect(status()).toBe('En ligne')
+        expect(note()).toBe('Les clients peuvent le voir.')
+        expect(wrapper.text()).toContain('En ligne depuis le 6 décembre 2026.')
+      })
+
+      it('warns that going online brings out a drop whose time has passed', async () => {
+        await openIn({ status: 'draft', drop: { ...drop, state: 'waiting' } })
+        expect(block().text()).toContain("L'heure de Drop 002 est passée. Il sortira dès qu'un de ses hoodies sera en ligne.")
+        await option('En ligne').setValue(true)
+        expect(note()).toBe("Drop 002 sortira dès l'enregistrement.")
+        expect(puts()).toEqual([])
+      })
+    })
+
     it('says when the hoodie no longer exists', async () => {
       for (const path of [`/hoodies/${uuid(77)}`, '/hoodies/pas-un-id']) {
         await open(path)

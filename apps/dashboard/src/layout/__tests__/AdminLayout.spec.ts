@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, RouterView } from 'vue-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { createAppRouter } from '@/router'
 import { signedInPinia } from '@/test-utils/session'
@@ -20,6 +20,10 @@ async function mountAt(path: string) {
 }
 
 describe('AdminLayout', () => {
+  // The pages ask for their lists, which don't matter here: never answer
+  beforeEach(() => vi.stubGlobal('fetch', () => new Promise(() => {})))
+  afterEach(() => vi.unstubAllGlobals())
+
   it.each([
     ['/commandes', 'Commandes'],
     ['/hoodies', 'Hoodies'],
@@ -44,10 +48,8 @@ describe('AdminLayout', () => {
     const w = await mountAt('/commandes')
     await w.get('button[aria-controls="plus-panel"]').trigger('click')
     await w.findAll('#plus-panel a').find((a) => a.text() === 'Réglages')!.trigger('click')
-    await flushPromises()
-    await flushPromises()
+    await vi.waitFor(() => expect(w.get('main h1').text()).toBe('Réglages'))
     expect(document.activeElement).toBe(w.get('main').element)
-    expect(w.get('main h1').text()).toBe('Réglages')
     w.unmount()
   })
 })

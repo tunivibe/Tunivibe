@@ -11,7 +11,7 @@ import type {
   Size,
   UpdateProductInput,
 } from '@tunivibe/schemas'
-import { apiFetch, ApiError, withTimeout } from './api'
+import { apiFetch, reasonOf, refusalOf, SAVE_TIMEOUT_MS, withTimeout } from './api'
 
 /** The hoodies, as the dashboard asks the API for them (features/hoodies.md). */
 
@@ -23,10 +23,11 @@ export interface HoodieQuery {
   search?: string
   audience?: Audience
   status?: ShownStatus
+  /** The id of a drop, or `none` */
+  drop?: string
   page?: number
 }
 
-const SAVE_TIMEOUT_MS = 30_000
 /** 15 MB on a slow phone takes a while */
 const PHOTO_TIMEOUT_MS = 180_000
 
@@ -60,9 +61,6 @@ export function uploadPhoto(file: File, cancel?: AbortSignal): Promise<PhotoDto>
   return withTimeout(PHOTO_TIMEOUT_MS, (signal) => apiFetch('/admin/photos', { method: 'POST', body, signal }), cancel)
 }
 
-const reasonOf = (error: unknown): unknown =>
-  error instanceof ApiError && typeof error.body === 'object' && error.body !== null && 'reason' in error.body ? error.body.reason : undefined
-
 const photoMessages: Record<string, string> = {
   format: "Ce format n'est pas accepté. Envoie la photo en JPEG, PNG ou WebP.",
   tooLarge: 'Cette photo est trop lourde : 15 Mo et 50 mégapixels au maximum.',
@@ -76,6 +74,4 @@ export function photoError(error: unknown): string {
 }
 
 /** Why a save was refused because something changed meanwhile, or null for any other failure. */
-export function conflictOf(error: unknown): SaveConflict | null {
-  return error instanceof ApiError && error.status === 409 && reasonOf(error) ? (error.body as SaveConflict) : null
-}
+export const conflictOf = (error: unknown): SaveConflict | null => refusalOf<SaveConflict>(error)
