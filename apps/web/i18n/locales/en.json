@@ -74,6 +74,23 @@
       "men": "See men's hoodies",
       "women": "See women's hoodies",
       "pick": "Pick your side"
+    },
+    "film": {
+      "lead": "The",
+      "tail": "film",
+      "label": "The drop's film",
+      "pause": "Pause",
+      "play": "Play the film",
+      "sound": "Sound"
+    },
+    "street": {
+      "title": "Seen on the street",
+      "hand": "Tag us and you might end up here."
+    },
+    "near": {
+      "title": "Up close",
+      "hood": "The hood",
+      "fabric": "The fabric"
     }
   }
 }

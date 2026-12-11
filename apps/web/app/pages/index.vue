@@ -43,6 +43,9 @@ const hoodiesOnSale = computed(() => (home.value?.shown?.hoodies.length ?? 0) + 
       <HomeDrop v-if="home && hoodiesOnSale" :drop="home.shown" :latest="home.latest" />
       <HomeLines v-if="home" :lines="home.lines" />
       <HomeSides :sides="home?.sides ?? { men: null, women: null }" :media="homeMedia.sides" />
+      <HomeFilm :film="homeMedia.film" :shown-name="home?.shown?.name ?? null" />
+      <HomeStreet :photos="homeMedia.street" />
+      <HomeNear :media="homeMedia.near" :hoodie="home?.near ?? null" />
       <HomeFacts />
       <HomeStory :photo="homeMedia.story" />
     </div>

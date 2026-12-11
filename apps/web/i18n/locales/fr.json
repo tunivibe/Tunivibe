@@ -74,6 +74,23 @@
       "men": "Voir les hoodies homme",
       "women": "Voir les hoodies femme",
       "pick": "Choisis ton camp"
+    },
+    "film": {
+      "lead": "Le",
+      "tail": "film",
+      "label": "Le film du drop",
+      "pause": "Pause",
+      "play": "Lire le film",
+      "sound": "Son"
+    },
+    "street": {
+      "title": "Vu dans la rue",
+      "hand": "Tague-nous, tu finiras peut-être ici."
+    },
+    "near": {
+      "title": "De près",
+      "hood": "La capuche",
+      "fabric": "Le tissu"
     }
   }
 }
