@@ -1,3 +1,3 @@
 <template>
-  <PlaceholderPage :title="$t('page.newDrop')" />
+  <ShopPage door="drop" />
 </template>

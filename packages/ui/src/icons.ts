@@ -60,6 +60,7 @@ export const icons = {
     circle(9, 17, 2),
   ],
   more: [path('M5 12 H5.5'), path('M11.75 12 H12.25'), path('M18.5 12 H19')],
+  filter: [path('M4 7 H20'), path('M7 12 H17'), path('M10 17 H14')],
   external: [
     path('M14 4.75 H19.25 V10'),
     path('M19.25 4.75 L11 13'),

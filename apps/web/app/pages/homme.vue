@@ -1,3 +1,3 @@
 <template>
-  <PlaceholderPage :title="$t('page.men')" />
+  <ShopPage door="men" />
 </template>

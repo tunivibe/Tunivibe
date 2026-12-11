@@ -126,8 +126,10 @@ const colours = computed(() =>
   font-weight: 600;
 }
 
+/* The design's "New" tag, in the brand's burgundy (D-024) */
 .card__new {
-  color: var(--tv-text);
+  background: var(--tv-accent);
+  color: var(--tv-on-action);
 }
 
 .card__sizes {
