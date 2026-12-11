@@ -95,6 +95,8 @@ const beats = computed(() =>
   height: 290svh;
   background: var(--tv-black);
   color: var(--tv-on-action);
+  /* The keyboard's focus outline in bone on this dark ground */
+  --tv-focus: var(--tv-page);
 }
 
 .near__stage {

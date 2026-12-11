@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
 import { cameraAt, clamp, follow, mix, pinnedProgress, smooth } from '~/utils/scene'
 
 describe('the motion arithmetic', () => {
@@ -33,5 +35,45 @@ describe('the motion arithmetic', () => {
     expect(half.x).toBeCloseTo(0.45, 5)
     // It holds still near each point
     expect(cameraAt(path, 0.05)).toEqual(path[0])
+  })
+})
+
+describe('a section far from the screen', () => {
+  it('does no work while the page scrolls, and settles once when it leaves', async () => {
+    const observers: ((entries: { isIntersecting: boolean }[]) => void)[] = []
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { observers.push(callback) }
+      observe() {}
+      disconnect() {}
+    })
+    const frame = vi.fn(() => false)
+    const Section = defineComponent({
+      setup() {
+        const root = ref<HTMLElement | null>(null)
+        useScene(root, frame)
+        return () => h('section', { ref: root })
+      },
+    })
+    const wrapper = await mountSuspended(Section)
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+    window.dispatchEvent(new Event('scroll'))
+    await nextFrame()
+    expect(frame).not.toHaveBeenCalled()
+
+    observers[0]!([{ isIntersecting: true }])
+    await nextFrame()
+    window.dispatchEvent(new Event('scroll'))
+    await nextFrame()
+    const whileNear = frame.mock.calls.length
+    expect(whileNear).toBeGreaterThan(0)
+
+    observers[0]!([{ isIntersecting: false }]) // it leaves: one last frame to settle
+    await nextFrame()
+    window.dispatchEvent(new Event('scroll'))
+    await nextFrame()
+    expect(frame.mock.calls.length).toBe(whileNear + 1)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
   })
 })

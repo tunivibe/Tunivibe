@@ -23,6 +23,7 @@ The content of the pages: each feature replaces its placeholder page (`Placehold
 - The tab icon is `public/favicon.svg`; the dashboard has a copy of the same file.
 - The search and account icons of the design come with their features (Phases 4 and 2), not before.
 - **The band** (`DropBand.vue`) sits above the header on every page while a drop is announced, and the footer's first column then shows that drop (`FooterNextDrop.vue`). Both read one request (`useNextDrop`, `GET /api/store/next-drop`); without an answer there is simply no band. The time left counts from the API's clock (`useServerClock`), learned in the browser, never on the server. At zero the band says the drop is out, and `useState('drop-zero')` turns true for the home page.
+- **The phone menu opens where the header ends**, measured when it opens (the band may push the header down), and the band is `inert` while it is open.
 - **The header steps aside** on the way down past 80px (`useHeaderAway`), comes back on the way up or when something in it has the focus, and never while the phone menu is open. On the home page it is clear over the first screen (`is-over`): it knows the home page from the address, so the server and the browser draw the same header.
 - The header switches to its phone layout below 1080px: the French links need the room. Check a new menu link at that width in French.
 - Whether the phone menu is open is shared through `usePhoneMenuOpen()`, so the layout can make the page behind it `inert`.

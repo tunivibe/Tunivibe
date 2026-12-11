@@ -56,6 +56,13 @@ const NuxtLink = resolveComponent('NuxtLink')
   word-spacing: 0.1em;
 }
 
+.next-drop :deep(.tv-button) {
+  max-width: 100%;
+  /* A drop's name may be long: the button wraps rather than widen the page */
+  white-space: normal;
+  text-align: center;
+}
+
 @media (hover: hover) {
   .next-drop :deep(.tv-button--primary:hover) {
     background: var(--tv-text);

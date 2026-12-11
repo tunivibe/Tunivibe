@@ -225,6 +225,31 @@ describe('the release, on the home page', () => {
   })
 })
 
+describe('the release, when something goes wrong', () => {
+  const RELEASE = '2026-12-18T17:00:00.000Z'
+  const fakeAll = (now: string) => vi.useFakeTimers({ now: Date.parse(now), toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+  const named = (name: string, now: string): StoreHome => {
+    const home = homeWithDrop()
+    home.now = now
+    home.shown!.name = name
+    return home
+  }
+
+  it('keeps the drop on screen when a try fails, and tries again', async () => {
+    fakeAll('2026-12-18T16:59:58Z')
+    api.answers.set('/store/next-drop', [{ now: '2026-12-18T16:59:58.000Z', next: { name: 'Drop 002', introFr: '', introEn: '', releaseAt: RELEASE } }, { now: RELEASE, next: null }])
+    api.answers.set('/store/home', [named('Drop 001', '2026-12-18T16:59:58.000Z'), new Error('the phone is still reconnecting'), named('Drop 002', RELEASE)])
+    const home = await page()
+    await vi.advanceTimersByTimeAsync(3000) // zero, and the first try fails
+    expect(home.find('#drop').exists()).toBe(true)
+    expect(home.get('#drop h2').text()).toBe('Drop 001')
+    expect(home.get('section.top').text()).toContain('Voir le drop 001')
+    await vi.advanceTimersByTimeAsync(5000) // the second try
+    expect(home.get('#drop h2').text()).toBe('Drop 002')
+  })
+
+})
+
 describe("the page's description", () => {
   it('describes the page and shares the first hoodie', async () => {
     api.answers.set('/store/home', homeWithDrop())

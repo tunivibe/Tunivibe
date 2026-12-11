@@ -125,6 +125,23 @@ describe('the header', () => {
     expect(header.get('header').classes()).not.toContain('is-away')
   })
 
+  it('opens the phone menu below the header, wherever the band put it', async () => {
+    const header = await mountSuspended(SiteHeader, { route: '/fr/', attachTo: document.body })
+    const element = header.get('header').element
+    element.getBoundingClientRect = () => ({ top: 58, bottom: 119, left: 0, right: 375, width: 375, height: 61, x: 0, y: 58, toJSON: () => ({}) })
+    await header.get('button[aria-controls="phone-menu"]').trigger('click')
+    expect((header.get('#phone-menu').element as HTMLElement).style.top).toBe('119px')
+  })
+
+  it('opens the phone menu where the header ends once it is back, even while it slides in', async () => {
+    const header = await mountSuspended(SiteHeader, { route: '/fr/', attachTo: document.body })
+    const element = header.get('header').element as HTMLElement
+    element.style.transform = 'translateY(-30px)' // still sliding back from above
+    element.getBoundingClientRect = () => ({ top: 28, bottom: 89, left: 0, right: 375, width: 375, height: 61, x: 0, y: 28, toJSON: () => ({}) })
+    await header.get('button[aria-controls="phone-menu"]').trigger('click')
+    expect((header.get('#phone-menu').element as HTMLElement).style.top).toBe('119px')
+  })
+
   it('stays while the phone menu is open', async () => {
     const header = await mountSuspended(SiteHeader, { route: '/fr/', attachTo: document.body })
     await scroll(0)

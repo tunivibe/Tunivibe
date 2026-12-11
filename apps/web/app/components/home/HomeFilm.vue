@@ -295,6 +295,7 @@ useScene(root, ({ vh, stepMs }) => {
 }
 
 .film__controls {
+  --tv-focus: var(--tv-page);
   position: absolute;
   left: 0;
   right: 0;

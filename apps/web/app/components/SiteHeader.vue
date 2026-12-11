@@ -70,6 +70,17 @@ const menuOpen = usePhoneMenuOpen()
   background: transparent;
   border-bottom-color: transparent;
   color: var(--tv-on-action);
+  --tv-focus: var(--tv-page);
+}
+
+/* Over the first screen the languages are bone too, the other one a little softer */
+.site-header.is-over .site-header__language {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.site-header.is-over .site-header__language[aria-current='true'] {
+  opacity: 1;
 }
 
 /* On the way down the header steps aside, unless something in it has the focus (features/home.md) */

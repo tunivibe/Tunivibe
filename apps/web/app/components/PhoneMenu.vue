@@ -29,8 +29,17 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') void closeAndFocusButton()
 }
 
+/** The panel starts where the header ends, which the band above it may push down. */
+const panelTop = ref<string>()
+
 /** While open, Escape works anywhere and the page behind doesn't scroll. */
 watch(open, (isOpen) => {
+  const header = button.value?.closest('header')
+  if (isOpen && header) {
+    // Where the header ends once it is back: it may still be sliding in from above
+    const sliding = new DOMMatrixReadOnly(getComputedStyle(header).transform).m42
+    panelTop.value = `${header.getBoundingClientRect().bottom - sliding}px`
+  }
   if (isOpen) window.addEventListener('keydown', onKeydown)
   else window.removeEventListener('keydown', onKeydown)
   document.documentElement.style.overflow = isOpen ? 'hidden' : ''
@@ -64,7 +73,7 @@ onBeforeUnmount(() => {
       <TvIcon :name="open ? 'close' : 'menu'" />
     </button>
 
-    <div v-show="open" id="phone-menu" class="phone-menu__panel" @click="closeOnLink">
+    <div v-show="open" id="phone-menu" class="phone-menu__panel" :style="{ top: panelTop }" @click="closeOnLink">
       <nav class="phone-menu__links" :aria-label="t('header.menu')">
         <NuxtLink v-for="link in main" :key="link.name" class="phone-menu__link" :to="localePath(link.name)">
           {{ t(link.label) }}

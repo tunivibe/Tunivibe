@@ -112,6 +112,8 @@ function rest() {
   overflow: hidden;
   background: var(--tv-action);
   color: var(--tv-on-action);
+  /* The keyboard's focus outline in bone, seen on burgundy and on the photo */
+  --tv-focus: var(--tv-page);
   container-type: size;
   --sw: max(106cqw, 168cqh);
   --sh: calc(var(--sw) * 0.625);
@@ -243,8 +245,12 @@ function rest() {
 }
 
 .top__act :deep(.top__button) {
+  max-width: 100%;
   background: var(--tv-page);
   color: var(--tv-text);
+  /* A drop's name may be long: the button wraps rather than widen the page */
+  white-space: normal;
+  text-align: center;
 }
 
 .top__link {

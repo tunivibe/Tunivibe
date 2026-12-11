@@ -1,5 +1,5 @@
 import { mountSuspended as mount } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import HomeLines from '~/components/home/HomeLines.vue'
 import HomeSides from '~/components/home/HomeSides.vue'
 import { photo } from '../fixtures/home'
@@ -28,6 +28,18 @@ describe('the lines', () => {
     expect(section.get('.lines__says li').classes()).toContain('is-on')
     expect(section.text()).toContain('La rue')
     expect(section.findAll('a').find((a) => a.text() === 'Voir ce hoodie')?.attributes('href')).toBe('/fr/hoodie/une')
+  })
+
+  it('keeps working when a refresh brings fewer lines', async () => {
+    // With reduced motion the bars switch the line in place
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList)
+    const lines = await mountSuspended(HomeLines, { route: '/fr/', props: { lines: [line('Une'), line('Deux'), line('Trois')] } })
+    await lines.findAll('.lines__steps button')[2]!.trigger('click')
+    expect(lines.get('.lines__says li.is-on').text()).toContain('Trois')
+    await lines.setProps({ lines: [line('Seule')] })
+    expect(lines.get('.lines__says li.is-on').text()).toContain('Seule')
+    expect(lines.findAll('a').find((a) => a.text() === 'Voir ce hoodie')?.attributes('href')).toBe('/fr/hoodie/seule')
+    vi.restoreAllMocks()
   })
 
   it('shows one line without bars, not pinned', async () => {

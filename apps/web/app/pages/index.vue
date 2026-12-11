@@ -39,26 +39,31 @@ onBeforeUnmount(() => {
 // ——— At zero, the new drop is shown without reloading (features/home.md, "The band")
 const RETRIES_S = [0, 5, 15, 30, 60]
 let retries: ReturnType<typeof setTimeout>[] = []
-watch(zero, (reached) => {
-  if (!reached || import.meta.server) return
-  const before = home.value?.shown?.name ?? null
-  let settled = false
-  const settle = async () => {
-    settled = true
-    retries.forEach(clearTimeout)
-    // The band leaves, or announces the next drop
-    await refreshNext()
-  }
-  retries = RETRIES_S.map((seconds, index) =>
-    setTimeout(async () => {
-      if (settled) return
-      await refresh()
-      const changed = (home.value?.shown?.name ?? null) !== before
-      // The drop didn't come out after a minute (nothing online): the page stays as it was
-      if (changed || index === RETRIES_S.length - 1) await settle()
-    }, seconds * 1000),
-  )
-})
+// Also when the page opens after zero: the band reached it on another page
+watch(
+  zero,
+  (reached) => {
+    if (!reached || import.meta.server) return
+    const before = home.value?.shown?.name ?? null
+    let settled = false
+    const settle = async () => {
+      settled = true
+      retries.forEach(clearTimeout)
+      // The band leaves, or announces the next drop
+      await refreshNext()
+    }
+    retries = RETRIES_S.map((seconds, index) =>
+      setTimeout(async () => {
+        if (settled) return
+        await refresh()
+        const changed = (home.value?.shown?.name ?? null) !== before
+        // The drop didn't come out after a minute (nothing online): the page stays as it was
+        if (changed || index === RETRIES_S.length - 1) await settle()
+      }, seconds * 1000),
+    )
+  },
+  { immediate: true },
+)
 onBeforeUnmount(() => retries.forEach(clearTimeout))
 
 // ——— The page's description, and the picture shared with its link

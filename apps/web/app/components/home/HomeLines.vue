@@ -16,14 +16,24 @@ const NuxtLink = resolveComponent('NuxtLink')
 const shown = ref(0)
 const pinned = ref(false)
 const several = computed(() => props.lines.length > 1)
+// A refresh at the release may bring fewer lines than the one on screen
+const current = computed(() => Math.min(shown.value, Math.max(0, props.lines.length - 1)))
 /** A long line gets smaller, so the longest (80 characters) still fits a phone. */
 const fit = (text: string) => Math.min(1, Math.sqrt(30 / Math.max(1, text.length)))
 const srcset = (photo: PhotoDto) => `${photo.urls.small} 480w, ${photo.urls.medium} 960w, ${photo.urls.large} 1600w`
 
 const root = useTemplateRef<HTMLElement>('root')
-onMounted(() => {
+const pin = () => {
   pinned.value = several.value && !matchMedia('(prefers-reduced-motion: reduce)').matches
-})
+}
+onMounted(pin)
+watch(
+  () => props.lines.length,
+  () => {
+    shown.value = current.value
+    if (import.meta.client) pin()
+  },
+)
 useScene(root, () => {
   const section = root.value
   if (!section || !pinned.value) return false
@@ -48,7 +58,7 @@ function go(index: number) {
   <section v-if="lines.length" ref="root" :class="['lines', { 'is-pinned': pinned }]" :style="{ '--n': lines.length }" aria-labelledby="lines-title">
     <div class="lines__stage">
       <div class="lines__shots">
-        <span v-for="(one, index) in lines" :key="one.slug" :class="['lines__shot', { 'is-next': index > shown }]">
+        <span v-for="(one, index) in lines" :key="one.slug" :class="['lines__shot', { 'is-next': index > current }]">
           <img
             v-if="one.photo"
             :src="one.photo.urls.large"
@@ -64,21 +74,21 @@ function go(index: number) {
       <div class="lines__talk">
         <h2 id="lines-title" class="lines__title">{{ t('home.lines.title') }}</h2>
         <ol class="lines__says">
-          <li v-for="(one, index) in lines" :key="one.slug" :class="{ 'is-on': index === shown }">
+          <li v-for="(one, index) in lines" :key="one.slug" :class="{ 'is-on': index === current }">
             <p class="lines__line" :style="{ '--fit': fit(one.line) }">{{ one.line }}</p>
             <p v-if="one.lineSource" class="lines__source">{{ one.lineSource }}</p>
           </li>
         </ol>
         <div class="lines__foot">
-          <TvButton class="lines__button" :as="NuxtLink" :to="hoodiePath(lines[shown]!.slug)">{{ t('home.seeHoodie') }}</TvButton>
+          <TvButton class="lines__button" :as="NuxtLink" :to="hoodiePath(lines[current]!.slug)">{{ t('home.seeHoodie') }}</TvButton>
           <div v-if="several" class="lines__steps" role="group" :aria-label="t('home.lines.steps')">
             <button
               v-for="(one, index) in lines"
               :key="one.slug"
               type="button"
-              :class="{ 'is-on': index === shown }"
+              :class="{ 'is-on': index === current }"
               :aria-label="t('home.lines.step', { n: index + 1, total: lines.length })"
-              :aria-current="index === shown ? 'true' : undefined"
+              :aria-current="index === current ? 'true' : undefined"
               @click="go(index)"
             />
           </div>
@@ -94,6 +104,8 @@ function go(index: number) {
   position: relative;
   background: var(--tv-action);
   color: var(--tv-on-action);
+  /* The keyboard's focus outline in bone on this dark ground */
+  --tv-focus: var(--tv-page);
 }
 
 .lines.is-pinned {

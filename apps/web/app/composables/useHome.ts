@@ -4,14 +4,17 @@ import { homeMedia } from '~/home/media'
 /** What the home page shows, from `/api/store/home`. Without an answer, the page shows what doesn't need it. */
 export function useHome() {
   const api = useStoreApi()
+  // A failed request keeps what the page already shows: at the release, a phone that just woke may still be reconnecting
+  let lastGood: StoreHome | null = null
   const { data, refresh } = useAsyncData<StoreHome | null>(
     'home',
     async () => {
       try {
-        return await api.get<StoreHome>('/store/home', homeMedia.near ? { near: homeMedia.near.slug } : undefined)
+        lastGood = await api.get<StoreHome>('/store/home', homeMedia.near ? { near: homeMedia.near.slug } : undefined)
       } catch {
-        return null
+        // Nothing new: the page stays as it is
       }
+      return lastGood
     },
     { default: () => null },
   )

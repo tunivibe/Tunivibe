@@ -41,6 +41,8 @@ useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } }
   z-index: 60;
   background: var(--tv-action);
   color: var(--tv-on-action);
+  /* The keyboard's focus outline in bone on this dark ground */
+  --tv-focus: var(--tv-page);
   font-size: 15px;
 }
 

@@ -23,4 +23,6 @@ The home page at `/fr/` and `/en/`: the first screen (with or without the brand'
 - **With reduced motion nothing is pinned:** the lines switch with their bars, the film and De près sit in the page, the street photos swipe. Check this mode after any change to a pinned section.
 - **Server and browser must draw the same thing.** The header knows the home page from the address; the footer's "Voir le drop" button is drawn in the browser only, because the page names its drop after the footer is drawn on the server.
 - **In scoped styles `:global(a) .b` becomes `a`:** a rule for another component under a body class goes in a non-scoped `<style>`, as in `SiteHeader.vue`.
-- **At zero** (`useNextDrop().zero`), the page asks again at 0, 5, 15, 30 and 60 seconds until its drop changes, then asks the band to update.
+- **At zero** (`useNextDrop().zero`), the page asks again at 0, 5, 15, 30 and 60 seconds until its drop changes, then asks the band to update; also when it opens after zero. A failed try keeps what the page shows (`useHome` returns the last good answer).
+- **The store gives up on the API after 2.5 seconds** (`useStoreApi`, no retry): a slow API must never hold a page, which is then drawn without the API's parts.
+- **On a dark or burgundy ground, set `--tv-focus: var(--tv-page)`** on the section, so the keyboard's focus outline stays visible.

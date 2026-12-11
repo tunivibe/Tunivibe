@@ -43,6 +43,8 @@ useScene(root, ({ vh, stepMs }) => {
   overflow: hidden;
   background: var(--tv-text);
   color: var(--tv-page);
+  /* The keyboard's focus outline in bone on this dark ground */
+  --tv-focus: var(--tv-page);
 }
 
 .story__photo {

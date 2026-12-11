@@ -20,24 +20,29 @@ export function useScene(target: Ref<HTMLElement | null>, frame: (context: { vh:
   const ask = () => {
     if (!queued) queued = requestAnimationFrame(run)
   }
+  /** The page moved: only a section near the screen does anything. */
+  const onScroll = () => {
+    if (near) ask()
+  }
 
   onMounted(() => {
     if (!target.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     observer = new IntersectionObserver(
       ([entry]) => {
         near = entry?.isIntersecting ?? false
-        if (near) ask()
+        // Arriving, it starts; leaving, one last frame settles where it stops
+        ask()
       },
       { rootMargin: '100% 0px' },
     )
     observer.observe(target.value)
-    window.addEventListener('scroll', ask, { passive: true })
-    window.addEventListener('resize', ask)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
   })
   onBeforeUnmount(() => {
     observer?.disconnect()
-    window.removeEventListener('scroll', ask)
-    window.removeEventListener('resize', ask)
+    window.removeEventListener('scroll', onScroll)
+    window.removeEventListener('resize', onScroll)
     if (queued) cancelAnimationFrame(queued)
   })
   /** Something moved besides the page, a pointer for example: run again. */
