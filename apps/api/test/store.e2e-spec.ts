@@ -124,6 +124,51 @@ describe('The store: next drop and home page (e2e)', () => {
     expect(card!.soldOut).toBe(false);
   });
 
+  it('gives up to three lines, the shown drop first', async () => {
+    await hoodie('sans drop récent', { line: 'Phrase C', lineSource: 'La rue', firstLiveAt: minutes(-5) });
+    await hoodie('sans drop ancien', { line: 'Phrase D', firstLiveAt: minutes(-50) });
+    await hoodie('sans phrase', { firstLiveAt: minutes(-1) });
+    await makeDrop(t.prisma, { name: 'Drop 001', releaseAt: minutes(-60), hoodies: [await hoodie('drop a', { line: 'Phrase A' }), await hoodie('drop b', { line: 'Phrase B' })] });
+
+    const { lines } = await home();
+    expect(lines.map((one) => one.line)).toEqual(['Phrase A', 'Phrase B', 'Phrase C']);
+    expect(lines[2]).toMatchObject({ name: 'sans drop récent', lineSource: 'La rue' });
+    expect(lines[0]!.photo?.urls.small).toMatch(/-480\.webp$/);
+  });
+
+  it('gives a photo to each side, never the same hoodie twice', async () => {
+    const men = await hoodie('pour lui', { audience: 'men', firstLiveAt: minutes(-5) });
+    await hoodie('pour tous', { audience: 'unisex', firstLiveAt: minutes(-1) });
+    const { sides } = await home();
+    const photoOf = async (id: string) => (await t.prisma.photo.findFirstOrThrow({ where: { productColour: { productId: id } } })).id;
+    expect(sides.men?.id).toBe(await photoOf(men));
+    expect(sides.women).not.toBeNull();
+    expect(sides.women?.id).not.toBe(sides.men?.id);
+  });
+
+  it('answers near only for a hoodie on sale', async () => {
+    await hoodie('de près', { priceMillimes: 95_500 });
+    const hidden = await hoodie('caché');
+    await makeDrop(t.prisma, { name: 'Plus tard', releaseAt: minutes(5), hoodies: [hidden] });
+    const slugOf = async (name: string) => (await t.prisma.product.findFirstOrThrow({ where: { name } })).slug!;
+    const near = async (slug: string) => ((await t.anonymous.get('/api/store/home').query({ near: slug }).expect(200)).body as StoreHome).near;
+
+    expect(await near(await slugOf('de près'))).toEqual({ slug: await slugOf('de près'), name: 'de près', priceMillimes: 95_500 });
+    expect(await near(await slugOf('caché'))).toBeNull();
+    expect(await near('personne')).toBeNull();
+    expect(((await t.anonymous.get('/api/store/home').expect(200)).body as StoreHome).near).toBeNull();
+    await t.anonymous.get('/api/store/home').query({ near: '' }).expect(400);
+  });
+
+  it('never lets a hidden hoodie into the lines or the sides', async () => {
+    await makeDrop(t.prisma, { name: 'Plus tard', releaseAt: minutes(1), hoodies: [await hoodie('caché', { line: 'Phrase cachée', audience: 'women' })] });
+    await hoodie('visible', { audience: 'men' });
+    const found = await home();
+    expect(found.lines).toEqual([]);
+    expect(found.sides.women).toBeNull();
+    expect(JSON.stringify(found)).not.toContain('cach');
+  });
+
   it('answers the same through the route', async () => {
     await hoodie('par la route');
     const body = (await t.anonymous.get('/api/store/home').expect(200)).body as StoreHome;

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { HOME_LIMITS, type StoreAnnouncement, type StoreHome } from '@tunivibe/schemas';
-import { firstSeen, onSale, statusesOf, withOnline } from '../drops/release.js';
+import { onSale, statusesOf, withOnline } from '../drops/release.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { wholeProduct } from '../products/products.service.js';
-import { isSellable, toStoreHoodie, type Sellable } from './cards.js';
+import { isSellable, mainPhoto, toStoreHoodie, type Sellable } from './cards.js';
+import { chooseSides, homeOrder } from './order.js';
 
 /**
  * What customers may read (features/home.md). Every hoodie goes through the one rule,
@@ -27,7 +28,8 @@ export class StoreService {
     return drop?.releaseAt ? { name: drop.name, introFr: drop.introFr, introEn: drop.introEn, releaseAt: drop.releaseAt.toISOString() } : null;
   }
 
-  async home(now: Date): Promise<StoreHome> {
+  /** `near`: the address of the close-up's hoodie, answered only when it is on sale. */
+  async home(now: Date, near?: string): Promise<StoreHome> {
     // The catalogue is small: every hoodie on sale is read once, and the page's parts are chosen from that list
     const [drops, onSaleNow, next] = await Promise.all([
       this.prisma.drop.findMany({ include: withOnline }),
@@ -36,9 +38,15 @@ export class StoreService {
     ]);
     const hoodies = onSaleNow.filter(isSellable);
     const card = (product: Sellable) => toStoreHoodie(product, (photo) => this.photos.toDto(photo));
+    const photoOf = (product: Sellable | null) => {
+      const photo = product && mainPhoto(product);
+      return photo ? this.photos.toDto(photo) : null;
+    };
     const statuses = statusesOf(drops, now);
     const shownDrop = drops.find((drop) => statuses.get(drop.id) === 'live') ?? null;
-    const seen = (product: Sellable) => firstSeen(product, now)?.getTime() ?? 0;
+    const ordered = homeOrder(hoodies, shownDrop?.id ?? null, now);
+    const sides = chooseSides(ordered);
+    const nearOne = near === undefined ? undefined : hoodies.find((product) => product.slug === near);
 
     return {
       now: now.toISOString(),
@@ -46,22 +54,19 @@ export class StoreService {
         name: shownDrop.name,
         introFr: shownDrop.introFr,
         introEn: shownDrop.introEn,
-        hoodies: hoodies
+        hoodies: ordered
           .filter((product) => product.dropId === shownDrop.id)
-          .sort((a, b) => (a.dropPosition ?? 0) - (b.dropPosition ?? 0))
           .slice(0, HOME_LIMITS.hoodies)
           .map(card),
       },
-      latest: shownDrop
-        ? []
-        : [...hoodies]
-            .sort((a, b) => seen(b) - seen(a) || a.id.localeCompare(b.id))
-            .slice(0, HOME_LIMITS.hoodies)
-            .map(card),
+      latest: shownDrop ? [] : ordered.slice(0, HOME_LIMITS.hoodies).map(card),
       next,
-      lines: [],
-      sides: { men: null, women: null },
-      near: null,
+      lines: ordered
+        .flatMap((product) => (product.line ? [{ product, line: product.line }] : []))
+        .slice(0, HOME_LIMITS.lines)
+        .map(({ product, line }) => ({ slug: product.slug, name: product.name, line, lineSource: product.lineSource, photo: photoOf(product) })),
+      sides: { men: photoOf(sides.men), women: photoOf(sides.women) },
+      near: nearOne ? { slug: nearOne.slug, name: nearOne.name, priceMillimes: nearOne.priceMillimes } : null,
     };
   }
 }

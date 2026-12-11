@@ -1,5 +1,6 @@
-import { Controller, Get, Header } from '@nestjs/common';
-import type { StoreHome, StoreNextDrop } from '@tunivibe/schemas';
+import { Controller, Get, Header, Query } from '@nestjs/common';
+import { storeHomeQuerySchema, type StoreHome, type StoreHomeQuery, type StoreNextDrop } from '@tunivibe/schemas';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { StoreService } from './store.service.js';
 
 /**
@@ -19,7 +20,7 @@ export class StoreController {
 
   @Get('home')
   @Header('Cache-Control', 'no-store')
-  home(): Promise<StoreHome> {
-    return this.store.home(new Date());
+  home(@Query(new ZodValidationPipe(storeHomeQuerySchema)) query: StoreHomeQuery): Promise<StoreHome> {
+    return this.store.home(new Date(), query.near);
   }
 }
