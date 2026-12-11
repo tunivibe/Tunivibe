@@ -4,17 +4,17 @@ import { homeMedia } from '~/home/media'
 /** What the home page shows, from `/api/store/home`. Without an answer, the page shows what doesn't need it. */
 export function useHome() {
   const api = useStoreApi()
-  // A failed request keeps what the page already shows: at the release, a phone that just woke may still be reconnecting
-  let lastGood: StoreHome | null = null
+  // A failed request keeps what the page already shows: at the release, a phone that just woke may still be
+  // reconnecting. Also when the server drew the page: the request never ran in the browser, the answer is the page's
+  const shown = useNuxtData<StoreHome | null>('home')
   const { data, refresh } = useAsyncData<StoreHome | null>(
     'home',
     async () => {
       try {
-        lastGood = await api.get<StoreHome>('/store/home', homeMedia.near ? { near: homeMedia.near.slug } : undefined)
+        return await api.get<StoreHome>('/store/home', homeMedia.near ? { near: homeMedia.near.slug } : undefined)
       } catch {
-        // Nothing new: the page stays as it is
+        return shown.data.value ?? null
       }
-      return lastGood
     },
     { default: () => null },
   )

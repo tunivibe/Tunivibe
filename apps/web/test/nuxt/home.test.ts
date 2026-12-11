@@ -248,6 +248,19 @@ describe('the release, when something goes wrong', () => {
     expect(home.get('#drop h2').text()).toBe('Drop 002')
   })
 
+  it("keeps what the server drew when the browser's own try fails", async () => {
+    const nuxtApp = useNuxtApp()
+    // As after the server's drawing: the page carries the answer, but this request never ran here
+    nuxtApp.payload.data.home = homeWithDrop()
+    api.answers.set('/store/home', new Error('the phone is still reconnecting'))
+    try {
+      const home = await page()
+      expect(api.asked.some((call) => call.path === '/store/home')).toBe(true)
+      expect(home.get('#drop h2').text()).toBe('Drop 001')
+    } finally {
+      delete nuxtApp.payload.data.home
+    }
+  })
 })
 
 describe("the page's description", () => {
