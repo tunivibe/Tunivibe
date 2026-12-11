@@ -93,5 +93,11 @@
       "fabric": "Le tissu"
     },
     "metaTitle": "TUNIVIBE · Le streetwear de Tunisie"
+  },
+  "card": {
+    "new": "Nouveau",
+    "sizeOut": "{size} épuisé",
+    "soldOutEverywhere": "Épuisé dans toutes les tailles",
+    "sizes": "Tailles : {list}"
   }
 }

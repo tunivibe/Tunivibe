@@ -1,21 +1,36 @@
 <script setup lang="ts">
-import { formatPrice, type PhotoDto, type StoreHoodie } from '@tunivibe/schemas'
+import { formatPrice, type PhotoDto, type Size, type StoreHoodie } from '@tunivibe/schemas'
 import { TvTape } from '@tunivibe/ui'
 
-/** A hoodie on sale in the drop row (features/home.md, "The drop"). The whole card opens its page. */
-const props = defineProps<{ hoodie: StoreHoodie }>()
+/**
+ * A hoodie on sale (features/home.md, "The drop"; features/shop.md, "The cards"). The whole
+ * card opens its page. The shop adds the sizes of the colour shown, and "Nouveau".
+ */
+const props = defineProps<{
+  hoodie: StoreHoodie
+  sizes?: { size: Size; inStock: boolean }[]
+  isNew?: boolean
+  /** Where it leads; the hoodie's page by default */
+  to?: string
+}>()
 const { t, locale } = useI18n()
 const hoodiePath = useHoodiePath()
 const english = computed(() => locale.value === 'en')
 
 const srcset = (photo: PhotoDto) => `${photo.urls.small} 480w, ${photo.urls.medium} 960w, ${photo.urls.large} 1600w`
+const allOut = computed(() => props.sizes?.every((entry) => !entry.inStock) ?? false)
+const sizesLabel = computed(() =>
+  t('card.sizes', {
+    list: (props.sizes ?? []).map(({ size, inStock }) => (inStock ? size.toUpperCase() : t('card.sizeOut', { size: size.toUpperCase() }))).join(', '),
+  }),
+)
 const colours = computed(() =>
   t('home.colours', { names: props.hoodie.colours.map((colour) => (english.value ? colour.nameEn : colour.nameFr).toLowerCase()).join(', ') }),
 )
 </script>
 
 <template>
-  <NuxtLink class="card" :to="hoodiePath(hoodie.slug)">
+  <NuxtLink class="card" :to="to ?? hoodiePath(hoodie.slug)">
     <span class="card__photo">
       <img
         v-if="hoodie.photo"
@@ -39,6 +54,7 @@ const colours = computed(() =>
         loading="lazy"
       >
       <span v-if="hoodie.soldOut" class="card__sold">{{ t('home.soldOut') }}</span>
+      <span v-else-if="isNew" class="card__new">{{ t('card.new') }}</span>
       <TvTape v-if="hoodie.line" class="card__line" :text="hoodie.line" :size="24" />
     </span>
     <span class="card__row">
@@ -47,6 +63,14 @@ const colours = computed(() =>
     </span>
     <span class="card__colours" role="img" :aria-label="colours">
       <i v-for="colour in hoodie.colours" :key="colour.hex + colour.nameFr" :style="{ background: colour.hex }" />
+    </span>
+    <span v-if="sizes && allOut" class="card__sizes">{{ t('card.soldOutEverywhere') }}</span>
+    <span v-else-if="sizes" class="card__sizes" role="img" :aria-label="sizesLabel">
+      <template v-for="(entry, index) in sizes" :key="entry.size">
+        <template v-if="index">{{ ' ' }}</template>
+        <span v-if="entry.inStock">{{ entry.size.toUpperCase() }}</span>
+        <s v-else>{{ entry.size.toUpperCase() }}</s>
+      </template>
     </span>
   </NuxtLink>
 </template>
@@ -89,7 +113,8 @@ const colours = computed(() =>
   transition: transform 320ms var(--tv-ease);
 }
 
-.card__sold {
+.card__sold,
+.card__new {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -99,6 +124,20 @@ const colours = computed(() =>
   color: var(--tv-error);
   font-size: var(--tv-size-small);
   font-weight: 600;
+}
+
+.card__new {
+  color: var(--tv-text);
+}
+
+.card__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 20px 0;
+  color: var(--tv-text-muted);
+  font-size: var(--tv-size-small);
+  letter-spacing: 0.02em;
 }
 
 .card__row {
@@ -149,6 +188,11 @@ const colours = computed(() =>
   .card__row,
   .card__colours {
     padding-inline: 2px;
+  }
+
+  /* As in the design: the phone's cards don't show the sizes */
+  .card__sizes {
+    display: none;
   }
 
   .card__line {

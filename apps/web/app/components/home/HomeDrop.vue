@@ -41,7 +41,7 @@ onMounted(() => {
     </div>
     <ul ref="rail" :class="['drop__rail', { 'is-held': held }]">
       <li v-for="(hoodie, index) in hoodies" :key="hoodie.slug" class="drop__item" :style="{ '--delay': `${[0, 90, 160, 210][index] ?? 0}ms` }">
-        <HomeHoodieCard :hoodie="hoodie" />
+        <HoodieCard :hoodie="hoodie" />
       </li>
     </ul>
   </section>

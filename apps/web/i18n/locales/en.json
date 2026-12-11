@@ -93,5 +93,11 @@
       "fabric": "The fabric"
     },
     "metaTitle": "TUNIVIBE · Streetwear from Tunisia"
+  },
+  "card": {
+    "new": "New",
+    "sizeOut": "{size} sold out",
+    "soldOutEverywhere": "Sold out in every size",
+    "sizes": "Sizes: {list}"
   }
 }

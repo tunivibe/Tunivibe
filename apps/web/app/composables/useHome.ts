@@ -26,8 +26,8 @@ export function useHome() {
   }
 }
 
-/** A hoodie's page: `/fr/hoodie/<slug>` (features/home.md, "Addresses"). */
+/** A hoodie's page: `/fr/hoodie/<slug>` (features/home.md, "Addresses"), in a colour when the shop chose one. */
 export function useHoodiePath() {
   const localePath = useLocalePath()
-  return (slug: string) => localePath({ name: 'hoodie-slug', params: { slug } })
+  return (slug: string, colour?: string) => localePath({ name: 'hoodie-slug', params: { slug }, query: colour ? { colour } : undefined })
 }
