@@ -146,6 +146,18 @@ describe('the filters', () => {
     expect(mixte.get('a').attributes('href')).toBe('/fr/hoodie/sweat-mixte?colour=blanc')
   })
 
+  it('keeps every change made before the address catches up', async () => {
+    const page = await men()
+    const side = page.get('.shop__side')
+    // Two quick clicks: the second comes before the first has reached the address
+    await side.get('input[name="size"][value="M"]').setValue(true)
+    await side.get('input[name="colour"][value="noir"]').setValue(true)
+    await vi.waitFor(() => expect(query()).toEqual({ size: 'M', colour: 'noir' }))
+    await settle()
+    expect(page.get('.shop__count').text()).toBe('2 pièces en taille M')
+    expect((side.get('input[name="size"][value="M"]').element as HTMLInputElement).checked).toBe(true)
+  })
+
   it('follows the chosen colour', async () => {
     const page = await men('/fr/homme?size=M&colour=noir')
     expect(cards(page).map((card) => card.get('.card__name').text())).toEqual(['Sweat Noir', 'Sweat Camel'])

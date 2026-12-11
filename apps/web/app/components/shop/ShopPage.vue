@@ -19,15 +19,32 @@ const language = computed(() => locale.value as StoreLanguage)
 const NuxtLink = resolveComponent('NuxtLink')
 
 const { shop, failed, refresh } = useShop(props.door)
-const filters = computed(() => readShopQuery(route.query, props.door))
+// The page's own filters: each change builds on the last one at once, even before the address has caught up
+const filters = ref<ShopFilters>(readShopQuery(route.query, props.door))
 const view = computed(() => viewShop(shop.value?.hoodies ?? [], filters.value, props.door))
 const applied = computed(() => view.value.applied)
 
+let writing = 0
 /** A change of filter shows the first page again; the sort and "Afficher plus" keep what is shown. */
-function apply(change: Partial<ShopFilters>, keepShown = false) {
-  const next = { ...applied.value, ...(keepShown ? {} : { shown: SHOP_LIMITS.page }), ...change }
-  return router.replace({ query: writeShopQuery(next, props.door) })
+async function apply(change: Partial<ShopFilters>, keepShown = false) {
+  filters.value = { ...applied.value, ...(keepShown ? {} : { shown: SHOP_LIMITS.page }), ...change }
+  writing += 1
+  try {
+    await router.replace({ query: writeShopQuery(filters.value, props.door) })
+  } finally {
+    writing -= 1
+  }
 }
+// The address changed from elsewhere (Back, a link, "Afficher plus"): the page follows it. While its own
+// changes are on their way, an address that is already behind is ignored
+watch(
+  () => route.query,
+  (query) => {
+    const read = readShopQuery(query, props.door)
+    if (writing > 0 && JSON.stringify(writeShopQuery(read, props.door)) !== JSON.stringify(writeShopQuery(filters.value, props.door))) return
+    filters.value = read
+  },
+)
 const clear = () => apply({ ...readShopQuery({}, props.door), sort: applied.value.sort })
 const moreQuery = computed(() => writeShopQuery({ ...applied.value, shown: applied.value.shown + SHOP_LIMITS.page }, props.door))
 
