@@ -15,6 +15,7 @@
   "dependencies": {
     "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "1.0.3",
+    "@tunivibe/schemas": "workspace:*",
     "@tunivibe/ui": "workspace:*",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
