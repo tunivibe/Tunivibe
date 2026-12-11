@@ -141,6 +141,9 @@
     "nextDrop": "Prochain drop",
     "nothingHere": "Pas encore de hoodies ici.",
     "down": "La boutique ne répond pas pour l'instant. Réessaie dans un moment.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "metaMen": "Les hoodies pour homme : choisis ta taille, ta couleur et ton prix.",
+    "metaWomen": "Les hoodies pour femme : choisis ta taille, ta couleur et ton prix.",
+    "metaDrop": "Les hoodies du nouveau drop."
   }
 }

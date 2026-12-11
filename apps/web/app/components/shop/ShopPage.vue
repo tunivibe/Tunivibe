@@ -72,6 +72,15 @@ function closePanel() {
   panelOpen.value = false
 }
 
+// ——— The page's description, and the picture shared with its link
+const description = computed(() => intro.value || t({ men: 'shop.metaMen', women: 'shop.metaWomen', drop: 'shop.metaDrop' }[props.door]))
+const image = computed(() => view.value.cards[0]?.colour.photo?.urls.large)
+useSeoMeta({
+  description: () => description.value,
+  ogTitle: () => `${title.value} · TUNIVIBE`,
+  ogDescription: () => description.value,
+  ogImage: () => image.value,
+})
 useHead({
   title: () => `${title.value} · TUNIVIBE`,
   // Without JavaScript, the phone shows the filters in the page and the form's own button

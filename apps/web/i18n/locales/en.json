@@ -141,6 +141,9 @@
     "nextDrop": "Next drop",
     "nothingHere": "No hoodies here yet.",
     "down": "The shop isn't answering right now. Try again in a moment.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "metaMen": "Hoodies for men: choose your size, colour and price.",
+    "metaWomen": "Hoodies for women: choose your size, colour and price.",
+    "metaDrop": "The hoodies of the new drop."
   }
 }
