@@ -266,3 +266,14 @@ Three places where the platform goes further than the design:
 - **How it is built:** the page is rendered by the store's server from one public API route that uses the drops' one rule, and the preview's motion code is ported without a motion library.
 - **Gave up:** a page redrawn without the design's photos; announcing the next drop on the whole first screen; waiting for a photo shoot before opening; the drop's first hoodie on the disk.
 - Details in [features/home.md](features/home.md).
+
+## D-028 · One shop behind three doors, following the chosen colour
+
+**Date:** 2026-12-11 · **Decided by:** owner (one shop for the three doors; the shop as proposed), dev (how it is built) · **Status:** Active
+
+- **Nouveau drop, Homme and Femme are the same shop,** as in the design: the same filters, sorting and cards. Nouveau drop shows the current drop in the team's order; Homme and Femme show every hoodie on sale for them, Mixte ones on both, earlier drops included.
+- **The shop follows the chosen colour:** with a colour chosen, sizes, sold-out pieces and the card's photos are those of that colour, so a customer never picks a piece that is sold out in the colour they want ([D-025](#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)).
+- **The address keeps the view,** so a shared link or the Back button shows the same hoodies.
+- **How it works:** one API answer per door with every hoodie on sale behind it; one function in the store filters, sorts and pages them, on the server and in the browser. Above about 200 hoodies behind one door, the filtering moves to the API.
+- **Gave up:** a page of its own for the drop, and a page with every hoodie (the menu has no door for it).
+- Details in [features/shop.md](features/shop.md).
