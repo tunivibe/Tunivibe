@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { HOME_LIMITS, type StoreAnnouncement, type StoreHome } from '@tunivibe/schemas';
+import { HOME_LIMITS, type ShopDoor, type StoreAnnouncement, type StoreHome, type StoreShop } from '@tunivibe/schemas';
 import { onSale, statusesOf, withOnline } from '../drops/release.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { wholeProduct } from '../products/products.service.js';
-import { isSellable, mainPhoto, toStoreHoodie, type Sellable } from './cards.js';
+import { isSellable, mainPhoto, toShopHoodie, toStoreHoodie, type Sellable } from './cards.js';
 import { chooseSides, homeOrder } from './order.js';
 
 /**
@@ -28,22 +28,46 @@ export class StoreService {
     return drop?.releaseAt ? { name: drop.name, introFr: drop.introFr, introEn: drop.introEn, releaseAt: drop.releaseAt.toISOString() } : null;
   }
 
-  /** `near`: the address of the close-up's hoodie, answered only when it is on sale. */
-  async home(now: Date, near?: string): Promise<StoreHome> {
-    // The catalogue is small: every hoodie on sale is read once, and the page's parts are chosen from that list
+  /** Every hoodie on sale, the drop the store shows, and the next announced drop. */
+  private async onSaleNow(now: Date) {
+    // The catalogue is small: every hoodie on sale is read once, and each page chooses from that list
     const [drops, onSaleNow, next] = await Promise.all([
       this.prisma.drop.findMany({ include: withOnline }),
       this.prisma.product.findMany({ where: onSale(now), include: wholeProduct }),
       this.nextDrop(now),
     ]);
-    const hoodies = onSaleNow.filter(isSellable);
+    const statuses = statusesOf(drops, now);
+    const shownDrop = drops.find((drop) => statuses.get(drop.id) === 'live') ?? null;
+    return { hoodies: onSaleNow.filter(isSellable), shownDrop, next };
+  }
+
+  /**
+   * The hoodies behind one of the shop's doors (features/shop.md): Homme and Femme take
+   * Mixte hoodies too; Nouveau drop only the shown drop's. The store filters and sorts.
+   */
+  async shop(now: Date, door: ShopDoor): Promise<StoreShop> {
+    const { hoodies, shownDrop, next } = await this.onSaleNow(now);
+    const shownId = shownDrop?.id ?? null;
+    const behind = (product: Sellable) =>
+      door === 'drop' ? shownId !== null && product.dropId === shownId : product.audience === door || product.audience === 'unisex';
+    return {
+      now: now.toISOString(),
+      drop: door === 'drop' && shownDrop ? { name: shownDrop.name, introFr: shownDrop.introFr, introEn: shownDrop.introEn } : null,
+      next,
+      hoodies: homeOrder(hoodies.filter(behind), shownId, now).map((product) =>
+        toShopHoodie(product, now, shownId, (photo) => this.photos.toDto(photo), door === 'drop'),
+      ),
+    };
+  }
+
+  /** `near`: the address of the close-up's hoodie, answered only when it is on sale. */
+  async home(now: Date, near?: string): Promise<StoreHome> {
+    const { hoodies, shownDrop, next } = await this.onSaleNow(now);
     const card = (product: Sellable) => toStoreHoodie(product, (photo) => this.photos.toDto(photo));
     const photoOf = (product: Sellable | null) => {
       const photo = product && mainPhoto(product);
       return photo ? this.photos.toDto(photo) : null;
     };
-    const statuses = statusesOf(drops, now);
-    const shownDrop = drops.find((drop) => statuses.get(drop.id) === 'live') ?? null;
     const ordered = homeOrder(hoodies, shownDrop?.id ?? null, now);
     const sides = chooseSides(ordered);
     const nearOne = near === undefined ? undefined : hoodies.find((product) => product.slug === near);
