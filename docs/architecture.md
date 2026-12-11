@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last updated:** 2026-12-11
+> **Last updated:** 2026-12-12
 
 ## Overview
 
@@ -87,7 +87,7 @@ Versions installed on 2026-12-05.
 - All API routes start with `/api` (for example `GET /api/health`).
 - The API only accepts browser requests from the addresses listed in `CORS_ORIGINS` (the store and the dashboard).
 - The web store reads the API address from `NUXT_PUBLIC_API_BASE`; the dashboard from `VITE_API_BASE_URL`.
-- The store's routes sit under `/api/store/`: public, read only, never cached, and they only show what is on sale ([modules/api-store.md](modules/api-store.md)). The store renders the home page on its server from them; the browser asks again only when a countdown reaches zero.
+- The store's routes sit under `/api/store/`: public, read only, never cached, and they only show what is on sale ([modules/api-store.md](modules/api-store.md)). The store renders the home page and the shop on its server from them; the browser asks again only when a countdown reaches zero (and the shop when a customer asks to try again). The shop's filters run in the store, on the hoodies of one door.
 - The dashboard's calls carry the team's sign-in cookies (`credentials: 'include'`); every dashboard route sits under `/api/admin/` and needs a signed-in team member ([modules/api-auth.md](modules/api-auth.md)).
 - Every endpoint is listed, with its request and response, in the live API reference at http://localhost:4000/api/docs (raw OpenAPI JSON at `/api/docs-json`). It is generated from the NestJS code, so it is always current.
 

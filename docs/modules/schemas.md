@@ -1,6 +1,6 @@
 # Shared: data rules (`@tunivibe/schemas`)
 
-> **Location:** `packages/schemas/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md), [features/hoodies.md](../features/hoodies.md), [features/drops.md](../features/drops.md), [features/home.md](../features/home.md) · **Last updated:** 2026-12-11
+> **Location:** `packages/schemas/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md), [features/hoodies.md](../features/hoodies.md), [features/drops.md](../features/drops.md), [features/home.md](../features/home.md), [features/shop.md](../features/shop.md) · **Last updated:** 2026-12-12
 
 ## Responsible for
 
@@ -8,7 +8,7 @@ The rules for valid data, written once with Zod ([D-023](../decisions.md#d-023--
 
 - **Sign-in** (`src/auth.ts`): `emailSchema` (trimmed, lower case, valid, at most 254 characters), `passwordSchema` (12 to 256 characters), and the request bodies `signInSchema`, `passwordLinkRequestSchema` and `setPasswordSchema`, with their types.
 - **Hoodies** (`src/product.ts`, `src/colour.ts`): sizes, limits, reading and writing prices (`parsePrice`, `formatPrice`) and stock numbers, what an online hoodie needs (`productContentSchema`), the body of a save, and the shape of the API's answers.
-- **The store** (`src/store.ts`): what the store's public routes answer (`StoreHome`, `StoreNextDrop`, `StoreHoodie`, `StoreLine`, `StoreAnnouncement`), `HOME_LIMITS` (four hoodies, three lines) and the home page's `near` query. `formatPrice` writes English prices too: "89.500 TND".
+- **The store** (`src/store.ts`): what the store's public routes answer (`StoreHome`, `StoreNextDrop`, `StoreHoodie`, `StoreLine`, `StoreAnnouncement`), `HOME_LIMITS` (four hoodies, three lines) and the home page's `near` query; the shop's answer (`StoreShop`, `StoreShopHoodie`, `StoreShopColour`: each colour with its photos and stock per size), its doors (`SHOP_DOORS`, `storeShopQuerySchema`) and `SHOP_LIMITS` (12 hoodies at a time, new for 14 days). `formatPrice` writes English prices too: "89.500 TND".
 - **Drops** (`src/drop.ts`): the limits, the body of a save and the API's answers, and **Tunisian time**: `tunisMoment` (a day and an hour in Tunisia, as a moment) and `tunisParts` (the way back). Tunisia is always one hour ahead of UTC.
 
 ## Not responsible for

@@ -1,6 +1,6 @@
 # Home page
 
-> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-11
+> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-12
 
 This file grows with the feature: fill in **Idea** when it is proposed, **Design** before we build it, and **Shipped** when it is done.
 
@@ -308,4 +308,5 @@ How the sections share the scroll scenes; the exact sizes between the preview's 
   - **The footer's first column is twice as wide** on a computer, so the next drop's date fits on one line.
   - **Found in the final review, now tested:** a failed request during the release's tries emptied the page (it now keeps what it shows); a page opened after zero didn't try again, so the band stayed on "est sorti"; with the band showing, the phone menu covered its own close button; a slow API held every page (the store now gives up after 2.5 seconds); the lines broke if a refresh brought fewer of them; every animated section worked on every scroll, even far from the screen. **Checked in a browser:** a 60-character drop name now wraps in its buttons instead of widening the page; the keyboard's focus outline is bone on the dark and burgundy grounds; FR / EN are bone over the first screen.
 - **Checked by hand** on a separate copy (its own database, the preview's stand-ins in an uncommitted local folder), at computer and phone size: every section, the film loading only when near and the upright cut on a phone, the header clear over the first screen, and a drop planned a few minutes ahead coming out on the open page.
+- **Found later, with the [shop](shop.md), now tested:** after the server drew the page, a failed try at the release still emptied it (the last good answer was kept only in the browser's own requests); the page now falls back on its own answer. The hoodie card is shared with the shop.
 - **Modules:** [api-store](../modules/api-store.md), [web-home](../modules/web-home.md), [web-frame](../modules/web-frame.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md)

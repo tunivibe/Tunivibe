@@ -1,6 +1,6 @@
 # Shop
 
-> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-11
+> **Phase and status:** see the [roadmap](../roadmap.md) · **Last updated:** 2026-12-12
 
 This file grows with the feature: fill in **Idea** when it is proposed, **Design** before we build it, and **Shipped** when it is done.
 
@@ -193,8 +193,15 @@ How the shop component is split; the exact widths between the design's breakpoin
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-12 (branch `feature/shop`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - **The card shows the first colour looked at that still has a piece** (in a chosen size), not simply the first one, and says "Épuisé" only when every colour looked at has nothing left: a hoodie sold out in black but not in white shows its white photo, never "Épuisé".
+  - **The price applies when leaving its field or pressing Enter,** not at every key: typing "120" never filters on "1".
+  - **A filter change shows the first 12 again;** the sort and "Afficher plus" keep what is shown.
+  - **Texts added:** "Prochain drop" above the announced drop, "Dès 60 TND" and "Jusqu'à 120 TND" when only one price bound is chosen, "Retirer : …" read out on each filter's button, and "Appliquer", the form's button without JavaScript.
+  - **"Nouveau" is a burgundy tag** on bone, the design's red tag in the brand's palette ([D-024](../decisions.md#d-024--the-palette-is-burgundy-and-bone)). The filter button has the design's icon, now `filter` in the shared icons.
+  - **On narrow cards** (the phone's two columns), the line's label is smaller and the price sits under the name, as in the design's shop cards.
+  - **The page's description:** the drop's sentence on Nouveau drop; on Homme and Femme, "Les hoodies pour homme : choisis ta taille, ta couleur et ton prix." (and for femme).
+  - **Found while building, now tested:** two quick filter clicks lost the first one (the page now keeps its own filters); a page drawn by the server lost its hoodies when the browser's first try failed, and so did the home page (both now fall back on the page's own answer).
+- **Checked by hand** on a separate copy (its own database, 33 stand-in hoodies, uncommitted stand-in photos) at 1440, 1024, 820, 390 and 360: every filter, the colour rule with a hoodie sold out in black M but not in white M, "Afficher plus" then a hoodie and back (24 hoodies, the same place), the phone's panel (focus, Escape, the page behind not scrolling), nothing matching, and a drop planned a few minutes ahead coming out on an open Nouveau drop page without reloading.
+- **Modules:** [web-shop](../modules/web-shop.md), [api-store](../modules/api-store.md), [web-home](../modules/web-home.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md)

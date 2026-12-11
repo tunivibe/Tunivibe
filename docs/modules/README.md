@@ -1,6 +1,6 @@
 # Modules
 
-> **Last updated:** 2026-12-11
+> **Last updated:** 2026-12-12
 
 One short page per code module: what it is responsible for, what it is not, and what to watch out for. A module is a NestJS module in the API, or an area of the store or the dashboard (for example "cart" or "product pages").
 
@@ -23,7 +23,7 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 | [Hoodies](api-hoodies.md) | `src/products/`, `src/colours/` | Listing, saving and deleting hoodies; the shared colours |
 | [Drops](api-drops.md) | `src/drops/`, `src/common/saving.ts` | What is on sale at a given moment; listing, saving and deleting drops |
 | [Photos](api-photos.md) | `src/photos/` | Receiving, preparing and serving the photos |
-| [Store](api-store.md) | `src/store/` | The store's public routes: the next drop and the home page |
+| [Store](api-store.md) | `src/store/` | The store's public routes: the next drop, the home page and the shop |
 
 ## Web store (`apps/web`)
 
@@ -31,6 +31,7 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 |--------|----------|-----------------|
 | [Frame and languages](web-frame.md) | `app/layouts/`, `app/components/`, `i18n/`, `server/middleware/` | The header, phone menu and footer; the store in French and English |
 | [Home page](web-home.md) | `app/pages/index.vue`, `app/components/home/`, `app/home/` | The home page, its sections, motion and brand media |
+| [Shop](web-shop.md) | `app/components/shop/`, `app/utils/shop.ts`, `app/components/HoodieCard.vue` | Nouveau drop, Homme and Femme: filters, sorting, "Afficher plus"; the shared hoodie card |
 
 ## Dashboard (`apps/dashboard`)
 

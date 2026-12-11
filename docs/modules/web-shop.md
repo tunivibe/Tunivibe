@@ -1,0 +1,29 @@
+# Web store: Shop
+
+> **Location:** `apps/web/app/components/shop/`, `app/pages/nouveau-drop.vue`, `homme.vue`, `femme.vue`, `app/utils/shop.ts`, `app/composables/useShop.ts`, `useReleaseRetries.ts`, `app/components/HoodieCard.vue` · **Features:** [features/shop.md](../features/shop.md) · **Last updated:** 2026-12-12
+
+## Responsible for
+
+The shop: one page (`ShopPage`) behind three doors, Nouveau drop, Homme and Femme (`/fr/nouveau-drop`, `/fr/homme`, `/fr/femme`; `/en/new-drop`, `/en/men`, `/en/women`). Its filters, sorting and "Afficher plus", kept in the page's address; the phone's "Filtrer et trier" panel; what it says when nothing matches, when nothing is on sale behind a door, when the API doesn't answer, and on Nouveau drop before a drop is out. The hoodie card shared with the home page (`HoodieCard`), and the tries at a release shared with it (`useReleaseRetries`).
+
+## Not responsible for
+
+- Deciding what is on sale behind each door: the [API](api-store.md) (`GET /api/store/hoodies?for=men|women|drop`).
+- The hoodie page, which `/fr/hoodie/<slug>?colour=<key>` opens: its own feature (a placeholder until then).
+- Adding to the bag from a card: with the Bag.
+
+## Depends on
+
+[API: Store](api-store.md), [`@tunivibe/schemas`](schemas.md) (the shop's types, `SHOP_LIMITS`, `formatPrice`), [`@tunivibe/ui`](ui.md) (`TvButton`, `TvIcon` with `filter`, `TvTape`), `useNextDrop` and `useCountdown` from the [frame](web-frame.md).
+
+## Watch out for
+
+- **One pure function does the work** (`viewShop` in `utils/shop.ts`): it filters, sorts and pages the door's hoodies, on the server's drawing and in the browser alike. `readShopQuery` and `writeShopQuery` turn the address into filters and back; the first view has no keys. Above about 200 hoodies behind one door, move the filtering to the API.
+- **The shop follows the chosen colour** ([D-028](../decisions.md#d-028--one-shop-behind-three-doors-following-the-chosen-colour)): with colours chosen, a hoodie is looked at only in those of its colours, for the sizes, "sold out", the order and the card. The card shows the first colour looked at that still has a piece (in a chosen size), and opens the hoodie in it.
+- **The page keeps its own filters** and writes them to the address with `router.replace`: each change builds on the last one at once, even before the address has caught up (two quick clicks would otherwise lose the first). It follows the address only when it changes from elsewhere: Back, a link.
+- **The page's data carries every hoodie behind the door,** not only those shown, for the browser's filters. Only hoodies on sale ever reach it.
+- **A failed request keeps what the page shows,** also when the server drew it: `useShop` falls back on the page's own answer (`useNuxtData`), not on a variable of its own, which would be empty after the server's drawing. `useHome` does the same.
+- **Without JavaScript the filters are a GET form** (the controls carry the address's keys; the sort list joins it with `form="shop-filters"`); a `<noscript>` style shows the filter column on phones and the form's "Appliquer" button. "Tout effacer" and "Afficher plus" are links.
+- **The phone's panel is a native `<dialog>`** opened with `showModal()`: it keeps the focus inside, Escape closes it, and the page behind doesn't scroll (`html:has(dialog[open])`).
+- **The card adapts to its own width** (a container query): under 260px, the line's label is smaller and the price goes under the name. The sizes line is hidden below 720px, as in the design.
+- **In the store's tests, a link click doesn't navigate** (the test kit's router link): the tests check the link's address, then go there.
