@@ -81,6 +81,7 @@ const colours = computed(() =>
   display: block;
   color: inherit;
   text-decoration: none;
+  container-type: inline-size;
 }
 
 .card__photo {
@@ -183,6 +184,28 @@ const colours = computed(() =>
 
   .card:hover .card__line {
     transform: rotate(-1.5deg) translateY(-3px);
+  }
+}
+
+/* A narrow card (the shop's two columns on a phone): a long line must leave the photo seen */
+@container (max-width: 260px) {
+  .card__line {
+    left: 10px;
+    bottom: 10px;
+    max-width: calc(100% - 20px);
+    font-size: 15px !important;
+  }
+
+  .card__sold,
+  .card__new {
+    top: 10px;
+    left: 10px;
+  }
+
+  /* As in the design's shop cards: the price under the name */
+  .card__row {
+    flex-direction: column;
+    gap: 2px;
   }
 }
 
