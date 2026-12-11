@@ -5,6 +5,26 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { shop, help, legal } = useStoreLinks()
 const { next } = useNextDrop()
+
+// The giant logo rises letter by letter, once, when it comes into view (features/home.md)
+const letters = [...'TUNIVIBE'].map((letter, index) => ({ letter, delay: [0, 60, 110, 150, 185, 215, 240, 260][index] }))
+const big = useTemplateRef<HTMLElement>('big')
+const held = ref(false)
+onMounted(() => {
+  const element = big.value
+  if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+  if (element.getBoundingClientRect().top < window.innerHeight) return
+  held.value = true
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      held.value = false
+      seen.disconnect()
+    },
+    { threshold: 0.18 },
+  )
+  seen.observe(element)
+})
 </script>
 
 <template>
@@ -53,8 +73,8 @@ const { next } = useNextDrop()
       </nav>
     </div>
 
-    <div class="site-footer__big" aria-hidden="true">
-      <span>TUNIVIBE</span>
+    <div ref="big" :class="['site-footer__big', { 'is-held': held }]" aria-hidden="true">
+      <span><i v-for="(one, index) in letters" :key="index" :style="{ '--delay': `${one.delay}ms` }">{{ one.letter }}</i></span>
     </div>
   </footer>
 </template>
@@ -158,5 +178,16 @@ a.site-footer__link:hover,
   line-height: 1.1;
   text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+}
+
+.site-footer__big i {
+  display: inline-block;
+  font-style: normal;
+  transition: transform 900ms var(--tv-ease) var(--delay);
+}
+
+.site-footer__big.is-held i {
+  transform: translateY(112%);
 }
 </style>

@@ -9,7 +9,8 @@
     "sizeGuide": "Guide des tailles",
     "terms": "Conditions de vente",
     "privacy": "Confidentialité",
-    "bag": "Sac"
+    "bag": "Sac",
+    "hoodie": "Hoodie"
   },
   "header": {
     "mainMenu": "Menu principal",
@@ -36,6 +37,32 @@
     "see": "Voir le drop"
   },
   "home": {
+    "title": "Le streetwear de Tunisie.",
+    "subtitle": "Des hoodies pour homme et femme.",
+    "seeHoodies": "Voir les hoodies",
+    "story": "Notre histoire",
+    "sentence": {
+      "first": "Streetwear tunisien,",
+      "second": "avec ou sans",
+      "tape": "mots.",
+      "text": "Certains hoodies portent les mots de la rue et de la scène rap. D'autres n'en portent aucun."
+    },
+    "newIn": "Nouveautés",
+    "wholeDrop": "Voir tout le drop",
+    "soldOut": "Épuisé",
+    "colours": "Couleurs : {names}",
+    "facts": {
+      "label": "Bon à savoir",
+      "payTitle": "Paiement à la livraison",
+      "payText": "Tu paies quand ton colis arrive.",
+      "deliveryTitle": "Livraison en Tunisie",
+      "deliveryText": "[En combien de jours, à quel prix]",
+      "returnsTitle": "Retours",
+      "returnsText": "[Combien de jours]"
+    },
+    "storyHand": "[Une phrase : pourquoi TUNIVIBE a commencé]",
+    "storyText": "[Deux ou trois phrases : qui a commencé TUNIVIBE, où les hoodies sont faits, comment les phrases sont choisies.]",
+    "readStory": "Lire notre histoire",
     "seeDrop": "Voir le {name}"
   }
 }

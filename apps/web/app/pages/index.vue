@@ -1,14 +1,68 @@
+<script setup lang="ts">
+import { homeMedia } from '~/home/media'
+
+/**
+ * The home page (features/home.md): the first screen, then a sheet that slides over it with
+ * the sentence, the drop, the lines, Homme / Femme, the film, the street, the close-up, Bon à
+ * savoir and the story. It runs by itself from `/api/store/home`.
+ */
+const { home } = useHome()
+const clock = useServerClock()
+const shown = useState<string | null>('shown-drop', () => null)
+const over = useState<boolean>('header-over', () => false)
+
+// The footer and the band name the shown drop; the header is clear over the first screen
+watchEffect(() => {
+  shown.value = home.value?.shown?.name ?? null
+})
+over.value = true
+useHead({ bodyAttrs: { class: 'is-home' } })
+
+const sheet = useTemplateRef<HTMLElement>('sheet')
+function onScroll() {
+  if (sheet.value) over.value = sheet.value.getBoundingClientRect().top > 73
+}
+onMounted(() => {
+  if (home.value) clock.learn(home.value.now)
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  over.value = false
+})
+
+const hoodiesOnSale = computed(() => (home.value?.shown?.hoodies.length ?? 0) + (home.value?.latest.length ?? 0) > 0)
+</script>
+
 <template>
-  <h1 class="visually-hidden">TUNIVIBE</h1>
+  <div class="home">
+    <HomeTop :media="homeMedia.top" :line="home?.lines[0]?.line ?? null" :shown-name="home?.shown?.name ?? null" :has-hoodies="hoodiesOnSale" />
+    <div ref="sheet" class="home__sheet">
+      <HomeSentence />
+      <HomeDrop v-if="home && hoodiesOnSale" :drop="home.shown" :latest="home.latest" />
+      <HomeFacts />
+      <HomeStory :photo="homeMedia.story" />
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.home {
+  --home-title: clamp(52px, 7.2vw, 112px);
+}
+
+/* Everything after the first screen slides over it */
+.home__sheet {
+  position: relative;
+  z-index: 1;
+  background: var(--tv-page);
+}
+
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .home {
+    --home-title: clamp(40px, 16svh, 72px);
+  }
 }
 </style>

@@ -3,8 +3,8 @@
  * for as long as `frame` says something is still moving. Nothing runs on the server or for a
  * visitor who asks for reduced motion (features/home.md).
  */
-export function useScene(target: Ref<HTMLElement | null>, frame: (context: { vh: number; stepMs: number }) => boolean) {
-  if (import.meta.server) return
+export function useScene(target: Ref<HTMLElement | null>, frame: (context: { vh: number; stepMs: number }) => boolean): { wake: () => void } {
+  if (import.meta.server) return { wake: () => {} }
   let near = false
   let queued = 0
   let last = 0
@@ -40,4 +40,6 @@ export function useScene(target: Ref<HTMLElement | null>, frame: (context: { vh:
     window.removeEventListener('resize', ask)
     if (queued) cancelAnimationFrame(queued)
   })
+  /** Something moved besides the page, a pointer for example: run again. */
+  return { wake: () => near && ask() }
 }

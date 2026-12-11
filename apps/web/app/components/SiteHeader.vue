@@ -6,10 +6,13 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const { main } = useStoreLinks()
 const away = useHeaderAway()
+// Clear over the home page's first screen, unless the phone menu is open
+const over = useState<boolean>('header-over', () => false)
+const menuOpen = usePhoneMenuOpen()
 </script>
 
 <template>
-  <header :class="['site-header', { 'is-away': away }]">
+  <header :class="['site-header', { 'is-away': away, 'is-over': over && !menuOpen }]">
     <div class="site-header__in">
       <PhoneMenu class="site-header__phone" />
 
@@ -54,7 +57,22 @@ const away = useHeaderAway()
   z-index: 50;
   background: var(--tv-page);
   border-bottom: 1px solid var(--tv-divider);
-  transition: transform 360ms var(--tv-ease);
+  transition:
+    transform 360ms var(--tv-ease),
+    background-color 240ms var(--tv-ease),
+    color 240ms var(--tv-ease),
+    border-color 240ms var(--tv-ease);
+}
+
+/* On the home page the first screen runs under the header, which is clear over it */
+:global(body.is-home) .site-header {
+  margin-bottom: calc(var(--site-header-height) * -1);
+}
+
+.site-header.is-over {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--tv-on-action);
 }
 
 /* On the way down the header steps aside, unless something in it has the focus (features/home.md) */

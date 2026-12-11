@@ -7,6 +7,8 @@ const localePath = useLocalePath()
 const { next, zero } = useNextDrop()
 const { left } = useCountdown(next)
 const language = computed(() => locale.value as StoreLanguage)
+// The first screen of the home page fills the screen below the band
+useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } })
 </script>
 
 <template>
@@ -30,6 +32,10 @@ const language = computed(() => locale.value as StoreLanguage)
 
 <style scoped>
 /* From the preview's .band (docs/plans/2026-12-11-home-preview.html) */
+:global(body.has-band) {
+  --tv-band: 44px;
+}
+
 .drop-band {
   position: relative;
   z-index: 60;
@@ -77,6 +83,10 @@ const language = computed(() => locale.value as StoreLanguage)
 }
 
 @media (max-width: 720px) {
+  :global(body.has-band) {
+    --tv-band: 60px;
+  }
+
   .drop-band {
     font-size: 14px;
   }
