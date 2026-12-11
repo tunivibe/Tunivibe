@@ -1,4 +1,6 @@
 import { mockNuxtImport, mountSuspended as mount } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
+import type { StoreHome, StoreNextDrop } from '@tunivibe/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HomeTop from '~/components/home/HomeTop.vue'
 import IndexPage from '~/pages/index.vue'
@@ -9,7 +11,9 @@ const api = vi.hoisted(() => ({ answers: new Map<string, unknown>(), asked: [] a
 mockNuxtImport('useStoreApi', () => () => ({
   get: async (path: string, query?: Record<string, string>) => {
     api.asked.push({ path, query })
-    const answer = api.answers.get(path)
+    const stored = api.answers.get(path)
+    // A list gives its answers in turn, the last one again and again
+    const answer = Array.isArray(stored) ? (stored.length > 1 ? stored.shift() : stored[0]) : stored
     if (answer instanceof Error || answer === undefined) throw answer ?? new Error(`no answer for ${path}`)
     return structuredClone(answer)
   },
@@ -27,11 +31,13 @@ beforeEach(() => {
   api.answers.clear()
   api.asked.length = 0
   clearNuxtData('home')
-  for (const key of ['shown-drop', 'header-over']) clearNuxtState(key)
+  clearNuxtData('next-drop')
+  for (const key of ['shown-drop', 'header-over', 'drop-zero', 'server-clock', 'rendered-at']) clearNuxtState(key)
 })
 
 afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
+  vi.useRealTimers()
 })
 
 describe('the first screen', () => {
@@ -169,5 +175,64 @@ describe('the rest of the page', () => {
     api.answers.set('/store/home', homeWithDrop())
     await page()
     expect(api.asked.find((call) => call.path === '/store/home')?.query).toBeUndefined()
+  })
+})
+
+describe('the release, on the home page', () => {
+  const RELEASE = '2026-12-18T17:00:00.000Z'
+  const announced = (now: string): StoreNextDrop => ({ now, next: { name: 'Drop 002', introFr: '', introEn: '', releaseAt: RELEASE } })
+  const withDrop = (name: string, now: string): StoreHome => {
+    const home = homeWithDrop()
+    home.now = now
+    home.shown!.name = name
+    home.next = name === 'Drop 001' ? announced(now).next : null
+    return home
+  }
+  const asked = (path: string) => api.asked.filter((call) => call.path === path).length
+
+  it('shows the new drop without reloading', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-12-18T16:59:58Z'), toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    api.answers.set('/store/next-drop', [announced('2026-12-18T16:59:58.000Z'), { now: RELEASE, next: null }])
+    api.answers.set('/store/home', [withDrop('Drop 001', '2026-12-18T16:59:58.000Z'), withDrop('Drop 001', RELEASE), withDrop('Drop 002', RELEASE)])
+    const home = await page()
+    expect(home.get('#drop h2').text()).toBe('Drop 001')
+    await vi.advanceTimersByTimeAsync(3000) // zero, and the first try: still Drop 001
+    expect(home.get('#drop h2').text()).toBe('Drop 001')
+    await vi.advanceTimersByTimeAsync(5000) // the second try, 5 seconds later
+    expect(home.get('#drop h2').text()).toBe('Drop 002')
+    expect(asked('/store/next-drop')).toBe(2)
+  })
+
+  it('leaves the page as it was when the drop did not come out', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-12-18T16:59:58Z'), toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    api.answers.set('/store/next-drop', [announced('2026-12-18T16:59:58.000Z'), { now: RELEASE, next: null }])
+    api.answers.set('/store/home', [withDrop('Drop 001', '2026-12-18T16:59:58.000Z')])
+    const home = await page()
+    await vi.advanceTimersByTimeAsync(3000 + 60_000)
+    expect(home.get('#drop h2').text()).toBe('Drop 001')
+    expect(asked('/store/home')).toBe(6) // the page, then 0, 5, 15, 30 and 60 seconds
+    expect(asked('/store/next-drop')).toBe(2) // the band is asked again: the drop is no longer announced
+  })
+
+  it('starts the retries for a zero passed while the phone slept', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-12-18T16:00:00Z'), toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    api.answers.set('/store/next-drop', [announced('2026-12-18T16:00:00.000Z'), { now: RELEASE, next: null }])
+    api.answers.set('/store/home', [withDrop('Drop 001', '2026-12-18T16:00:00.000Z'), withDrop('Drop 002', RELEASE)])
+    const home = await page()
+    vi.setSystemTime(Date.parse('2026-12-18T17:30:00Z')) // the phone wakes after the release
+    await vi.advanceTimersByTimeAsync(1500) // its next tick sees zero, and the first try follows at once
+    expect(home.get('#drop h2').text()).toBe('Drop 002')
+  })
+})
+
+describe("the page's description", () => {
+  it('describes the page and shares the first hoodie', async () => {
+    api.answers.set('/store/home', homeWithDrop())
+    await page()
+    await flushPromises()
+    expect(document.title).toBe('TUNIVIBE · Le streetwear de Tunisie')
+    const meta = (name: string) => document.head.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content')
+    expect(meta('description')).toBe("Certains hoodies portent les mots de la rue et de la scène rap. D'autres n'en portent aucun.")
+    expect(meta('og:image')).toBe('https://api.test/api/photos/Sweat Camel-1-1600.webp')
   })
 })

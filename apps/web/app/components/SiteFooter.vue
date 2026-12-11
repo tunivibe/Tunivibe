@@ -102,6 +102,13 @@ onMounted(() => {
   padding-bottom: 56px;
 }
 
+/* The first column holds the about line, or the next drop with its date and button: it gets more room */
+@media (min-width: 900px) {
+  .site-footer__cols {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
 .site-footer__about {
   max-width: 30ch;
   margin: 0;

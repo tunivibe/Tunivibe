@@ -7,7 +7,9 @@ const switchLocalePath = useSwitchLocalePath()
 const { main } = useStoreLinks()
 const away = useHeaderAway()
 // Clear over the home page's first screen, unless the phone menu is open
-const over = useState<boolean>('header-over', () => false)
+// Known from the address, so the server and the browser draw the same header
+const route = useRoute()
+const over = useState<boolean>('header-over', () => String(route.name ?? '').startsWith('index'))
 const menuOpen = usePhoneMenuOpen()
 </script>
 
@@ -62,11 +64,6 @@ const menuOpen = usePhoneMenuOpen()
     background-color 240ms var(--tv-ease),
     color 240ms var(--tv-ease),
     border-color 240ms var(--tv-ease);
-}
-
-/* On the home page the first screen runs under the header, which is clear over it */
-:global(body.is-home) .site-header {
-  margin-bottom: calc(var(--site-header-height) * -1);
 }
 
 .site-header.is-over {
@@ -210,5 +207,13 @@ const menuOpen = usePhoneMenuOpen()
   .site-header__logo-text {
     font-size: 28px !important;
   }
+}
+</style>
+
+<style>
+/* On the home page the first screen runs under the header, which is clear over it. Global: a scoped
+   :global() would apply to the body itself */
+body.is-home .site-header {
+  margin-bottom: calc(var(--site-header-height) * -1);
 }
 </style>

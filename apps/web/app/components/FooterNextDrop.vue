@@ -22,9 +22,12 @@ const NuxtLink = resolveComponent('NuxtLink')
       <template v-if="zero">{{ t('band.out', { name: next.name }) }}</template>
       <time v-else :datetime="next.releaseAt">{{ formatTimeLeft(left, language) }}</time>
     </p>
-    <TvButton v-if="shown" :as="NuxtLink" :to="localePath('nouveau-drop')">
-      {{ t('home.seeDrop', { name: inSentence(shown) }) }}
-    </TvButton>
+    <!-- The page says which drop it shows after the footer is drawn on the server: the button is the browser's -->
+    <ClientOnly>
+      <TvButton v-if="shown" :as="NuxtLink" :to="localePath('nouveau-drop')">
+        {{ t('home.seeDrop', { name: inSentence(shown) }) }}
+      </TvButton>
+    </ClientOnly>
   </div>
 </template>
 

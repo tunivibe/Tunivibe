@@ -1,6 +1,6 @@
 # Web store: frame and languages
 
-> **Location:** `apps/web/app/layouts/`, `app/components/SiteHeader.vue`, `PhoneMenu.vue`, `SiteFooter.vue`, `app/composables/useStoreLinks.ts`, `i18n/`, `server/middleware/locale-redirect.ts`, `nuxt.config.ts` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-06
+> **Location:** `apps/web/app/layouts/`, `app/components/SiteHeader.vue`, `PhoneMenu.vue`, `SiteFooter.vue`, `app/composables/useStoreLinks.ts`, `DropBand.vue`, `FooterNextDrop.vue`, `useNextDrop.ts`, `useCountdown.ts`, `useServerClock.ts`, `useHeaderAway.ts`, `i18n/`, `server/middleware/locale-redirect.ts`, `nuxt.config.ts` · **Features:** [features/groundwork.md](../features/groundwork.md), [features/home.md](../features/home.md) · **Last updated:** 2026-12-11
 
 ## Responsible for
 
@@ -22,5 +22,7 @@ The content of the pages: each feature replaces its placeholder page (`Placehold
 - `locale-redirect.ts` sends any address without `/fr/` or `/en/` to French, and `/FR/...` or `/EN/...` to the lowercase address; it skips Nuxt's own files, `/_i18n`, `/api/...` and files with an extension. A new internal path that must not be redirected goes in its list.
 - The tab icon is `public/favicon.svg`; the dashboard has a copy of the same file.
 - The search and account icons of the design come with their features (Phases 4 and 2), not before.
+- **The band** (`DropBand.vue`) sits above the header on every page while a drop is announced, and the footer's first column then shows that drop (`FooterNextDrop.vue`). Both read one request (`useNextDrop`, `GET /api/store/next-drop`); without an answer there is simply no band. The time left counts from the API's clock (`useServerClock`), learned in the browser, never on the server. At zero the band says the drop is out, and `useState('drop-zero')` turns true for the home page.
+- **The header steps aside** on the way down past 80px (`useHeaderAway`), comes back on the way up or when something in it has the focus, and never while the phone menu is open. On the home page it is clear over the first screen (`is-over`): it knows the home page from the address, so the server and the browser draw the same header.
 - The header switches to its phone layout below 1080px: the French links need the room. Check a new menu link at that width in French.
 - Whether the phone menu is open is shared through `usePhoneMenuOpen()`, so the layout can make the page behind it `inert`.

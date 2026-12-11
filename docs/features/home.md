@@ -297,8 +297,14 @@ How the sections share the scroll scenes; the exact sizes between the preview's 
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-11 (branch `feature/home`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - **The preview's source is kept** next to the plan, [2026-12-11-home-preview.html](../plans/2026-12-11-home-preview.html), so the look and motion values don't depend on the published preview.
+  - **At zero the footer's block says the drop is out too,** like the band. The footer's "Voir le drop 001" button is drawn in the browser only: on the server the footer is drawn before the page says which drop it shows.
+  - **The header steps aside only past 80px from the top,** on every page.
+  - **"Épuisé"** is a bone tag in the error colour at the top left of the card's photo.
+  - **With reduced motion, the lines' bars switch the line in place,** since nothing is pinned.
+  - **Without JavaScript, the film shows its poster in the disk,** and its subtitle stays hidden.
+  - **The footer's first column is twice as wide** on a computer, so the next drop's date fits on one line.
+- **Checked by hand** on a separate copy (its own database, the preview's stand-ins in an uncommitted local folder), at computer and phone size: every section, the film loading only when near and the upright cut on a phone, the header clear over the first screen, and a drop planned a few minutes ahead coming out on the open page.
+- **Modules:** [api-store](../modules/api-store.md), [web-home](../modules/web-home.md), [web-frame](../modules/web-frame.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md)
