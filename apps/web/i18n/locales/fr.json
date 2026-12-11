@@ -63,6 +63,17 @@
     "storyHand": "[Une phrase : pourquoi TUNIVIBE a commencé]",
     "storyText": "[Deux ou trois phrases : qui a commencé TUNIVIBE, où les hoodies sont faits, comment les phrases sont choisies.]",
     "readStory": "Lire notre histoire",
-    "seeDrop": "Voir le {name}"
+    "seeDrop": "Voir le {name}",
+    "seeHoodie": "Voir ce hoodie",
+    "lines": {
+      "title": "Certains hoodies portent une phrase.",
+      "steps": "Les phrases",
+      "step": "Phrase {n} sur {total}"
+    },
+    "sides": {
+      "men": "Voir les hoodies homme",
+      "women": "Voir les hoodies femme",
+      "pick": "Choisis ton camp"
+    }
   }
 }

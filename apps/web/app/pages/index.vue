@@ -41,6 +41,8 @@ const hoodiesOnSale = computed(() => (home.value?.shown?.hoodies.length ?? 0) + 
     <div ref="sheet" class="home__sheet">
       <HomeSentence />
       <HomeDrop v-if="home && hoodiesOnSale" :drop="home.shown" :latest="home.latest" />
+      <HomeLines v-if="home" :lines="home.lines" />
+      <HomeSides :sides="home?.sides ?? { men: null, women: null }" :media="homeMedia.sides" />
       <HomeFacts />
       <HomeStory :photo="homeMedia.story" />
     </div>
@@ -50,6 +52,14 @@ const hoodiesOnSale = computed(() => (home.value?.shown?.hoodies.length ?? 0) + 
 <style scoped>
 .home {
   --home-title: clamp(52px, 7.2vw, 112px);
+  /* What a phone's address bar hides or frees at the bottom, for the pinned stages */
+  --low: 0px;
+}
+
+@supports (height: 100lvh) {
+  .home {
+    --low: calc(100lvh - 100svh);
+  }
 }
 
 /* Everything after the first screen slides over it */

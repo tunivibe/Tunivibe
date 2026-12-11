@@ -63,6 +63,17 @@
     "storyHand": "[One sentence: why TUNIVIBE started]",
     "storyText": "[Two or three sentences: who started TUNIVIBE, where the hoodies are made, how the lines are chosen.]",
     "readStory": "Read our story",
-    "seeDrop": "See {name}"
+    "seeDrop": "See {name}",
+    "seeHoodie": "See this hoodie",
+    "lines": {
+      "title": "Some hoodies carry a line.",
+      "steps": "The lines",
+      "step": "Line {n} of {total}"
+    },
+    "sides": {
+      "men": "See men's hoodies",
+      "women": "See women's hoodies",
+      "pick": "Pick your side"
+    }
   }
 }
