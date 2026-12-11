@@ -42,11 +42,13 @@ export function parsePrice(text: string): number | null {
   return millimes > 0 && millimes <= MAX_PRICE_MILLIMES ? millimes : null
 }
 
-/** Writes a price as the store shows it: "89 TND", "89,500 TND", "1 200 TND". */
-export function formatPrice(millimes: number): string {
-  const dinars = String(Math.floor(millimes / 1000)).replace(/\B(?=(\d{3})+$)/g, ' ')
+/** Writes a price as the store shows it: "89 TND", "89,500 TND", "1 200 TND"; in English "89.500 TND", "1,200 TND". */
+export function formatPrice(millimes: number, language: 'fr' | 'en' = 'fr'): string {
+  // In English a comma groups thousands, so the millimes follow a point: "89.500 TND", never read as 89,500
+  const [group, point] = language === 'en' ? [',', '.'] : [' ', ',']
+  const dinars = String(Math.floor(millimes / 1000)).replace(/\B(?=(\d{3})+$)/g, group)
   const rest = millimes % 1000
-  return `${dinars}${rest ? `,${String(rest).padStart(3, '0')}` : ''} TND`
+  return `${dinars}${rest ? `${point}${String(rest).padStart(3, '0')}` : ''} TND`
 }
 
 /** Reads a number of pieces as typed. Null when it isn't a whole number from 0 to 9,999. */

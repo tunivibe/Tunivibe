@@ -20,6 +20,9 @@
   --tv-success: #4E6A41;
   --tv-info: #426387;
   --tv-focus: #342B29;
+  /* The deepest browns, behind photos and the film (home page) */
+  --tv-night: #1E1614;
+  --tv-black: #0D0A09;
 
   /* Fonts */
   --tv-font-display: 'Sedgwick Ave Display', cursive;

@@ -40,6 +40,8 @@ describe('tokens.css', () => {
     ['--tv-success', '#4E6A41'],
     ['--tv-info', '#426387'],
     ['--tv-focus', '#342B29'],
+    ['--tv-night', '#1E1614'],
+    ['--tv-black', '#0D0A09'],
   ])('sets %s to %s', (name, value) => {
     expect(tokens).toMatch(new RegExp(`${name}:\\s*${value};`, 'i'))
   })

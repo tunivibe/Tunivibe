@@ -89,6 +89,16 @@ describe('formatPrice', () => {
   it('writes a price that can be read back', () => {
     expect(parsePrice(formatPrice(1234567))).toBe(1234567)
   })
+  it.each([
+    [89_000, 'fr', '89 TND'],
+    [89_500, 'fr', '89,500 TND'],
+    [1_200_500, 'fr', '1 200,500 TND'],
+    [89_000, 'en', '89 TND'],
+    [89_500, 'en', '89.500 TND'],
+    [1_200_500, 'en', '1,200.500 TND'],
+  ] as const)('writes %i millimes in %s as %s', (millimes, language, text) => {
+    expect(formatPrice(millimes, language)).toBe(text)
+  })
 })
 
 describe('stock numbers', () => {
