@@ -18,7 +18,9 @@ const hoodiePath = useHoodiePath()
 const language = computed(() => locale.value as StoreLanguage)
 const NuxtLink = resolveComponent('NuxtLink')
 
-const { shop, failed, refresh } = useShop(props.door)
+// Awaited: the page is drawn once its answer is there (2.5 seconds at most), so it never says "nothing here" while
+// the answer is on its way, and Back finds the page as long as it was
+const { shop, pending, refresh } = await useShop(props.door)
 // The page's own filters: each change builds on the last one at once, even before the address has caught up
 const filters = ref<ShopFilters>(readShopQuery(route.query, props.door))
 const view = computed(() => viewShop(shop.value?.hoodies ?? [], filters.value, props.door))
@@ -27,7 +29,7 @@ const applied = computed(() => view.value.applied)
 let writing = 0
 /** A change of filter shows the first page again; the sort and "Afficher plus" keep what is shown. */
 async function apply(change: Partial<ShopFilters>, keepShown = false) {
-  filters.value = { ...applied.value, ...(keepShown ? {} : { shown: SHOP_LIMITS.page }), ...change }
+  filters.value = withPriceInOrder({ ...applied.value, ...(keepShown ? {} : { shown: SHOP_LIMITS.page }), ...change })
   writing += 1
   try {
     await router.replace({ query: writeShopQuery(filters.value, props.door) })
@@ -119,9 +121,10 @@ useHead({
       <p v-if="intro" class="shop__intro">{{ intro }}</p>
     </header>
 
-    <div v-if="failed" class="shop__state">
+    <!-- No answer: the shop isn't answering (also while it tries again) -->
+    <div v-if="!shop" class="shop__state">
       <p>{{ t('shop.down') }}</p>
-      <TvButton variant="secondary" size="md" @click="refresh">{{ t('shop.retry') }}</TvButton>
+      <TvButton variant="secondary" size="md" :aria-busy="pending" :disabled="pending" @click="refresh">{{ t('shop.retry') }}</TvButton>
     </div>
 
     <div v-else-if="door === 'drop' && !shop?.drop" class="shop__state">
@@ -158,8 +161,9 @@ useHead({
           <p class="shop__count" aria-live="polite">{{ count }}</p>
           <div class="shop__sortbox">
             <label for="shop-sort">{{ t('shop.sort') }}</label>
-            <select id="shop-sort" name="sort" form="shop-filters" :value="applied.sort" @change="apply({ sort: ($event.target as HTMLSelectElement).value as ShopFilters['sort'] }, true)">
-              <option v-for="sort in sorts" :key="sort" :value="sort">{{ t(`shop.sorts.${sort}`) }}</option>
+            <select id="shop-sort" name="sort" form="shop-filters" @change="apply({ sort: ($event.target as HTMLSelectElement).value as ShopFilters['sort'] }, true)">
+              <!-- `selected` on the option, so the page drawn by the server shows the sort too -->
+              <option v-for="sort in sorts" :key="sort" :value="sort" :selected="sort === applied.sort">{{ t(`shop.sorts.${sort}`) }}</option>
             </select>
           </div>
         </div>
@@ -192,6 +196,7 @@ useHead({
           </button>
         </div>
         <ShopFilters class="shop__panel-body" :door="door" :view="view" prefix="panel" panel @change="apply" />
+        <p class="shop__live" aria-live="polite">{{ count }}</p>
         <div class="shop__panel-foot">
           <button class="shop__panel-clear" type="button" @click="clear">{{ t('shop.clearAll') }}</button>
           <TvButton class="shop__show" size="md" @click="closePanel">{{ t('shop.show', { n: view.total }, view.total) }}</TvButton>
@@ -494,6 +499,16 @@ useHead({
 .shop__show {
   flex: 1;
   max-width: 260px;
+}
+
+.shop__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 </style>
 

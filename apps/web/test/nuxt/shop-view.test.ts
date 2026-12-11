@@ -51,6 +51,12 @@ describe('what the shop shows', () => {
     expect(names(viewShop([hoodie], men({ max: 88 }), 'men'))).toEqual([])
   })
 
+  it('applies a price range given backwards', () => {
+    const view = viewShop([shopHoodie('À 89,500', { price: 89_500 })], men({ min: 120, max: 60 }), 'men')
+    expect(view.applied).toMatchObject({ min: 60, max: 120 })
+    expect(view.total).toBe(1)
+  })
+
   it('hides sold-out pieces only when asked', () => {
     const hoodies = [shopHoodie('Épuisé', { colours: [shopColour('noir', { m: false })] }), shopHoodie('En stock')]
     expect(names(viewShop(hoodies, men(), 'men'))).toEqual(['En stock', 'Épuisé'])

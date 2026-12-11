@@ -58,25 +58,28 @@ const valueOf = (query: LocationQuery, key: string): string | undefined => value
 const wholeNumber = (value: string | undefined): number | null => (value !== undefined && /^\d{1,9}$/.test(value) ? Number(value) : null)
 const unique = <T>(values: T[]) => [...new Set(values)]
 
+/** A price range given backwards ("De" above "À") is read the right way round. */
+export function withPriceInOrder(filters: ShopFilters): ShopFilters {
+  const { min, max } = filters
+  return min !== null && max !== null && min > max ? { ...filters, min: max, max: min } : filters
+}
+
 /** The filters an address asks for. What doesn't make sense is ignored. */
 export function readShopQuery(query: LocationQuery, door: ShopDoor): ShopFilters {
   const asked = valuesOf(query, 'size').map((size) => size.toLowerCase())
   const sort = valueOf(query, 'sort')
   const part = valueOf(query, 'part')
-  let min = wholeNumber(valueOf(query, 'min'))
-  let max = wholeNumber(valueOf(query, 'max'))
-  if (min !== null && max !== null && min > max) [min, max] = [max, min]
   const shown = wholeNumber(valueOf(query, 'shown')) ?? 0
-  return {
+  return withPriceInOrder({
     sizes: SIZES.filter((size) => asked.includes(size)),
     colours: unique(valuesOf(query, 'colour').map((key) => key.toLowerCase())),
-    min,
-    max,
+    min: wholeNumber(valueOf(query, 'min')),
+    max: wholeNumber(valueOf(query, 'max')),
     available: valueOf(query, 'available') === '1',
     sort: SHOP_SORTS.includes(sort as ShopSort) && (sort !== 'drop' || door === 'drop') ? (sort as ShopSort) : firstSort(door),
     shown: Math.max(SHOP_LIMITS.page, Math.ceil(shown / SHOP_LIMITS.page) * SHOP_LIMITS.page),
     part: door === 'drop' && (part === 'men' || part === 'women') ? part : null,
-  }
+  })
 }
 
 /** The address of these filters: only what differs from the first view. */
@@ -114,7 +117,7 @@ export function viewShop(hoodies: StoreShopHoodie[], filters: ShopFilters, door:
     return { key, nameFr, nameEn, hex }
   })
   const applied: ShopFilters = {
-    ...filters,
+    ...withPriceInOrder(filters),
     sizes: filters.sizes.filter((size) => sizes.includes(size)),
     colours: filters.colours.filter((key) => colours.some((colour) => colour.key === key)),
     part: door === 'drop' ? filters.part : null,

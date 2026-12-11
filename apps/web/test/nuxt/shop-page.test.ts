@@ -15,7 +15,9 @@ mockNuxtImport('useStoreApi', () => () => ({
     api.asked.push(key)
     const stored = api.answers.get(key)
     // A list gives its answers in turn, the last one again and again
-    const answer = Array.isArray(stored) ? (stored.length > 1 ? stored.shift() : stored[0]) : stored
+    const found = Array.isArray(stored) ? (stored.length > 1 ? stored.shift() : stored[0]) : stored
+    // A function is a slow answer: it answers when it is ready
+    const answer = typeof found === 'function' ? await (found as () => Promise<unknown>)() : found
     if (answer instanceof Error || answer === undefined) throw answer ?? new Error(`no answer for ${key}`)
     return structuredClone(answer)
   },
@@ -173,6 +175,17 @@ describe('the filters', () => {
     expect(cards(page)).toHaveLength(6)
   })
 
+  it('swaps a price range typed backwards', async () => {
+    const page = await men()
+    const side = page.get('.shop__side')
+    await side.get('input[name="min"]').setValue('120')
+    await side.get('input[name="max"]').setValue('60')
+    await changes(() => side.get('input[name="max"]').trigger('change'))
+    expect(query()).toEqual({ min: '60', max: '120' })
+    expect(page.get('.shop__count').text()).toBe('6 pièces')
+    expect((side.get('input[name="min"]').element as HTMLInputElement).value).toBe('60')
+  })
+
   it('sorts from the list', async () => {
     const page = await men()
     const select = page.get('select[name="sort"]')
@@ -233,6 +246,40 @@ describe('when nothing is shown', () => {
     expect(page.text()).toContain('Pas encore de hoodies ici.')
     expect(page.find('form').exists()).toBe(false)
     expect(page.get('.shop__state a').attributes('href')).toBe('/fr/homme')
+  })
+
+  it('waits for the answer before drawing, never saying there is nothing', async () => {
+    let open!: () => void
+    const gate = new Promise<void>((resolve) => (open = resolve))
+    api.answers.set('/store/hoodies?for=men', async () => {
+      await gate
+      return shopAnswer(varied())
+    })
+    setTimeout(() => open(), 30)
+    const page = await men()
+    expect(page.text()).not.toContain('Pas encore de hoodies ici.')
+    expect(cards(page)).toHaveLength(6)
+  })
+
+  it('keeps saying the shop is down while it tries again', async () => {
+    let open!: () => void
+    const gate = new Promise<void>((resolve) => (open = resolve))
+    api.answers.set('/store/hoodies?for=men', [
+      new Error('down'),
+      async () => {
+        await gate
+        return shopAnswer(varied())
+      },
+    ])
+    const page = await men()
+    await page.get('.shop__state button').trigger('click')
+    await settle()
+    expect(page.text()).toContain("La boutique ne répond pas pour l'instant.")
+    expect(page.text()).not.toContain('Pas encore de hoodies ici.')
+    expect(page.get('.shop__state button').attributes('aria-busy')).toBe('true')
+    open()
+    await settle()
+    expect(cards(page)).toHaveLength(6)
   })
 
   it('says when the shop does not answer, and tries again', async () => {
@@ -307,6 +354,8 @@ describe('the phone panel', () => {
     await changes(() => panel.get('input[name="size"][value="L"]').setValue(true))
     const show = panel.get('.shop__show')
     expect(show.text()).toBe('Afficher 3 pièces')
+    // The page's own count is hidden behind the panel: the panel says it too, politely
+    expect(panel.get('[aria-live="polite"]').text()).toBe('3 pièces en taille L')
     await show.trigger('click')
     expect(page.get('dialog.shop__panel').attributes('open')).toBeUndefined()
 

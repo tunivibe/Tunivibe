@@ -60,8 +60,8 @@ function onPrice() {
   <form class="shop-filters" method="get" :aria-label="t('shop.filters')" @submit.prevent="onPrice">
     <div v-if="panel" class="shop-filters__group">
       <label class="shop-filters__title" :for="id('sort')">{{ t('shop.sort') }}</label>
-      <select :id="id('sort')" class="shop-filters__select" name="sort" :value="applied.sort" @change="emit('change', { sort: ($event.target as HTMLSelectElement).value as ShopSort }, true)">
-        <option v-for="sort in sorts" :key="sort" :value="sort">{{ t(`shop.sorts.${sort}`) }}</option>
+      <select :id="id('sort')" class="shop-filters__select" name="sort" @change="emit('change', { sort: ($event.target as HTMLSelectElement).value as ShopSort }, true)">
+        <option v-for="sort in sorts" :key="sort" :value="sort" :selected="sort === applied.sort">{{ t(`shop.sorts.${sort}`) }}</option>
       </select>
     </div>
 

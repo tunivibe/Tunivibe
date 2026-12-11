@@ -56,6 +56,12 @@ describe('the shop, drawn on the server', () => {
     expect(html).toMatch(/<noscript[^>]*><style>\.shop__side\{display:flex!important\}/)
   })
 
+  it('draws the chosen sort as chosen, so the form keeps it', async () => {
+    const html = await $fetch<string>('/fr/homme?sort=price-up')
+    expect(html).toMatch(/<option[^>]*value="price-up"[^>]*selected/)
+    expect(html).not.toMatch(/<option[^>]*value="new"[^>]*selected/)
+  })
+
   it('keeps the view when the language changes', async () => {
     const html = await $fetch<string>('/fr/homme?size=M&sort=price-up')
     expect(html).toMatch(/href="\/en\/men\?size=M&amp;sort=price-up"/)

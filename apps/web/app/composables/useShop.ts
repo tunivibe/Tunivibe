@@ -5,11 +5,11 @@ import type { ShopDoor, StoreShop } from '@tunivibe/schemas'
  * A failed request keeps what the page already shows, also when the server drew it: the
  * request never ran in the browser then, so the answer kept is the page's own.
  */
-export function useShop(door: ShopDoor) {
+export async function useShop(door: ShopDoor) {
   const api = useStoreApi()
   const key = `shop-${door}`
   const shown = useNuxtData<StoreShop | null>(key)
-  const { data, status, refresh } = useAsyncData<StoreShop | null>(
+  const { data, status, refresh } = await useAsyncData<StoreShop | null>(
     key,
     async () => {
       try {
@@ -22,8 +22,8 @@ export function useShop(door: ShopDoor) {
   )
   return {
     shop: data,
-    /** No answer at all: the shop isn't answering */
-    failed: computed(() => data.value === null && (status.value === 'success' || status.value === 'error')),
+    /** A request is on its way */
+    pending: computed(() => status.value === 'pending'),
     refresh: async () => {
       await refresh()
     },
