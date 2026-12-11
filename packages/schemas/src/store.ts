@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PhotoDto } from './product.js'
+import type { Audience, PhotoDto, Size } from './product.js'
 
 /**
  * What the store's public routes answer (features/home.md). Only hoodies on sale ever
@@ -80,4 +80,54 @@ export interface StoreHome {
   sides: { men: PhotoDto | null; women: PhotoDto | null }
   /** The close-up's hoodie, when it was asked for and is on sale */
   near: { slug: string; name: string; priceMillimes: number } | null
+}
+
+/** The shop's pages: hoodies shown at a time, and how long a hoodie without a drop is new (features/shop.md). */
+export const SHOP_LIMITS = { page: 12, newDays: 14 } as const
+
+/** The shop's three doors: Homme, Femme and Nouveau drop. */
+export const SHOP_DOORS = ['men', 'women', 'drop'] as const
+export type ShopDoor = (typeof SHOP_DOORS)[number]
+
+/** `GET /api/store/hoodies?for=men|women|drop` */
+export const storeShopQuerySchema = z.object({ for: z.enum(SHOP_DOORS) })
+export type StoreShopQuery = z.infer<typeof storeShopQuerySchema>
+
+/** A colour of a hoodie in the shop, with its own photos and stock: the shop follows the chosen colour. */
+export interface StoreShopColour {
+  /** The shared colour's key, also used in the shop's address */
+  key: string
+  nameFr: string
+  nameEn: string
+  /** As #RRGGBB */
+  hex: string
+  photo: PhotoDto | null
+  second: PhotoDto | null
+  /** Every size the hoodie comes in, in order, and whether this colour has a piece left in it */
+  sizes: { size: Size; inStock: boolean }[]
+}
+
+/** A hoodie on sale behind one of the shop's doors. */
+export interface StoreShopHoodie {
+  slug: string
+  name: string
+  priceMillimes: number
+  line: string | null
+  audience: Audience
+  /** When customers first saw it, as an ISO moment */
+  seenAt: string | null
+  /** Its place in the shown drop, behind the Nouveau drop door only */
+  dropPosition: number | null
+  /** In the shown drop, or without a drop and seen in the last 14 days */
+  isNew: boolean
+  colours: StoreShopColour[]
+}
+
+/** `GET /api/store/hoodies` */
+export interface StoreShop {
+  now: string
+  /** The drop the store shows, behind the Nouveau drop door; otherwise null */
+  drop: StoreDrop | null
+  next: StoreAnnouncement | null
+  hoodies: StoreShopHoodie[]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOME_LIMITS, storeHomeQuerySchema } from '../index.js'
+import { HOME_LIMITS, SHOP_LIMITS, storeHomeQuerySchema, storeShopQuerySchema } from '../index.js'
 
 describe('the home page query', () => {
   it('reads a near slug, and nothing else', () => {
@@ -11,5 +11,18 @@ describe('the home page query', () => {
 
   it('shows four hoodies and three lines', () => {
     expect(HOME_LIMITS).toEqual({ hoodies: 4, lines: 3 })
+  })
+})
+
+describe('the shop', () => {
+  it('opens one of its three doors only', () => {
+    for (const door of ['men', 'women', 'drop']) expect(storeShopQuerySchema.parse({ for: door })).toEqual({ for: door })
+    expect(storeShopQuerySchema.safeParse({ for: 'all' }).success).toBe(false)
+    expect(storeShopQuerySchema.safeParse({ for: '' }).success).toBe(false)
+    expect(storeShopQuerySchema.safeParse({}).success).toBe(false)
+  })
+
+  it('shows 12 hoodies at a time and calls a hoodie new for 14 days', () => {
+    expect(SHOP_LIMITS).toEqual({ page: 12, newDays: 14 })
   })
 })
