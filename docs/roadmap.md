@@ -1,7 +1,7 @@
 # Roadmap
 
 > **Status:** Phases 1 to 4 planned on 2026-12-06, from the [vision](vision.md) and [the design](brand.md#the-design).
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-11
 
 This is the list of **every feature**, grouped by phase, and the **only place** where a feature's status is written. Each feature gets its file in [features/](features/README.md) when we design it.
 
@@ -41,7 +41,7 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 | [Team sign-in, with password links by e-mail](features/team-sign-in.md) | Team | Done |
 | [Hoodies: add and edit, photos, line, colours and sizes with stock](features/hoodies.md) | Team | Done |
 | [Drops: prepare a group of hoodies that comes out by itself on time](features/drops.md) | Team | Done |
-| Home page | Customer | Planned |
+| [Home page: the current drop, the next one announced in a band, the lines, the film](features/home.md) | Customer | Designed |
 | Shop, with filters and sorting | Customer | Planned |
 | Hoodie page | Customer | Planned |
 | Bag | Customer | Planned |

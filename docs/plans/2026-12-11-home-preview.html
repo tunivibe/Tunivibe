@@ -1,0 +1,719 @@
+<!--
+  The home page preview approved by the owner on 2026-12-11 (features/home.md), published as
+  https://claude.ai/artifact/X1ikn7yU4H5uBb2SMBr6j4 (version 1797022820-7c52). Kept here as the reference
+  for every look and motion value of the build. Its photos and film are stand-ins and are not in the
+  repository: they never ship. Open it with #sans-photo for the first screen without a photo.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu : accueil TUNIVIBE</title>
+<meta name="claude:search" content="Preview of the TUNIVIBE store home page, a Tunisian streetwear brand selling hoodies, in French. Full-screen opening photo, a countdown to the next drop, a row of hoodies, hoodie lines that change while scrolling, men and women, a short film that opens from a disk, a street photo strip, a close-up of a hoodie, the brand story. Photos, film and bracketed texts are stand-ins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Sedgwick+Ave&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --page:#EDE6DA; --ink:#342B29; --muted:#5F514C; --line:#AFA598; --photo:#DCD3C3; --red:#722F37; --night:#1E1614;
+  --band:44px; --head:73px; --title:clamp(52px,7.2vw,112px);
+  --low:0px; /* what a phone's address bar hides or frees at the bottom */
+  --out:cubic-bezier(0.23,1,0.32,1); --move:cubic-bezier(0.77,0,0.175,1);
+  --display:"Sedgwick Ave Display",cursive; --hand:"Sedgwick Ave",cursive; --body:Archivo,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0;font-weight:400}
+ul,ol{list-style:none}
+img{display:block;max-width:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--ink);color:var(--page)}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:1280px;margin-inline:auto;padding-inline:32px}
+.disp{font-family:var(--display);line-height:1.05}
+.hand{font-family:var(--hand);line-height:1.25}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;border:0;border-radius:2px;background:var(--red);color:#EDE6DA;font-weight:600;line-height:1;transition:background-color 160ms var(--out),color 160ms var(--out),transform 120ms var(--out)}
+.btn:active{transform:scale(.98)}
+.btn--bone{background:#EDE6DA;color:#342B29}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 14px)/100% 2px no-repeat;transition:background-size 320ms var(--out)}
+@media (hover:hover){
+  .btn:hover{background:#EDE6DA;color:#342B29}
+  .btn--bone:hover{background:var(--red);color:#EDE6DA}
+  .lines .btn--bone:hover{background:#342B29}
+  .lnk:hover{background-size:0 2px;background-position:100% calc(50% + 14px)}
+}
+
+@supports (height:100lvh){:root{--low:calc(100lvh - 100svh)}}
+
+/* ——— the next drop, above the menu */
+.band{position:relative;z-index:60;display:flex;align-items:center;height:var(--band);background:var(--red);color:#EDE6DA;font-size:15px}
+.band .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.band b{font-weight:600;margin-right:14px}
+.band time{font-weight:600;font-variant-numeric:tabular-nums;word-spacing:.1em;white-space:nowrap}
+.short{display:none}
+
+/* ——— the menu: clear over the first screen, bone after it */
+.hd{position:sticky;top:0;z-index:50;height:var(--head);margin-bottom:calc(var(--head) * -1);color:#EDE6DA;border-bottom:1px solid transparent;transition:background-color 240ms var(--out),color 240ms var(--out),border-color 240ms var(--out),transform 360ms var(--out)}
+.hd.away:not(.open):not(:focus-within){transform:translateY(-102%)}
+html:not(.js) .hd,.hd.solid,.hd.open{background:var(--page);color:var(--ink);border-bottom-color:var(--line)}
+.hd .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:100%;gap:24px}
+.logo{font-family:var(--display);font-size:32px;line-height:1.1}
+.nav{display:flex;gap:32px;font-weight:600}
+.nav a,.lang a{display:inline-flex;align-items:center;min-height:44px;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 14px)/0 2px no-repeat;transition:background-size 280ms var(--out)}
+@media (hover:hover){.nav a:hover{background-size:100% 2px}}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.lang{display:flex;font-size:14px;font-weight:600}
+.lang a{justify-content:center;min-width:40px;opacity:.8}
+.lang a[aria-current]{opacity:1}
+.ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square}
+.burger{display:none;margin-left:-10px}
+.burger path{transform-origin:12px 12px;transition:transform 260ms var(--out)}
+.open .burger path{transform:translateY(3.75px) rotate(45deg)}
+.open .burger path + path{transform:translateY(-3.75px) rotate(-45deg)}
+.m-lang{display:none}
+
+/* ——— first screen: three layers, with the disk between the street and the model */
+.hero{position:sticky;top:0;z-index:0;height:calc(100svh - var(--band));min-height:540px;overflow:hidden;background:var(--night);color:#EDE6DA;container-type:size;--sw:max(106cqw,168cqh);--sh:calc(var(--sw) * .625);--dk:min(84cqw,calc(.5 * var(--sh)))}
+.stage{position:absolute;top:-2%;left:50%;width:var(--sw);aspect-ratio:1.6;margin-left:calc(var(--sw) / -2)}
+.stage img{width:100%;height:100%}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,22,20,.55),rgba(30,22,20,.36) 30%,rgba(30,22,20,.36) 55%,rgba(30,22,20,.94))}
+.disk{position:absolute;left:50%;top:max(92px,calc(.085 * var(--sh)));width:var(--dk);height:var(--dk);margin-left:calc(var(--dk) / -2)}
+.disk i{position:absolute;inset:0;border-radius:50%;background:var(--red)}
+.disk i + i{inset:-5%;background:none;border:2px solid rgba(237,230,218,.55)}
+.front{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,22,20,0) 52%,rgba(30,22,20,.82))}
+.hero-in{position:absolute;inset:auto 0 0;margin-inline:auto;padding-bottom:clamp(32px,6cqh,64px)}
+.hero h1{font-size:clamp(44px,7cqw,116px)}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.24em;margin-bottom:-.16em}
+.hero h1 span > span{overflow:visible;margin:0;padding:0}
+.hero .hand{margin-top:6px;font-size:clamp(24px,2.6cqw,40px);color:#DCD3C3}
+.hero-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin-top:26px}
+@keyframes fade{from{opacity:0}}
+@keyframes settle{from{transform:scale(1.07)}}
+@keyframes grow{from{opacity:0;transform:scale(.5)}}
+@keyframes step{from{transform:translateY(3%) scale(1.03)}}
+@keyframes rise{from{transform:translateY(106%)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.stage--back img{animation:fade 700ms linear both,settle 1800ms var(--out) both}
+.disk i{animation:grow 1100ms var(--out) 260ms both}
+.disk i + i{animation:grow 1500ms var(--out) 420ms both}
+.stage--model img{animation:fade 600ms linear both,step 1500ms var(--out) both}
+.hero h1 span > span{animation:rise 900ms var(--out) 520ms both}
+.hero .hand{animation:up 700ms var(--out) 760ms both}
+.hero-act{animation:up 600ms var(--out) 860ms both}
+
+/* ——— the first screen without a photo, until the brand has its own (preview: #sans-photo) */
+.cue{display:none}
+.bare .hero{background:var(--red);--dk:min(72cqw,50cqh)}
+.bare .stage,.bare .scrim,.bare .front{display:none}
+.bare .band{box-shadow:inset 0 -1px rgba(237,230,218,.18)}
+.bare .disk i{background:#342B29}
+.bare .disk i + i{background:none;border-color:rgba(237,230,218,.4)}
+.bare .cue{display:block;position:absolute;left:50%;top:calc(max(92px,calc(.085 * var(--sh))) + var(--dk) * .5);z-index:1;width:max-content;max-width:min(86cqw,calc(var(--dk) * 1.25));margin:0;padding:.06em .32em .16em;background:#EDE6DA;color:#342B29;font-family:var(--hand);font-size:clamp(30px,4.6cqw,72px);line-height:1.12;text-align:center;text-wrap:balance;transform:translate(-50%,-50%) rotate(-5deg);animation:up 700ms var(--out) 640ms both}
+.bare .hero .btn--bone:hover{background:#342B29}
+
+.sheet{position:relative;z-index:1;background:var(--page)}
+
+/* ——— the sentence: its last word is on the brand's label */
+.say{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:56px 24px;padding-block:clamp(112px,19vh,200px) clamp(96px,15vh,168px)}
+.say h2{grid-column:1/-1;font-size:clamp(34px,8.3vw,128px);line-height:1.08}
+.say .ln{display:block;white-space:nowrap}
+.say .w{transition:color 420ms var(--out)}
+.scrub .say .w{color:#CFC5B5}
+.scrub .say .w.on{color:var(--ink)}
+.tape{position:relative;display:inline-block;padding:0 .16em .05em .12em;margin-left:.06em;color:#EDE6DA;transform:rotate(-2deg)}
+.tape::before{content:"";position:absolute;inset:-.02em 0 -.06em;z-index:-1;background:var(--ink);transform-origin:0 50%;transition:transform 520ms var(--move)}
+.say .tape{z-index:0}
+.scrub .say .tape::before{transform:scaleX(0)}
+.scrub .say .tape.on::before{transform:none}
+.scrub .say .tape.on{color:#EDE6DA;transition-delay:160ms}
+.say p{grid-column:8/-1;font-size:18px;color:var(--muted)}
+
+/* ——— the drop */
+.drop{scroll-margin-top:calc(var(--head) + 32px);padding-bottom:clamp(96px,14vh,152px)}
+.drop-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;margin-bottom:40px}
+.drop-h h2{font-size:var(--title);line-height:1}
+.drop-h .hand{margin-top:calc(var(--title) * .42);font-size:clamp(22px,2vw,28px);color:var(--muted)}
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.card a{display:block}
+.card .ph{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:var(--photo)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--out),opacity 320ms var(--out)}
+.card .two{opacity:0}
+.card .lab{position:absolute;left:20px;bottom:18px;z-index:1;max-width:calc(100% - 40px);padding:1px 12px 4px;background:var(--page);color:var(--ink);font-family:var(--hand);font-size:24px;line-height:1.2;transform:rotate(-1.5deg);transform-origin:0 100%;transition:transform 320ms var(--out)}
+.card .row{display:flex;justify-content:space-between;gap:16px;padding:16px 20px 0;font-weight:600}
+.card .row span:last-child{font-weight:400;white-space:nowrap}
+.card .sw{display:flex;gap:6px;padding:10px 20px 0}
+.card .sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+@media (hover:hover){
+  .card a:hover img{transform:scale(1.03)}
+  .card a:hover .two{opacity:1}
+  .card a:hover .lab{transform:rotate(-3deg) translateY(-3px)}
+}
+
+/* ——— the lines: one at a time, written while you scroll */
+.lines{position:relative;background:var(--red);color:#EDE6DA}
+.js .lines{height:calc(100svh + (var(--n) - 1) * 80svh)}
+.pin{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+.js .pin{position:sticky;top:0;height:calc(100svh + var(--low))}
+.shots{position:relative;overflow:hidden}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shots span{position:absolute;inset:0;overflow:hidden;clip-path:inset(0);transition:clip-path 900ms var(--move)}
+.shots span img{transition:transform 1300ms var(--out)}
+.shots .next{clip-path:inset(100% 0 0)}
+.shots .next img{transform:scale(1.12)}
+.talk{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:calc(var(--head) + 48px) max(32px,calc(50vw - 608px)) 56px 72px}
+.talk h2{max-width:20ch;text-wrap:balance;font-size:clamp(28px,3vw,44px);line-height:1.12}
+.says{display:grid;align-items:center}
+.says li{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity 160ms linear,visibility 0s 160ms}
+.says .on{visibility:visible;opacity:1;transition:opacity 160ms linear 140ms,visibility 0s}
+.big{font-family:var(--hand);font-size:clamp(44px,6.1vw,104px);line-height:1.06;transform:rotate(-2deg);transform-origin:0 50%;text-wrap:balance;clip-path:inset(-.2em 100% -.3em -.1em)}
+.says .on .big{clip-path:inset(-.2em -.2em -.3em -.1em);transition:clip-path 1000ms var(--move) 160ms}
+html:not(.js) .says li:first-child,html:not(.js) .says li:first-child .big{visibility:visible;opacity:1;clip-path:none}
+.src{margin-top:28px;font-size:18px;font-weight:600;max-width:34ch}
+.talk-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.steps{display:flex;gap:8px}
+.steps button{width:44px;height:44px;padding:0;border:0;background:linear-gradient(#EDE6DA,#EDE6DA) 0 50%/100% 2px no-repeat;opacity:.4;cursor:pointer;transition:opacity 240ms var(--out)}
+.steps .on{opacity:1}
+html:not(.js) .steps{display:none}
+
+/* ——— choose a side: the side you point at takes more room */
+.camp{position:relative;height:min(100svh,940px);min-height:600px;overflow:hidden;background:var(--night);color:#EDE6DA}
+.side{position:absolute;inset:0;transition:clip-path 700ms var(--out)}
+.side--m{clip-path:inset(0 50% 0 0)}
+.side--f{clip-path:inset(0 0 0 50%)}
+.side img{position:absolute;top:0;width:60%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 1100ms var(--out)}
+.side--m img{left:0;object-position:50% 34%}
+.side--f img{right:0;object-position:50% 26%}
+.side::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(180deg,rgba(30,22,20,0),rgba(30,22,20,.82))}
+.side span{position:absolute;z-index:1;bottom:40px}
+.side--m span{left:max(32px,calc(50vw - 608px))}
+.side--f span{right:max(32px,calc(50vw - 608px));text-align:right}
+.side b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(56px,8vw,124px);line-height:1}
+.side em{display:inline-block;margin-top:18px;padding-bottom:5px;font-style:normal;font-weight:600;background:linear-gradient(#EDE6DA,#EDE6DA) 0 100%/100% 2px no-repeat;transition:background-size 320ms var(--out)}
+.stick{position:absolute;z-index:2;left:50%;top:50%;display:flex;align-items:center;justify-content:center;width:188px;height:188px;margin:-94px 0 0 -94px;padding:0 12px 6px;border-radius:50%;background:var(--red);font-size:36px;line-height:1.02;text-align:center;transform:rotate(-8deg);pointer-events:none;transition:transform 700ms var(--out)}
+@media (hover:hover) and (min-width:721px){
+  .camp:has(.side--m:hover) .side--m{clip-path:inset(0 41% 0 0)}
+  .camp:has(.side--m:hover) .side--f{clip-path:inset(0 0 0 59%)}
+  .camp:has(.side--m:hover) .stick{transform:translateX(9vw) rotate(4deg)}
+  .camp:has(.side--f:hover) .side--f{clip-path:inset(0 0 0 41%)}
+  .camp:has(.side--f:hover) .side--m{clip-path:inset(0 59% 0 0)}
+  .camp:has(.side--f:hover) .stick{transform:translateX(-9vw) rotate(-20deg)}
+  .side:hover img{transform:none}
+  .side:hover em{background-size:0 2px;background-position:100% 100%}
+}
+
+/* ——— the film: seen through the disk, then the disk opens on the whole screen */
+.film{position:relative;background:var(--page);--r0:min(15vw,25svh)}
+.js .film{height:260svh}
+.film-s{position:relative;height:100svh;overflow:hidden}
+.js .film-s{position:sticky;top:0;height:calc(100svh + var(--low))}
+.film h2 span{position:absolute;top:50%;font-size:min(13vw,32svh);line-height:1;white-space:nowrap;margin-top:-.52em}
+.film h2 span:first-child{right:calc(50% + var(--r0) + 2.6vw)}
+.film h2 span:last-child{left:calc(50% + var(--r0) + 2.6vw)}
+.ring{position:absolute;left:50%;top:50%;width:calc(var(--r0) * 2);height:calc(var(--r0) * 2);margin:calc(var(--r0) * -1) 0 0 calc(var(--r0) * -1);border-radius:50%;background:var(--red)}
+.film-v{position:absolute;inset:0;overflow:hidden;background:var(--night);clip-path:circle(calc(var(--r0) * .92) at 50% 50%)}
+.film-v video{position:absolute;left:50%;top:50%;width:max(100vw,calc((100svh + var(--low)) * var(--wh)));height:max(calc(100svh + var(--low)),calc(100vw * var(--hw)));--wh:16/9;--hw:9/16;object-fit:cover;transform:translate(-50%,-50%)}
+.film-v::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,rgba(30,22,20,0),rgba(30,22,20,.62))}
+.bar{position:absolute;left:0;right:0;height:11svh;background:#120D0C;transition:transform 700ms var(--move)}
+.bar--t{top:0;transform:translateY(-100%)}
+.bar--b{bottom:0;height:calc(11svh + var(--low));transform:translateY(100%)}
+.wide .bar{transform:none}
+.subs{position:absolute;left:16px;right:16px;bottom:calc(11svh + var(--low) + 28px);text-align:center;color:#EDE6DA;font-family:var(--hand);font-size:clamp(26px,3vw,46px);line-height:1.15;text-wrap:balance}
+.subs span{display:block;margin-top:8px;font:600 16px/1.4 var(--body)}
+.film-ui{position:absolute;left:0;right:0;bottom:var(--low);height:11svh;color:#EDE6DA}
+.film-ui .wrap{display:flex;align-items:center;justify-content:space-between;height:100%}
+.pause{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:600;cursor:pointer}
+.pause svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square}
+.pause .go,.off .pause .st{display:none}.off .pause .go{display:block}
+.subs,.film-ui{visibility:hidden;opacity:0;transition:opacity 200ms linear,visibility 0s 200ms}
+.wide .subs,.wide .film-ui{visibility:visible;opacity:1;transition:opacity 420ms linear 380ms,visibility 0s}
+
+/* ——— seen in the street: a strip that travels while the page goes by */
+.rue-s{padding-block:clamp(96px,15vh,160px);overflow:hidden}
+@media (min-width:721px) and (prefers-reduced-motion:no-preference){
+  .js .rue{height:220svh}
+  .js .rue-s{position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:calc(100svh + var(--low));padding-block:24px}
+}
+.rue-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;margin-bottom:clamp(28px,5vh,56px)}
+.rue-h h2{font-size:var(--title);line-height:1}
+.rue-h p{margin-top:clamp(16px,2vw,28px);font-size:clamp(22px,2vw,28px);color:var(--muted)}
+.strip{display:flex;align-items:flex-start;width:max-content;gap:clamp(12px,1.7vw,24px);padding-inline:max(32px,calc(50vw - 608px));--h:min(58svh,640px)}
+.strip li{position:relative;flex:none;overflow:hidden;background:var(--photo);height:var(--h);aspect-ratio:var(--a)}
+.strip .low{height:calc(var(--h) * .68);margin-top:calc(var(--h) * .32)}
+.strip .up{height:calc(var(--h) * .74)}
+.strip img{position:absolute;top:0;left:-9%;width:118%;height:100%;object-fit:cover}
+
+/* ——— up close: one photo, and the camera goes along it */
+.near{position:relative;background:#0D0A09;color:#EDE6DA}
+.js .near{height:290svh}
+.near-s{position:relative;height:100svh;overflow:hidden}
+.js .near-s{position:sticky;top:0;height:calc(100svh + var(--low))}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.cam::after{content:"";position:absolute;inset:0 -1px;background:linear-gradient(90deg,#0D0A09,rgba(13,10,9,0) 24%,rgba(13,10,9,0) 76%,#0D0A09)}
+.cam img{display:block;width:100%;height:100%}
+.near-s::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,10,9,.94) 8%,rgba(13,10,9,.7) 36%,rgba(13,10,9,0) 58%)}
+.near-in{position:absolute;z-index:1;inset:0;margin-inline:auto;display:flex;flex-direction:column;justify-content:space-between;padding-block:calc(var(--head) + 48px) calc(56px + var(--low))}
+.near ol{display:grid;align-items:center;flex:1}
+.near li{grid-area:1/1;max-width:min(46vw,600px);visibility:hidden;transition:visibility 0s 420ms}
+.near li.on{visibility:visible;transition:none}
+.near h2,.near h3{font-size:var(--title);line-height:1}
+.near .hide{display:block;overflow:hidden;padding:.24em .1em .5em 0;margin:-.24em 0 0}
+.near .hide > span{display:block;transform:translateY(130%);transition:transform 420ms var(--move)}
+.near .was .hide > span{transform:translateY(-130%)}
+.near .on .hide > span{transform:none;transition:transform 800ms var(--out) 160ms}
+.near li p{font-size:18px;max-width:34ch;opacity:0;transition:opacity 200ms linear}
+.near li p.hand{font-size:clamp(24px,2.4vw,34px);color:#DCD3C3}
+.near li.on p{opacity:1;transition:opacity 420ms linear 380ms}
+
+/* ——— the story, on one wide photo */
+.story{position:relative;display:flex;align-items:flex-end;min-height:min(92svh,820px);background:var(--night);color:#EDE6DA;overflow:hidden}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,22,20,.92),rgba(30,22,20,.74) 46%,rgba(30,22,20,.04) 80%)}
+.story .wrap{position:relative;z-index:1;padding-block:96px 72px}
+.story h2{font-size:var(--title);line-height:1}
+.story .hand{text-wrap:balance;margin-top:18px;font-size:clamp(24px,2.2vw,32px);color:#DCD3C3}
+.story p.txt{max-width:44ch;margin:20px 0 14px;font-size:18px}
+
+/* ——— good to know: before leaving, not before looking */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:72px}
+.facts li{display:flex;gap:16px}
+.facts svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:square}
+.facts b{display:block;font-size:18px;font-weight:600;line-height:1.5}
+.facts span{color:var(--muted)}
+
+.soon h2{font-size:clamp(52px,5.4vw,80px);line-height:1}
+.soon .hand{margin-top:clamp(26px,2.7vw,40px);font-size:clamp(22px,2vw,28px);color:var(--muted)}
+.soon time{display:block;margin:6px 0 24px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;word-spacing:.1em}
+@media (hover:hover){.soon .btn:hover{background:#342B29;color:#EDE6DA}}
+.cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px 32px;padding-block:clamp(64px,10vh,104px) 56px}
+.cols h3{margin-bottom:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.cols li a,.cols li span{display:inline-flex;align-items:center;min-height:40px}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-block:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.base span:last-child{display:flex;gap:24px}
+.big-logo{display:flex;justify-content:center;overflow:hidden;font-family:var(--display);font-size:24.4vw;line-height:1.16;padding-top:.07em}
+.big-logo i{font-style:normal;transition:transform 900ms var(--out) var(--d)}
+.big-logo.hold i{transform:translateY(112%)}
+
+/* ——— photos open from the bottom, once */
+.unveil{transition:clip-path 1000ms var(--move) var(--d,0ms)}
+.unveil.hold{clip-path:inset(100% 0 0)}
+
+@media (max-width:1080px){
+  .burger{display:flex}
+  .lang{display:none}
+  .nav{position:fixed;inset:var(--menu-top,73px) 0 0;display:none;flex-direction:column;gap:0;padding:8px 20px 28px;background:var(--page)}
+  .open .nav{display:flex;animation:fade 200ms linear}
+  .nav a{min-height:64px;border-bottom:1px solid var(--line);font-size:24px;background:none}
+  .m-lang{display:flex;gap:8px;margin-top:auto}
+  .nav .m-lang a{flex:1;justify-content:center;min-height:48px;border:1px solid var(--line);font-size:16px}
+  .nav .m-lang a[aria-current]{background:var(--ink);color:var(--page)}
+}
+@media (max-width:720px){
+  :root{--band:60px;--head:61px}
+  .wrap{padding-inline:16px}
+  .logo{font-size:28px}
+  .band{font-size:14px}
+  .band .wrap{display:block}
+  .band time{display:block;font-size:16px;line-height:1.3}
+  .long{display:none}.short{display:inline}
+  .hero h1{font-size:15cqw}
+  .hero h1 span > span{text-wrap:balance}
+  .hero-act{gap:8px 24px}
+  .say{display:block}
+  .say h2{font-size:15vw;line-height:1.04}
+  .say .ln{white-space:normal}
+  .say p{margin-top:36px}
+  .drop-h{display:block;margin-bottom:24px}
+  .drop-h .lnk{margin-top:8px}
+  .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding-inline:16px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .card{flex:0 0 76vw;scroll-snap-align:start}
+  .card .row,.card .sw{padding-inline:2px}
+  .card .lab{left:14px;bottom:14px}
+  .pin{grid-template-columns:none;grid-template-rows:calc(40svh + var(--head)) minmax(0,1fr)}
+  .shots img{object-position:50% 22%}
+  .talk{gap:12px;padding:24px 16px calc(20px + var(--low))}
+  .talk h2{max-width:none;font-size:24px}
+  .big{font-size:clamp(38px,12vw,60px)}
+  .src{margin-top:14px;font-size:16px}
+  .talk-f .btn{min-height:50px;padding:0 22px}
+  .steps button{width:34px}
+  .camp{height:auto;min-height:0}
+  .side{position:relative;display:block;height:50svh;clip-path:none!important;overflow:hidden}
+  .side img{width:100%;transform:none}
+  .side span{left:16px!important;right:16px;bottom:24px;text-align:left!important}
+  .side--f span{text-align:right!important}
+  .side em{margin-top:10px}
+  .stick{left:auto;right:20px;width:132px;height:132px;margin:-66px 0 0;padding:0 8px 4px;font-size:26px}
+  .rue-h{display:block}
+  .rue-h .lnk{margin-top:8px}
+  .strip-o{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}
+  .strip-o::-webkit-scrollbar{display:none}
+  .strip{padding-inline:16px;--h:min(58svh,440px)}
+  .strip li{scroll-snap-align:start}
+  .strip img{left:0;width:100%}
+  .story{min-height:86svh}
+  .story img{object-position:52% 50%}
+  .story::after{background:linear-gradient(180deg,rgba(30,22,20,.1),rgba(30,22,20,.9) 62%)}
+  .story .wrap{padding-block:45svh 40px}
+  .facts{grid-template-columns:none;padding-block:48px;gap:20px}
+  .cols{grid-template-columns:1fr 1fr}
+  .cols > :first-child{grid-column:1/-1}
+}
+@media (max-aspect-ratio:1/1){
+  .film{--r0:min(36vw,21svh)}
+  .js .film{height:240svh}
+  .film h2 span{left:0!important;right:0!important;top:auto;margin:0;text-align:center;font-size:min(30vw,17svh)}
+  .film h2 span:first-child{bottom:calc(50% + var(--r0) + 12px)}
+  .film h2 span:last-child{top:calc(50% + var(--r0) + 16px)}
+  .film-v video{--wh:9/16;--hw:16/9}
+  .bar,.film-ui{height:12svh}
+  .bar--b{height:calc(12svh + var(--low))}
+  .subs{bottom:calc(12svh + var(--low) + 20px)}
+  .js .near{height:280svh}
+  .near-s::after{background:linear-gradient(180deg,rgba(13,10,9,0) 34%,rgba(13,10,9,.9) 66%)}
+  .near-in{justify-content:flex-end;gap:20px;padding-block:0 calc(28px + var(--low))}
+  .near ol{flex:none;align-items:end}
+  .near li{max-width:none}
+}
+@media (max-height:540px) and (orientation:landscape){
+  :root{--title:clamp(40px,16svh,72px)}
+  .hero{min-height:0}
+  .hero h1{font-size:min(8cqw,19cqh)}
+  .hero .hand{margin-top:0;font-size:22px}
+  .hero-act{margin-top:10px}
+  .hero-in{padding-bottom:16px}
+  .btn{min-height:48px}
+  .talk{gap:8px;padding-top:24px;padding-bottom:calc(16px + var(--low));padding-left:32px}
+  .talk h2{font-size:22px;max-width:none}
+  .big{font-size:clamp(28px,11svh,48px)}
+  .src{margin-top:8px;font-size:16px}
+  .near-in{padding-block:24px calc(20px + var(--low))}
+  .camp{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:1ms!important;transition-delay:0ms!important}
+  .hold,.hold i{clip-path:none!important;transform:none!important}
+  .js .film,.js .near{height:auto}
+  .js .film-s,.js .near-s{position:relative}
+  .film h2{position:absolute;z-index:1;left:max(16px,calc(50vw - 608px));top:calc(11svh + 24px);color:#EDE6DA}
+  .film h2 span{position:static!important;margin:0 .12em 0 0;font-size:var(--title)}
+  .ring{display:none}.film-v{clip-path:none}
+  .strip-o{overflow-x:auto}
+  .near ol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:28px}
+  .near li{visibility:visible}.near h3{font-size:clamp(28px,3vw,44px)}
+  .film-v video{transform:translate(-50%,-50%)!important}
+  .near .hide > span{transform:none!important}.near li p{opacity:1}
+}
+</style>
+</head>
+<body>
+<aside class="band" aria-label="Prochain drop"><div class="wrap"><span><b>Drop 002</b><span class="long">Vendredi 18 décembre à 18:00</span><span class="short">Ven. 18 déc. à 18:00</span></span><time class="left">9 j 04 h 12 min 08 s</time></div></aside>
+
+<header class="hd" id="hd"><div class="wrap">
+  <div><button class="ic burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.25H21"/><path d="M3 15.75H21"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Menu principal"><a href="#drop">Nouveau drop</a><a href="#camp">Homme</a><a href="#camp">Femme</a><a href="#story">Notre histoire</a><div class="m-lang"><a href="#top" lang="fr" aria-current="true">Français</a><a href="#top" lang="en">English</a></div></nav></div>
+  <a class="logo" href="#top" aria-label="TUNIVIBE, accueil">TUNIVIBE</a>
+  <div class="tools"><nav class="lang" aria-label="Langue"><a href="#top" lang="fr" aria-current="true" aria-label="Français">FR</a><a href="#top" lang="en" aria-label="English">EN</a></nav><a class="ic" href="#drop" aria-label="Sac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.75 8.25H19.25V20.25H4.75Z"/><path d="M8.75 8.25V7C8.75 5.1 10.2 3.75 12 3.75S15.25 5.1 15.25 7V8.25"/></svg></a></div>
+</div></header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="stage stage--back"><img src="photos/street.jpg" fetchpriority="high" width="1440" height="900" alt="Photo provisoire : une personne en veste noire et bonnet, debout au milieu d'une rue"></div>
+  <div class="scrim"></div>
+  <div class="disk" aria-hidden="true"><i></i><i></i></div>
+  <p class="cue" aria-hidden="true">[La phrase d'un hoodie du drop]</p>
+  <div class="stage stage--model"><img src="photos/model.webp" fetchpriority="high" width="1440" height="900" alt=""></div>
+  <div class="front"></div>
+  <div class="hero-in wrap">
+    <h1 class="disp"><span><span>Le streetwear de Tunisie.</span></span></h1>
+    <p class="hand">Des hoodies pour homme et femme.</p>
+    <div class="hero-act"><a class="btn btn--bone" href="#drop">Voir le drop 001</a><a class="lnk" href="#story">Notre histoire</a></div>
+  </div>
+</section>
+
+<div class="sheet">
+<section class="say wrap" id="say">
+  <h2 class="disp"><span class="ln"><span class="w">Streetwear</span> <span class="w">tunisien,</span></span> <span class="ln"><span class="w">avec</span> <span class="w">ou</span> <span class="w">sans</span> <span class="w tape">mots.</span></span></h2>
+  <p>Certains hoodies portent les mots de la rue et de la scène rap. D'autres n'en portent aucun.</p>
+</section>
+
+<section class="drop" id="drop" aria-labelledby="drop-t">
+  <div class="wrap drop-h"><div><h2 class="disp" id="drop-t">Drop 001</h2><p class="hand">[Une phrase sur ce drop]</p></div><a class="lnk" href="#drop">Voir tout le drop</a></div>
+  <ul class="rail">
+    <li class="card"><a href="#drop"><span class="ph unveil"><img src="photos/tan.jpg" alt="Photo provisoire : hoodie camel"><span class="lab">[Phrase]</span></span><span class="row"><span>[Nom du hoodie]</span><span>[00] TND</span></span><span class="sw" role="img" aria-label="Couleurs : camel, noir"><i style="background:#A8714F"></i><i style="background:#1C1C1E"></i></span></a></li>
+    <li class="card"><a href="#drop"><span class="ph unveil" style="--d:90ms"><img src="photos/white.jpg" alt="Photo provisoire : hoodie blanc"></span><span class="row"><span>[Nom du hoodie]</span><span>[00] TND</span></span><span class="sw" role="img" aria-label="Couleurs : blanc, gris"><i style="background:#F4F1EA"></i><i style="background:#9A9A9D"></i></span></a></li>
+    <li class="card"><a href="#drop"><span class="ph unveil" style="--d:160ms"><img src="photos/green.jpg" alt="Photo provisoire : hoodie vert"><img class="two" src="photos/green2.jpg" alt="" loading="lazy"><span class="lab">[Une autre phrase]</span></span><span class="row"><span>[Nom du hoodie]</span><span>[00] TND</span></span><span class="sw" role="img" aria-label="Couleur : vert"><i style="background:#2F4A42"></i></span></a></li>
+    <li class="card"><a href="#drop"><span class="ph unveil" style="--d:210ms"><img src="photos/pink.jpg" alt="Photo provisoire : hoodie rose"></span><span class="row"><span>[Nom du hoodie]</span><span>[00] TND</span></span><span class="sw" role="img" aria-label="Couleurs : rose, noir"><i style="background:#DDB3AE"></i><i style="background:#1C1C1E"></i></span></a></li>
+  </ul>
+</section>
+
+<section class="lines" id="lines" style="--n:3" aria-labelledby="lines-t">
+  <div class="pin">
+    <div class="shots"><span><img src="photos/line.jpg" alt="Photo provisoire : hoodie gris contre un mur tagué"></span><span class="next"><img src="photos/blinds.jpg" alt="Photo provisoire : hoodie gris foncé, capuche mise"></span><span class="next"><img src="photos/night.jpg" alt="Photo provisoire : hoodie brun, la nuit"></span></div>
+    <div class="talk">
+      <h2 class="disp" id="lines-t">Certains hoodies portent une phrase.</h2>
+      <ol class="says">
+        <li class="on"><p class="big">[La phrase du hoodie]</p><p class="src">[D'où elle vient : la chanson, l'artiste ou la rue]</p></li>
+        <li><p class="big">[Une punchline]</p><p class="src">[D'où elle vient]</p></li>
+        <li><p class="big">[Une autre, un peu plus longue]</p><p class="src">[D'où elle vient]</p></li>
+      </ol>
+      <div class="talk-f"><a class="btn btn--bone" href="#lines">Voir ce hoodie</a><div class="steps" role="group" aria-label="Les phrases"><button class="on" type="button" aria-label="Phrase 1 sur 3"></button><button type="button" aria-label="Phrase 2 sur 3"></button><button type="button" aria-label="Phrase 3 sur 3"></button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="camp" id="camp" aria-labelledby="camp-t">
+  <a class="side side--m" href="#camp"><img src="photos/men.jpg" alt="Photo provisoire : un homme en hoodie, devant la ville"><span><b>Homme</b><em>Voir les hoodies homme</em></span></a>
+  <a class="side side--f" href="#camp"><img src="photos/women.jpg" alt="Photo provisoire : une femme en hoodie blanc"><span><b>Femme</b><em>Voir les hoodies femme</em></span></a>
+  <h2 class="stick disp" id="camp-t"><span>Choisis<br>ton camp</span></h2>
+</section>
+
+<section class="film" id="film" aria-labelledby="film-t">
+  <div class="film-s">
+    <h2 class="disp" id="film-t"><span>Le</span> <span>film</span></h2>
+    <div class="ring" aria-hidden="true"></div>
+    <div class="film-v"><video poster="photos/poster.jpg" muted loop playsinline preload="none" aria-label="Film provisoire : des jeunes dans la rue, entre graffitis et skate"></video></div>
+    <div class="bar bar--t"></div><div class="bar bar--b"></div>
+    <p class="subs">[Une phrase du film, en sous-titre]<span>[Qui la dit]</span></p>
+    <div class="film-ui"><div class="wrap"><a class="lnk" href="#drop">Voir le drop 001</a><button class="pause" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M8.5 5.5V18.5M15.5 5.5V18.5"/><path class="go" d="M8 5.5L18.5 12 8 18.5Z"/></svg><span>Pause</span></button></div></div>
+  </div>
+</section>
+
+<section class="rue" id="rue" aria-labelledby="rue-t">
+  <div class="rue-s"><div class="wrap rue-h"><div><h2 class="disp" id="rue-t">Vu dans la rue</h2><p class="hand">Tague-nous, tu finiras peut-être ici.</p></div><a class="lnk" href="#rue">@[ton_instagram]</a></div>
+  <div class="strip-o"><ul class="strip">
+    <li style="--a:3/4"><img src="photos/mural.jpg" loading="lazy" alt="Photo provisoire : une femme en hoodie blanc, accroupie devant une fresque"></li>
+    <li class="low" style="--a:3/2"><img src="photos/trio.jpg" loading="lazy" alt="Photo provisoire : trois amis, celui du milieu a sa capuche"></li>
+    <li class="up" style="--a:4/5"><img src="photos/backs.jpg" loading="lazy" alt="Photo provisoire : deux amis en hoodie, de dos, la nuit"></li>
+    <li style="--a:3/4"><img src="photos/fisheye.jpg" loading="lazy" alt="Photo provisoire : une femme en hoodie, capuche mise, vue de très près"></li>
+    <li class="low" style="--a:1/1"><img src="photos/phones.jpg" loading="lazy" alt="Photo provisoire : un homme en pull sable, un casque autour du cou"></li>
+    <li class="up" style="--a:5/4"><img src="photos/wall.jpg" loading="lazy" alt="Photo provisoire : une personne en blanc marche devant un mur peint" style="object-position:50% 66%"></li>
+    <li style="--a:3/4"><img src="photos/friends.jpg" loading="lazy" alt="Photo provisoire : trois amis devant une fresque" style="object-position:50% 20%"></li>
+  </ul></div></div>
+</section>
+
+<section class="near" id="near" aria-labelledby="near-t">
+  <div class="near-s">
+    <div class="cam"><img src="photos/close.jpg" width="2200" height="3300" loading="lazy" alt="Photo provisoire : un hoodie camel vu de face, capuche baissée, mains dans la poche"></div>
+    <div class="near-in wrap">
+      <ol>
+        <li class="on"><h2 class="disp" id="near-t"><span class="hide"><span>De près</span></span></h2><p class="hand">[Nom du hoodie], [00] TND</p></li>
+        <li><h3 class="disp"><span class="hide"><span>La capuche</span></span></h3><p>[Comment elle est faite, comment elle tient]</p></li>
+        <li><h3 class="disp"><span class="hide"><span>Le tissu</span></span></h3><p>[La matière, le poids, ce qu'on sent en le portant]</p></li>
+      </ol>
+      <div><a class="btn btn--bone" href="#near">Voir ce hoodie</a></div>
+    </div>
+  </div>
+</section>
+
+<ul class="wrap facts" aria-label="Bon à savoir">
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.75 6.25H21.25V17.75H2.75Z"/><circle cx="12" cy="12" r="2.75"/></svg><div><b>Paiement à la livraison</b><span>Tu paies quand ton colis arrive.</span></div></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.75 6.25H14.25V16.75H2.75Z"/><path d="M14.25 9.75H18.5L21.25 13V16.75H14.25"/><circle cx="7" cy="17.5" r="1.75"/><circle cx="17.5" cy="17.5" r="1.75"/></svg><div><b>Livraison en Tunisie</b><span>[En combien de jours, à quel prix]</span></div></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4.25 9.75 9 14.5"/><path d="M4.75 9.75H15C17.9 9.75 19.75 12 19.75 14.75S17.9 19.75 15 19.75H11"/></svg><div><b>Retours</b><span>[Combien de jours]</span></div></li>
+</ul>
+
+<section class="story" id="story" aria-labelledby="story-t">
+  <img src="photos/sewing.jpg" loading="lazy" alt="Photo provisoire : des mains guident un tissu sous une machine à coudre">
+  <div class="wrap"><h2 class="disp" id="story-t">Notre histoire</h2><p class="hand">[Une phrase : pourquoi TUNIVIBE a commencé]</p><p class="txt">[Deux ou trois phrases : qui a commencé TUNIVIBE, où les hoodies sont faits, comment les phrases sont choisies.]</p><a class="lnk" href="#story">Lire notre histoire</a></div>
+</section>
+
+<footer class="ft">
+  <div class="wrap cols">
+    <div class="soon"><h2 class="disp">Drop 002</h2><p class="hand">Vendredi 18 décembre à 18:00</p><time class="left"></time><a class="btn" href="#drop">Voir le drop 001</a></div>
+    <div><h3>Boutique</h3><ul><li><a href="#drop">Nouveau drop</a></li><li><a href="#camp">Homme</a></li><li><a href="#camp">Femme</a></li></ul></div>
+    <div><h3>Aide</h3><ul><li><a href="#top">Livraison</a></li><li><a href="#top">Retours</a></li><li><a href="#top">Guide des tailles</a></li></ul></div>
+    <div><h3>Contact</h3><ul><li><a href="#top">Instagram</a></li><li><span>[e-mail]</span></li><li><span>[téléphone]</span></li></ul></div>
+  </div>
+  <div class="wrap"><div class="base"><span>© [ANNÉE] TUNIVIBE. Aperçu : les photos et le film sont provisoires.</span><span><a href="#top">Conditions de vente</a><a href="#top">Confidentialité</a></span></div></div>
+  <div class="big-logo" aria-hidden="true"><i style="--d:0ms">T</i><i style="--d:60ms">U</i><i style="--d:110ms">N</i><i style="--d:150ms">I</i><i style="--d:185ms">V</i><i style="--d:215ms">I</i><i style="--d:240ms">B</i><i style="--d:260ms">E</i></div>
+</footer>
+</div>
+</main>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const cue = $('.cue'), hd = $('#hd'), hero = $('#hero'), back = $('.stage--back'), model = $('.stage--model'), disk = $('.disk'), words = $('.hero-in')
+const sheet = $('.sheet'), say = $$('#say .w'), sayH = $('#say h2')
+const lines = $('#lines'), shots = $$('.shots span'), says = $$('.says li'), steps = $$('.steps button')
+let shown = 0, px = 0, py = 0, tx = 0, ty = 0, queued = false, lastY = scrollY
+
+function chapter(i) {
+  if (i === shown) return
+  shown = i
+  shots.forEach((s, n) => s.classList.toggle('next', n > i))
+  says.forEach((s, n) => s.classList.toggle('on', n === i))
+  steps.forEach((s, n) => s.classList.toggle('on', n === i))
+}
+
+function frame() {
+  queued = false
+  const t0 = performance.now(); step = Math.min(40, t0 - now > 200 ? 16 : t0 - now); now = t0
+  const vh = innerHeight, top = sheet.getBoundingClientRect().top
+  hd.classList.toggle('solid', top <= hd.offsetHeight)
+  const y = scrollY
+  if (Math.abs(y - lastY) > 6) { hd.classList.toggle('away', y > lastY && top < 0); lastY = y }
+  // The first screen steps back while the page slides over it; pointing moves its three layers apart
+  const gone = clamp(1 - top / hero.offsetHeight)
+  hero.style.visibility = gone >= 1 ? 'hidden' : ''
+  if (gone < 1 && !calm) {
+    px += (tx - px) * 0.09; py += (ty - py) * 0.09
+    back.style.transform = `translate3d(${px * -7}px, ${py * -4 + gone * 34}px, 0) scale(${1 + gone * 0.05})`
+    disk.style.transform = `translate3d(${px * -16}px, ${py * -9 + gone * 90}px, 0)`
+    cue.style.translate = `${px * -24}px ${py * -12 + gone * 70}px`
+    model.style.transform = `translate3d(${px * 12}px, ${py * 5 + gone * 34}px, 0) scale(${1 + gone * 0.05})`
+    words.style.transform = `translate3d(0, ${gone * -70}px, 0)`
+    words.style.opacity = clamp(1.15 - gone * 1.9)
+    if (Math.abs(tx - px) + Math.abs(ty - py) > 0.004) ask()
+  }
+  if (!calm) {
+    const r = sayH.getBoundingClientRect()
+    const n = Math.round(clamp((vh * 0.8 - r.top) / (vh * 0.42)) * say.length)
+    say.forEach((w, i) => w.classList.toggle('on', i < n))
+  }
+  if (!calm) { film(vh); strip(vh); tale(vh) }
+  camera(vh)
+  const l = lines.getBoundingClientRect(), room = lines.offsetHeight - vh
+  chapter(clamp(Math.floor(clamp(-l.top / room) * shots.length * 0.999), 0, shots.length - 1))
+}
+
+// ——— The scroll gives the aim; what is on screen follows it a little behind, like a camera on a rail
+const ease = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t
+const pinned = (el, vh) => { const r = el.getBoundingClientRect(); return { p: clamp(-r.top / (r.height - el.firstElementChild.offsetHeight)), top: r.top, near: r.top < vh * 1.2 && r.bottom > -vh * 0.2 } }
+const upright = matchMedia('(max-aspect-ratio: 1/1)')
+let now = 0, step = 16
+const follow = (o, to, rate) => { o.v += (to - o.v) * (1 - Math.exp(-rate * step / 1000)); if (Math.abs(to - o.v) < 0.0004) o.v = to; else ask(); return o.v }
+
+const filmEl = $('#film'), view = $('.film-v'), video = $('.film-v video'), ring = $('.ring'), [lead, tail] = $$('#film h2 span'), filmAt = { v: 0 }
+function film(vh) {
+  const { p, near, top } = pinned(filmEl, vh)
+  if (!near) return
+  const come = ease(clamp(1.15 - top / vh)), t = follow(filmAt, p, 10), go = clamp((t - 0.04) / 0.54), k = go * go * go * 0.6 + ease(go) * 0.4
+  const r0 = ring.offsetWidth / 2 * mix(0.3, 1, come), end = Math.hypot(innerWidth, vh) / 2 + 4, out = mix(r0, end, k) * mix(1, 1.04, go)
+  const tall = upright.matches, push = out - r0
+  // The film grows with its disk: the disk always shows most of the picture, and is never empty at its edge
+  const r = mix(r0 * 0.92, end, k), W = video.offsetWidth, H = video.offsetHeight
+  const s = Math.max(mix(r0 * 2.1 / H, 1, k), Math.min(r * 2.06, vh) / H, Math.min(r * 2.06, innerWidth) / W)
+  view.style.clipPath = `circle(${r}px at 50% 50%)`
+  video.style.transform = `translate(-50%, -50%) scale(${s})`
+  ring.style.transform = `scale(${out / (ring.offsetWidth / 2)})`
+  lead.style.transform = tall ? `translateY(${-push}px)` : `translateX(${-push}px)`
+  tail.style.transform = tall ? `translateY(${push}px)` : `translateX(${push}px)`
+  filmEl.classList.toggle('wide', t > 0.54)
+}
+
+const rue = $('.strip'), frames = $$('.strip li img'), rueAt = { v: 0 }
+function strip(vh) {
+  if (innerWidth <= 720) { rue.style.transform = ''; frames.forEach((f) => { f.style.transform = '' }); return }
+  const { p, near } = pinned($('#rue'), vh)
+  if (!near) return
+  const go = clamp((follow(rueAt, p, 8) - 0.04) / 0.92), way = rue.offsetWidth - innerWidth
+  rue.style.transform = `translate3d(${-way * go}px, 0, 0)`
+  frames.forEach((f) => { const on = (f.parentElement.offsetLeft - way * go) / innerWidth; f.style.transform = `translate3d(${clamp(on * 2 - 0.6, -1, 1) * -7}%, 0, 0)` })
+}
+
+// Where the camera looks on the photo (x, y, from 0 to 1) and how close it is
+const nearEl = $('#near'), cam = $('.cam'), beats = $$('.near li'), nearAt = { v: 0 }
+const path = [[0.49, 0.36, 1], [0.475, 0.19, 2], [0.43, 0.54, 3.3]]
+let beat = 0
+function camera(vh) {
+  const { p, near } = pinned(nearEl, vh)
+  if (!near) return
+  const t = calm ? 0 : follow(nearAt, p, 6.5) * (path.length - 1) * 1.06, i = Math.min(path.length - 2, Math.floor(t)), k = ease(clamp((t - i - 0.12) / 0.76))
+  const a = path[i], b = path[i + 1], tall = upright.matches, vw = innerWidth
+  const h = tall ? Math.max(vh * 0.98, vw * 1.5) : Math.max(vh * 1.5, vw * 0.62), w = h / 1.5
+  const z = Math.exp(mix(Math.log(a[2]), Math.log(b[2]), k)) * (tall ? 0.86 + 0.14 / (1 + k) : 1), x = mix(a[0], b[0], k), y = mix(a[1], b[1], k)
+  cam.style.width = w + 'px'; cam.style.height = h + 'px'
+  cam.style.transform = `translate3d(${vw * (tall ? 0.5 : 0.69) - x * w * z}px, ${vh * (tall ? 0.36 : 0.54) - y * h * z}px, 0) scale(${z})`
+  const n = clamp(Math.floor(t + 0.5), 0, beats.length - 1)
+  if (n !== beat) { beat = n; beats.forEach((e, j) => { e.classList.toggle('on', j === n); e.classList.toggle('was', j < n) }) }
+}
+
+const story = $('#story'), thread = $('#story img'), taleAt = { v: 0 }
+function tale(vh) {
+  const r = story.getBoundingClientRect()
+  if (r.top > vh * 1.1 || r.bottom < 0) return
+  const t = follow(taleAt, clamp((vh - r.top) / (vh + r.height)), 9)
+  thread.style.transform = `translate3d(0, ${mix(-5, 5, t)}%, 0) scale(${mix(1.3, 1.12, clamp(t * 2))})`
+}
+
+// The preview shows the first screen without a photo at #sans-photo
+const bare = () => document.documentElement.classList.toggle('bare', location.hash === '#sans-photo')
+bare(); addEventListener('hashchange', bare)
+
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame) } }
+addEventListener('scroll', ask, { passive: true })
+addEventListener('resize', ask)
+if (!calm) document.documentElement.classList.add('scrub')
+if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  hero.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; ask() })
+  hero.addEventListener('pointerleave', () => { tx = ty = 0; ask() })
+}
+steps.forEach((b, i) => b.addEventListener('click', () => {
+  const room = lines.offsetHeight - innerHeight
+  scrollTo({ top: scrollY + lines.getBoundingClientRect().top + room * (i + 0.5) / steps.length, behavior: calm ? 'auto' : 'smooth' })
+}))
+
+// Photos open once, when they come into view
+if (!calm && 'IntersectionObserver' in window) {
+  const held = [...$$('.unveil'), $('.big-logo')]
+  held.forEach((e) => e.classList.add('hold'))
+  const seen = new IntersectionObserver((list) => {
+    for (const e of list) if (e.isIntersecting) {
+      const all = e.target.matches('.rail') ? $$('.unveil', e.target) : [e.target.firstElementChild ? $('.big-logo') : e.target]
+      all.forEach((one) => one.classList.remove('hold'))
+      seen.unobserve(e.target)
+    }
+  }, { threshold: 0.18 })
+  seen.observe($('.rail')); seen.observe($('.big-logo'))
+}
+
+// The film plays only while it is on screen, and stops for good if the visitor stops it
+// An upright screen gets the upright cut
+const cut = () => { const f = upright.matches ? 'film-tall.mp4' : 'film.mp4'; if (video.getAttribute('src') !== f) { video.src = f; video.poster = upright.matches ? 'photos/poster-tall.jpg' : 'photos/poster.jpg' } }
+cut(); upright.addEventListener('change', cut)
+let stopped = calm
+const pause = $('.pause')
+const roll = (on) => { if (on) video.play().catch(label); else video.pause() }
+const label = () => { filmEl.classList.toggle('off', video.paused); pause.lastElementChild.textContent = video.paused ? 'Lire le film' : 'Pause' }
+video.addEventListener('play', label); video.addEventListener('pause', label)
+pause.addEventListener('click', () => { stopped = !video.paused; roll(!stopped) })
+new IntersectionObserver(([e]) => roll(e.isIntersecting && !stopped), { rootMargin: '10% 0px' }).observe($('.film-s'))
+if (calm) { filmEl.classList.add('wide'); label() }
+
+addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]'), to = a && document.getElementById(a.hash.slice(1))
+  if (!to || calm) return
+  e.preventDefault()
+  const way = to.id === 'top' ? scrollY : Math.abs(to.getBoundingClientRect().top), behavior = way < innerHeight * 3.5 ? 'smooth' : 'instant'
+  if (to.id === 'top') scrollTo({ top: 0, behavior }); else to.scrollIntoView({ behavior })
+})
+
+const burger = $('.burger')
+function menu(open) {
+  hd.style.setProperty('--menu-top', hd.getBoundingClientRect().bottom + 'px')
+  hd.classList.toggle('open', open)
+  burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Fermer' : 'Menu')
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+}
+burger.addEventListener('click', () => menu(!hd.classList.contains('open')))
+$('#menu').addEventListener('click', (e) => { if (e.target.closest('a')) menu(false) })
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && hd.classList.contains('open')) { menu(false); burger.focus() } })
+
+const end = Date.now() + ((9 * 24 + 4) * 60 + 12) * 60000, left = $$('.left'), two = (n) => String(n).padStart(2, '0')
+const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); const txt = `${Math.floor(s / 86400)} j ${two(Math.floor(s / 3600) % 24)} h ${two(Math.floor(s / 60) % 60)} min ${two(s % 60)} s`; left.forEach((e) => { e.textContent = txt }) }
+tick(); setInterval(tick, 1000)
+frame()
+}
+</script>
+</body>
+</html>

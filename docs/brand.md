@@ -106,6 +106,7 @@ One set, "Sharp": a 24px grid, 1.5px lines, square ends and corners, so the logo
 
 - Product photos are 3:4, on a sand background.
 - There are no real photos yet, including of the women's hoodies. *(to decide)*
+- The home page can use the brand's own photos and film: the first screen, Homme and Femme, the film, customers' photos and a close-up of one hoodie. Until each is given, that part has its fallback or isn't shown ([home](features/home.md#what-the-page-shows)).
 
 ## Voice
 

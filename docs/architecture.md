@@ -170,6 +170,7 @@ On the server, the [addresses](#hosting) give these values:
   - **Before going live** (from [team sign-in](features/team-sign-in.md)): the API must trust exactly one proxy hop (`trust proxy` = 1), so the sign-in throttle counts each visitor's own address; `NODE_ENV=production` so the cookies are `Secure`; Brevo's DNS records on `tuni-vibe.com`; the dev site's password must cover the dev store and dashboard, not the dev API; and the team commands (`nest build` first) need the API's dev dependencies, or a variant that runs `node dist/cli/team.js` directly.
   - **Before going live** (from [hoodies](features/hoodies.md)): `PHOTOS_DIR` is a folder outside the API's container, included in the backups, and not the same for the live and dev sites; Caddy must accept requests of at least 16 MB to the API, for the photos.
   - **Before going live** (from [drops](features/drops.md)): the server's clock must be kept right automatically (NTP), because drops come out by it.
+  - **Before going live** (from [home](features/home.md#before-going-live)): the texts in [brackets] of the home page are written; the brand's own photos and film are added as the owner gives them (each section appears once its media is there); the preview's stand-ins are never committed.
 
 ## Not decided yet
 

@@ -254,3 +254,15 @@ Three places where the platform goes further than the design:
 - **How it works:** whether a hoodie is on sale is worked out from the clock each time, by one rule in the API that everything uses. Nothing has to run at the release, so a server restarting at that moment can't make it late.
 - **Gave up:** a "release" button, hoodies that disappear with their drop, and choosing a hoodie's drop from the hoodie's page, as the design had it.
 - Details in [features/drops.md](features/drops.md).
+
+## D-027 · The home page follows the design, and runs by itself
+
+**Date:** 2026-12-11 · **Decided by:** owner (the look, the band, the first screen), dev (how it is built) · **Status:** Active
+
+- **The look is the design's home page, enhanced** with the owner: a film that opens from the burgundy disk, customers' photos ("Vu dans la rue") and a close-up of one hoodie ("De près") were added, with motion driven by the scroll. The approved preview is linked from [features/home.md](features/home.md).
+- **The next drop is announced in a band above the header,** on every page, with the time left. At zero the home page shows the new drop without reloading.
+- **Until the owner has a photo for the first screen, it has none:** burgundy, a dark disk and the line of one of the drop's hoodies on a label. The photo replaces it when it comes.
+- **Everything else follows the dashboard:** the drop, its hoodies, the lines, Homme and Femme. The brand's own photos and film live in the store's code until Phase 4, and a section whose media isn't there isn't shown. Stand-ins are never committed.
+- **How it is built:** the page is rendered by the store's server from one public API route that uses the drops' one rule, and the preview's motion code is ported without a motion library.
+- **Gave up:** a page redrawn without the design's photos; announcing the next drop on the whole first screen; waiting for a photo shoot before opening; the drop's first hoodie on the disk.
+- Details in [features/home.md](features/home.md).
