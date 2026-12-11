@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { formatDropMoment, formatTimeLeft, type StoreLanguage } from '~/utils/store-time'
+
+// The next drop, above the header on every page (features/home.md, "The band")
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+const { next, zero } = useNextDrop()
+const { left } = useCountdown(next)
+const language = computed(() => locale.value as StoreLanguage)
+</script>
+
+<template>
+  <aside v-if="next" class="drop-band" role="region" :aria-label="t('band.label')">
+    <div class="drop-band__in">
+      <template v-if="!zero">
+        <span class="drop-band__what">
+          <b>{{ next.name }}</b>
+          <span class="drop-band__long">{{ formatDropMoment(next.releaseAt, language, 'long') }}</span>
+          <span class="drop-band__short">{{ formatDropMoment(next.releaseAt, language, 'short') }}</span>
+        </span>
+        <time class="drop-band__left" :datetime="next.releaseAt">{{ formatTimeLeft(left, language) }}</time>
+      </template>
+      <template v-else>
+        <span class="drop-band__what">{{ t('band.out', { name: next.name }) }}</span>
+        <NuxtLink class="drop-band__link" :to="localePath({ name: 'index', hash: '#drop' })">{{ t('band.see') }}</NuxtLink>
+      </template>
+    </div>
+  </aside>
+</template>
+
+<style scoped>
+/* From the preview's .band (docs/plans/2026-12-11-home-preview.html) */
+.drop-band {
+  position: relative;
+  z-index: 60;
+  background: var(--tv-action);
+  color: var(--tv-on-action);
+  font-size: 15px;
+}
+
+.drop-band__in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  max-width: var(--tv-content-width);
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 var(--tv-gutter);
+}
+
+.drop-band b {
+  margin-right: 14px;
+  font-weight: 600;
+}
+
+.drop-band__left {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.drop-band__short {
+  display: none;
+}
+
+.drop-band__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 720px) {
+  .drop-band {
+    font-size: 14px;
+  }
+
+  .drop-band__in {
+    display: block;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .drop-band__long {
+    display: none;
+  }
+
+  .drop-band__short {
+    display: inline;
+  }
+
+  .drop-band__left {
+    display: block;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+}
+</style>

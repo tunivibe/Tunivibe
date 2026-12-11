@@ -5,6 +5,7 @@ const menuOpen = usePhoneMenuOpen()
 
 <template>
   <div class="site">
+    <DropBand />
     <SiteHeader />
     <main class="site__main" :inert="menuOpen || undefined">
       <slot />

@@ -5,10 +5,11 @@ const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const { main } = useStoreLinks()
+const away = useHeaderAway()
 </script>
 
 <template>
-  <header class="site-header">
+  <header :class="['site-header', { 'is-away': away }]">
     <div class="site-header__in">
       <PhoneMenu class="site-header__phone" />
 
@@ -53,6 +54,18 @@ const { main } = useStoreLinks()
   z-index: 50;
   background: var(--tv-page);
   border-bottom: 1px solid var(--tv-divider);
+  transition: transform 360ms var(--tv-ease);
+}
+
+/* On the way down the header steps aside, unless something in it has the focus (features/home.md) */
+.site-header.is-away:not(:focus-within) {
+  transform: translateY(-102%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
 }
 
 .site-header__in {

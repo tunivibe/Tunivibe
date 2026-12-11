@@ -4,12 +4,14 @@ import { TvIcon } from '@tunivibe/ui'
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { shop, help, legal } = useStoreLinks()
+const { next } = useNextDrop()
 </script>
 
 <template>
   <footer class="site-footer">
     <div class="site-footer__cols">
-      <p class="site-footer__about">{{ t('footer.about') }}</p>
+      <FooterNextDrop v-if="next" :next="next" />
+      <p v-else class="site-footer__about">{{ t('footer.about') }}</p>
 
       <nav :aria-label="t('footer.shop')">
         <h2 class="site-footer__heading">{{ t('footer.shop') }}</h2>

@@ -29,5 +29,13 @@
     "instagram": "{'@'}[compte_instagram]",
     "copyright": "© [ANNÉE] TUNIVIBE",
     "legal": "Informations légales"
+  },
+  "band": {
+    "label": "Prochain drop",
+    "out": "{name} est sorti.",
+    "see": "Voir le drop"
+  },
+  "home": {
+    "seeDrop": "Voir le {name}"
   }
 }
