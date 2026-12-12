@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOME_LIMITS, SHOP_LIMITS, storeHomeQuerySchema, storeShopQuerySchema } from '../index.js'
+import { HOME_LIMITS, HOODIE_PAGE_LIMITS, SHOP_LIMITS, storeHomeQuerySchema, storeHoodieParamsSchema, storeShopQuerySchema } from '../index.js'
 
 describe('the home page query', () => {
   it('reads a near slug, and nothing else', () => {
@@ -24,5 +24,17 @@ describe('the shop', () => {
 
   it('shows 12 hoodies at a time and calls a hoodie new for 14 days', () => {
     expect(SHOP_LIMITS).toEqual({ page: 12, newDays: 14 })
+  })
+})
+
+describe('the hoodie page', () => {
+  it('reads a hoodie address of 1 to 120 characters', () => {
+    expect(storeHoodieParamsSchema.parse({ slug: ' sweat-noir ' })).toEqual({ slug: 'sweat-noir' })
+    expect(storeHoodieParamsSchema.safeParse({ slug: '' }).success).toBe(false)
+    expect(storeHoodieParamsSchema.safeParse({ slug: 'x'.repeat(121) }).success).toBe(false)
+  })
+
+  it('suggests four hoodies at most', () => {
+    expect(HOODIE_PAGE_LIMITS).toEqual({ alsoLike: 4 })
   })
 })

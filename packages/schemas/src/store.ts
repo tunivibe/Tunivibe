@@ -131,3 +131,38 @@ export interface StoreShop {
   next: StoreAnnouncement | null
   hoodies: StoreShopHoodie[]
 }
+
+/** The hoodie page: the hoodies of "Tu aimeras aussi" (features/hoodie-page.md). */
+export const HOODIE_PAGE_LIMITS = { alsoLike: 4 } as const
+
+/** `GET /api/store/hoodies/:slug` */
+export const storeHoodieParamsSchema = z.object({ slug: z.string().trim().min(1).max(120) })
+export type StoreHoodieParams = z.infer<typeof storeHoodieParamsSchema>
+
+/** A colour of the hoodie page: every photo of it, in order, and its stock per size. */
+export type StoreHoodieColour = Omit<StoreShopColour, 'photo' | 'second'> & { photos: PhotoDto[] }
+
+/** A hoodie on sale, as its page shows it. Its texts are in French only (D-015). */
+export interface StoreHoodieDetail {
+  slug: string
+  name: string
+  priceMillimes: number
+  line: string | null
+  /** Where the line comes from; empty when the team didn't say */
+  lineSource: string
+  audience: Audience
+  /** "En bref" */
+  summary: string
+  description: string
+  fit: string
+  care: string
+  colours: StoreHoodieColour[]
+}
+
+/** `GET /api/store/hoodies/:slug` */
+export interface StoreHoodiePage {
+  now: string
+  hoodie: StoreHoodieDetail
+  /** "Tu aimeras aussi": up to 4 hoodies its shop page would show */
+  alsoLike: StoreShopHoodie[]
+}
