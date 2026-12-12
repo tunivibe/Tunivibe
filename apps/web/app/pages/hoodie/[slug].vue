@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatPrice, type Size } from '@tunivibe/schemas'
 import { TvButton, TvTape } from '@tunivibe/ui'
-import { addLabelKey, chooseColour, doorsOf, sizeAfterColour } from '~/utils/hoodie'
+import { addLabelKey, chooseColour, doorsOf, hoodieJsonLd, sizeAfterColour } from '~/utils/hoodie'
 
 /**
  * The hoodie page (features/hoodie-page.md): drawn on the server from `/api/store/hoodies/:slug`,
@@ -68,8 +68,24 @@ watch(
 onBeforeUnmount(() => observer?.disconnect())
 const barLabel = computed(() => (size.value ? t('hoodie.bar', { colour: colourName.value, size: size.value.toUpperCase() }) : colourName.value))
 
+// ——— For sharing and search engines: "En bref", the colour's first photo, and schema.org's Product.
+// The page's main address (written by the languages module) has no colour
+const address = useRequestURL()
+const jsonLd = computed(() =>
+  hoodie.value && colour.value
+    ? // `<` escaped, so no text of the hoodie can close the script
+      JSON.stringify(hoodieJsonLd(hoodie.value, colour.value, `${address.origin}${route.path}`)).replace(/</g, '\\u003c')
+    : null,
+)
+useSeoMeta({
+  description: () => hoodie.value?.summary || undefined,
+  ogTitle: () => (hoodie.value ? `${hoodie.value.name} · TUNIVIBE` : undefined),
+  ogDescription: () => hoodie.value?.summary || undefined,
+  ogImage: () => colour.value?.photos[0]?.urls.large,
+})
 useHead({
   title: () => `${hoodie.value?.name ?? t('hoodie.notOnSale')} · TUNIVIBE`,
+  script: () => (jsonLd.value ? [{ type: 'application/ld+json', innerHTML: jsonLd.value }] : []),
   // On a phone the bar covers the bottom of the page: room is kept for it
   bodyAttrs: { class: computed(() => (state.value === 'shown' ? 'has-hoodie-bar' : '')) },
 })
