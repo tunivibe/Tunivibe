@@ -6,13 +6,20 @@ import type { WholeProduct } from '../products/products.service.js';
 /** A hoodie on sale that the store can show: it has an address and a price. */
 export type Sellable = WholeProduct & { slug: string; priceMillimes: number };
 
+/** The pieces held in bags per size (variant id), read once per request (features/bag.md). */
+export type Held = ReadonlyMap<string, number>;
+const NONE: Held = new Map();
+
+/** A size has a piece left for the store's pages when its stock is above the pieces held in all bags. */
+export const pieceLeft = (variant: { id: string; stock: number }, held: Held): boolean => variant.stock - (held.get(variant.id) ?? 0) > 0;
+
 export const isSellable = (product: WholeProduct): product is Sellable => product.slug !== null && product.priceMillimes !== null;
 
 /** The first colour's first photo: the hoodie's main photo. */
 export const mainPhoto = (product: WholeProduct): Photo | null => product.colours[0]?.photos[0] ?? null;
 
 /** A hoodie on sale, as a card of the store shows it (features/home.md, "The drop"). */
-export function toStoreHoodie(product: Sellable, toDto: (photo: Photo) => PhotoDto): StoreHoodie {
+export function toStoreHoodie(product: Sellable, toDto: (photo: Photo) => PhotoDto, held: Held = NONE): StoreHoodie {
   const [main, second] = product.colours[0]?.photos ?? [];
   return {
     slug: product.slug,
@@ -22,7 +29,7 @@ export function toStoreHoodie(product: Sellable, toDto: (photo: Photo) => PhotoD
     colours: product.colours.map(({ colour }) => ({ nameFr: colour.nameFr, nameEn: colour.nameEn, hex: colour.hex })),
     photo: main ? toDto(main) : null,
     second: second ? toDto(second) : null,
-    soldOut: product.colours.every((entry) => entry.variants.every((variant) => variant.stock === 0)),
+    soldOut: product.colours.every((entry) => entry.variants.every((variant) => !pieceLeft(variant, held))),
   };
 }
 
@@ -36,6 +43,7 @@ export function toShopHoodie(
   shownDropId: string | null,
   toDto: (photo: Photo) => PhotoDto,
   withPosition: boolean,
+  held: Held = NONE,
 ): StoreShopHoodie {
   const seen = firstSeen(product, now);
   const inShown = shownDropId !== null && product.dropId === shownDropId;
@@ -56,7 +64,7 @@ export function toShopHoodie(
       hex: colour.hex,
       photo: photos[0] ? toDto(photos[0]) : null,
       second: photos[1] ? toDto(photos[1]) : null,
-      sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && variant.stock > 0) })),
+      sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && pieceLeft(variant, held)) })),
     })),
   };
 }
@@ -65,7 +73,7 @@ export function toShopHoodie(
  * A hoodie on sale as its page shows it (features/hoodie-page.md, "API"): its texts, and each
  * colour with every photo and whether it has a piece left in each size. Never stock numbers.
  */
-export function toHoodieDetail(product: Sellable, toDto: (photo: Photo) => PhotoDto): StoreHoodieDetail {
+export function toHoodieDetail(product: Sellable, toDto: (photo: Photo) => PhotoDto, held: Held = NONE): StoreHoodieDetail {
   const sizes = SIZES.filter((size) => product.sizes.includes(size));
   return {
     slug: product.slug,
@@ -84,7 +92,7 @@ export function toHoodieDetail(product: Sellable, toDto: (photo: Photo) => Photo
       nameEn: colour.nameEn,
       hex: colour.hex,
       photos: photos.map(toDto),
-      sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && variant.stock > 0) })),
+      sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && pieceLeft(variant, held)) })),
     })),
   };
 }
