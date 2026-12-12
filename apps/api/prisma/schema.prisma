@@ -284,6 +284,8 @@ model Variant {
   size            Size
   /// Pieces left to sell; a piece already ordered no longer counts (D-025). Never below 0
   stock           Int           @default(0)
+  /// The bags it is in (features/bag.md)
+  bagLines        BagLine[]
 
   @@unique([productColourId, size])
 }
@@ -306,4 +308,45 @@ model Photo {
   createdAt       DateTime       @default(now())
 
   @@index([productColourId])
+}
+
+/// A customer's bag (features/bag.md, D-030), reached by a secret the browser keeps; deleted 30 days after its last change
+model Bag {
+  /// Unique id
+  id        String    @id @default(uuid()) @db.Uuid
+  /// SHA-256 of the bag's secret; the secret itself is never stored
+  tokenHash String    @unique
+  /// When it was created
+  createdAt DateTime  @default(now())
+  /// Its last change: a bag unchanged for 30 days is deleted
+  updatedAt DateTime  @updatedAt
+  /// Its lines
+  lines     BagLine[]
+
+  @@index([updatedAt])
+}
+
+/// One size of one colour of a hoodie in a bag, held for its customer until heldUntil
+model BagLine {
+  /// Unique id
+  id          String    @id @default(uuid()) @db.Uuid
+  /// The bag
+  bagId       String    @db.Uuid
+  /// The bag; its lines go with it
+  bag         Bag       @relation(fields: [bagId], references: [id], onDelete: Cascade)
+  /// The hoodie's colour and size
+  variantId   String    @db.Uuid
+  /// The hoodie's colour and size; the line goes with it
+  variant     Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  /// Pieces, 1 to 3
+  quantity    Int
+  /// When its hold ends; empty or past: not held. The held lines of a bag share the same moment
+  heldUntil   DateTime?
+  /// When it was first held: it can't be held again 30 minutes after
+  firstHeldAt DateTime?
+  /// When it was added: the oldest first
+  createdAt   DateTime  @default(now())
+
+  @@unique([bagId, variantId])
+  @@index([variantId, heldUntil])
 }

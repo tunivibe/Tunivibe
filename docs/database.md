@@ -109,6 +109,21 @@ erDiagram
   Int height
   DateTime createdAt
 }
+"Bag" {
+  String id PK
+  String tokenHash UK
+  DateTime createdAt
+  DateTime updatedAt
+}
+"BagLine" {
+  String id PK
+  String bagId FK
+  String variantId FK
+  Int quantity
+  DateTime heldUntil "nullable"
+  DateTime firstHeldAt "nullable"
+  DateTime createdAt
+}
 "TeamSession" }o--|| "TeamMember" : teamMember
 "PasswordLink" }o--|| "TeamMember" : teamMember
 "Product" }o--o| "Drop" : drop
@@ -116,6 +131,8 @@ erDiagram
 "ProductColour" }o--|| "Colour" : colour
 "Variant" }o--|| "ProductColour" : productColour
 "Photo" }o--o| "ProductColour" : productColour
+"BagLine" }o--|| "Bag" : bag
+"BagLine" }o--|| "Variant" : variant
 ```
 
 ### `TeamMember`
@@ -269,3 +286,28 @@ Properties as follows:
 - `width`: Width of the photo once upright, in pixels
 - `height`: Height of the photo once upright, in pixels
 - `createdAt`: When it was sent
+
+### `Bag`
+
+A customer's bag (features/bag.md, D-030), reached by a secret the browser keeps; deleted 30 days after its last change
+
+Properties as follows:
+
+- `id`: Unique id
+- `tokenHash`: SHA-256 of the bag's secret; the secret itself is never stored
+- `createdAt`: When it was created
+- `updatedAt`: Its last change: a bag unchanged for 30 days is deleted
+
+### `BagLine`
+
+One size of one colour of a hoodie in a bag, held for its customer until heldUntil
+
+Properties as follows:
+
+- `id`: Unique id
+- `bagId`: The bag
+- `variantId`: The hoodie's colour and size
+- `quantity`: Pieces, 1 to 3
+- `heldUntil`: When its hold ends; empty or past: not held. The held lines of a bag share the same moment
+- `firstHeldAt`: When it was first held: it can't be held again 30 minutes after
+- `createdAt`: When it was added: the oldest first
