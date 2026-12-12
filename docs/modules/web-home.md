@@ -4,7 +4,7 @@
 
 ## Responsible for
 
-The home page at `/fr/` and `/en/`: the first screen (with or without the brand's photo), the sentence, the drop, the lines, Homme / Femme, the film, Vu dans la rue, De près, Bon à savoir and Notre histoire; showing a new drop at zero without reloading; the page's description and sharing picture. The hoodie page's address (`/fr/hoodie/<slug>`), which shows a placeholder until its feature.
+The home page at `/fr/` and `/en/`: the first screen (with or without the brand's photo), the sentence, the drop, the lines, Homme / Femme, the film, Vu dans la rue, De près, Bon à savoir and Notre histoire; showing a new drop at zero without reloading; the page's description and sharing picture. The cards open [the hoodie page](web-hoodie.md) (`/fr/hoodie/<slug>`).
 
 ## Not responsible for
 

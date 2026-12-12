@@ -191,8 +191,12 @@ How the page is split into components; the exact widths between the design's bre
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-12 (branch `feature/hoodie-page`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - **The colours are boxes with their swatch and name,** under the title "Couleur", as in the design's screens, rather than round swatches under "Couleur : Camel".
+  - **"Paiement à la livraison" has the design's banknote icon,** now `cash` in the shared icons; the delivery and returns lines have theirs.
+  - **The photos' descriptions** read "Sweat Noir en noir, photo 1 sur 3", and the gallery is labelled "Photos".
+  - **On a phone the page keeps 81px at its bottom,** so the bar never covers the end of the footer.
+  - **Found while building, now tested:** on a phone, choosing a colour with fewer photos made the colour buttons jump under the finger; the page now measures them before the change.
+- **Checked by hand** on a separate copy (a throwaway database filled by `pnpm db:seed` with stand-in photos, the store built apart from the running development server) at 1440, 1024, 820, 390 and 360: "Ajouter au sac" without a size, the colour changing photos, sizes and the address while keeping the size, the colour buttons staying put, the phone's bar, a hoodie not on sale (404), a sold-out one, the 80-character name and line, and from a shop card filtered by a colour to the page and back.
+- **Modules:** [web-hoodie](../modules/web-hoodie.md), [api-store](../modules/api-store.md), [schemas](../modules/schemas.md), [ui](../modules/ui.md), [web-shop](../modules/web-shop.md)

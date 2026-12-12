@@ -23,7 +23,7 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 | [Hoodies](api-hoodies.md) | `src/products/`, `src/colours/` | Listing, saving and deleting hoodies; the shared colours |
 | [Drops](api-drops.md) | `src/drops/`, `src/common/saving.ts` | What is on sale at a given moment; listing, saving and deleting drops |
 | [Photos](api-photos.md) | `src/photos/` | Receiving, preparing and serving the photos |
-| [Store](api-store.md) | `src/store/` | The store's public routes: the next drop, the home page and the shop |
+| [Store](api-store.md) | `src/store/` | The store's public routes: the next drop, the home page, the shop and the hoodie page |
 
 ## Web store (`apps/web`)
 
@@ -31,6 +31,7 @@ To add a module: copy [_template.md](_template.md) to `<app>-<module>.md` (for e
 |--------|----------|-----------------|
 | [Frame and languages](web-frame.md) | `app/layouts/`, `app/components/`, `i18n/`, `server/middleware/` | The header, phone menu and footer; the store in French and English |
 | [Home page](web-home.md) | `app/pages/index.vue`, `app/components/home/`, `app/home/` | The home page, its sections, motion and brand media |
+| [Hoodie page](web-hoodie.md) | `app/pages/hoodie/`, `app/components/hoodie/`, `app/utils/hoodie.ts` | The page of one hoodie: photos per colour, colour and size, "Ajouter au sac", the sections, "Tu aimeras aussi" |
 | [Shop](web-shop.md) | `app/components/shop/`, `app/utils/shop.ts`, `app/components/HoodieCard.vue` | Nouveau drop, Homme and Femme: filters, sorting, "Afficher plus"; the shared hoodie card |
 
 ## Dashboard (`apps/dashboard`)

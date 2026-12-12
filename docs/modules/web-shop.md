@@ -9,7 +9,7 @@ The shop: one page (`ShopPage`) behind three doors, Nouveau drop, Homme and Femm
 ## Not responsible for
 
 - Deciding what is on sale behind each door: the [API](api-store.md) (`GET /api/store/hoodies?for=men|women|drop`).
-- The hoodie page, which `/fr/hoodie/<slug>?colour=<key>` opens: its own feature (a placeholder until then).
+- The hoodie page, which `/fr/hoodie/<slug>?colour=<key>` opens in the card's colour: [its own module](web-hoodie.md).
 - Adding to the bag from a card: with the Bag.
 
 ## Depends on

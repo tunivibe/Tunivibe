@@ -209,7 +209,7 @@ Dates: "Vendredi 18 décembre à 18:00" / "Friday 18 December at 18:00"; short: 
 
 ### Addresses
 
-- The hoodie page will be at `/fr/hoodie/<slug>` and `/en/hoodie/<slug>` (the hoodie's address, given the first time it goes online, [hoodies](hoodies.md)), *my call*: short, the same word in both languages. Until the hoodie page feature, every such address shows the placeholder page; the hoodie page decides what a hoodie that isn't on sale shows.
+- The hoodie page will be at `/fr/hoodie/<slug>` and `/en/hoodie/<slug>` (the hoodie's address, given the first time it goes online, [hoodies](hoodies.md)), *my call*: short, the same word in both languages. Since the [hoodie page](hoodie-page.md) feature, every such address shows the hoodie, or "Ce hoodie n'est pas en vente." (404) for one that isn't on sale.
 - "Voir le drop" and the drop's title go to the Nouveau drop page; the home page's own buttons go down to the drop row (`#drop`).
 
 ### Data
