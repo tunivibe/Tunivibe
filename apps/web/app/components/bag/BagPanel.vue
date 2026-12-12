@@ -46,7 +46,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
       <div class="bag-panel__head">
         <h2 id="bag-panel-title" class="bag-panel__title">
           {{ t('bag.title') }}
-          <span class="bag-panel__count">{{ t('bag.pieces', { n: store.count }, store.count) }}</span>
+          <span v-if="store.count" class="bag-panel__count">{{ t('bag.pieces', { n: store.count }, store.count) }}</span>
         </h2>
         <button class="bag-panel__close" type="button" :aria-label="t('bag.close')" @click="store.closePanel()">
           <TvIcon name="close" />

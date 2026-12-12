@@ -150,6 +150,8 @@ describe('the bag panel', () => {
     expect(wrapper.text()).toContain('Ton sac est vide.')
     expect(wrapper.text()).toContain("Les pièces que tu ajoutes s'affichent ici.")
     expect(wrapper.get('.bag__empty a').attributes('href')).toBe('/fr/nouveau-drop')
+    // As in the design's empty bag: the title alone, no "0 pièce"
+    expect(wrapper.find('.bag-panel__count').exists()).toBe(false)
     expect(api.asked).toHaveLength(0)
   })
 
@@ -215,8 +217,15 @@ describe('the header and the bag page', () => {
     expect(icon.attributes('href')).toBe('/fr/sac')
     expect(icon.attributes('aria-label')).toBe('Sac, 2 pièces')
     expect(icon.get('.site-header__count').text()).toBe('2')
+    // The panel opens over the page the customer is on: the bag's page is only for a browser without JavaScript
+    const router = useRouter()
+    const push = vi.spyOn(router, 'push')
+    const replace = vi.spyOn(router, 'replace')
     await icon.trigger('click')
+    await settle()
     expect(useBag().open).toBe(true)
+    expect(push).not.toHaveBeenCalled()
+    expect(replace).not.toHaveBeenCalled()
   })
 
   it('hides the count when the bag is empty', async () => {

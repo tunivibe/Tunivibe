@@ -47,15 +47,18 @@ const bagLabel = computed(() => (bag.count ? t('bag.header', { n: bag.count }, b
             {{ language.code.toUpperCase() }}
           </NuxtLink>
         </nav>
-        <!-- Without JavaScript, the bag's page; with it, the bag's panel -->
-        <NuxtLink
-          class="site-header__icon site-header__bag"
-          :to="localePath('sac')"
-          :aria-label="bagLabel"
-          @click.prevent="bag.openPanel($event.currentTarget as HTMLElement)"
-        >
-          <TvIcon name="bag" />
-          <span v-if="bag.count" class="site-header__count" aria-hidden="true">{{ bag.count }}</span>
+        <!-- Without JavaScript, the bag's page; with it, the bag's panel. A link of its own (custom): the router's
+             link would go to the page before this click could stop it -->
+        <NuxtLink v-slot="{ href }" :to="localePath('sac')" custom>
+          <a
+            :href="href ?? undefined"
+            class="site-header__icon site-header__bag"
+            :aria-label="bagLabel"
+            @click.prevent="bag.openPanel($event.currentTarget as HTMLElement)"
+          >
+            <TvIcon name="bag" />
+            <span v-if="bag.count" class="site-header__count" aria-hidden="true">{{ bag.count }}</span>
+          </a>
         </NuxtLink>
       </div>
     </div>

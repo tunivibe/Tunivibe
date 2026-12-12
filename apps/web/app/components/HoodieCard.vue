@@ -121,9 +121,11 @@ const colours = computed(() =>
   text-decoration: none;
 }
 
-/* The quick size buttons (the design's shop .tv-qa): over the bottom of the 3:4 photo, on pointing or focus */
+/* The quick size buttons (the design's shop .tv-qa): over the bottom of the 3:4 photo, on pointing or focus. Above the
+   hoodie's line, which sits there on these cards; never clickable while unseen */
 .card__quick {
   position: absolute;
+  z-index: 2;
   top: 0;
   right: 8px;
   left: 8px;
@@ -133,13 +135,21 @@ const colours = computed(() =>
   padding: 4px;
   background: var(--tv-page);
   opacity: 0;
+  pointer-events: none;
   transform: translateY(-100%);
   transition: opacity var(--tv-dur-hover) var(--tv-ease);
 }
 
-.card:hover .card__quick,
 .card:focus-within .card__quick {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* A computer's (features/bag.md): on a touch screen, a tap on the photo would land on a size it can't see */
+@media (hover: none) {
+  .card__quick {
+    display: none;
+  }
 }
 
 .card__quick button {
@@ -259,6 +269,11 @@ const colours = computed(() =>
 @media (hover: hover) {
   .card:hover img {
     transform: scale(1.03);
+  }
+
+  .card:hover .card__quick {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .card__quick button:hover {

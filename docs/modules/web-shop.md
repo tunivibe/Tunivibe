@@ -1,16 +1,16 @@
 # Web store: Shop
 
-> **Location:** `apps/web/app/components/shop/`, `app/pages/nouveau-drop.vue`, `homme.vue`, `femme.vue`, `app/utils/shop.ts`, `app/composables/useShop.ts`, `useReleaseRetries.ts`, `app/components/HoodieCard.vue` · **Features:** [features/shop.md](../features/shop.md) · **Last updated:** 2026-12-12
+> **Location:** `apps/web/app/components/shop/`, `app/pages/nouveau-drop.vue`, `homme.vue`, `femme.vue`, `app/utils/shop.ts`, `app/composables/useShop.ts`, `useReleaseRetries.ts`, `app/components/HoodieCard.vue` · **Features:** [features/shop.md](../features/shop.md), [features/bag.md](../features/bag.md) · **Last updated:** 2026-12-12
 
 ## Responsible for
 
-The shop: one page (`ShopPage`) behind three doors, Nouveau drop, Homme and Femme (`/fr/nouveau-drop`, `/fr/homme`, `/fr/femme`; `/en/new-drop`, `/en/men`, `/en/women`). Its filters, sorting and "Afficher plus", kept in the page's address; the phone's "Filtrer et trier" panel; what it says when nothing matches, when nothing is on sale behind a door, when the API doesn't answer, and on Nouveau drop before a drop is out. The hoodie card shared with the home page (`HoodieCard`), and the tries at a release shared with it (`useReleaseRetries`).
+The shop: one page (`ShopPage`) behind three doors, Nouveau drop, Homme and Femme (`/fr/nouveau-drop`, `/fr/homme`, `/fr/femme`; `/en/new-drop`, `/en/men`, `/en/women`). Its filters, sorting and "Afficher plus", kept in the page's address; the phone's "Filtrer et trier" panel; what it says when nothing matches, when nothing is on sale behind a door, when the API doesn't answer, and on Nouveau drop before a drop is out. The hoodie card shared with the home page (`HoodieCard`), with its quick size buttons (`quickAdd`), and the tries at a release shared with it (`useReleaseRetries`).
 
 ## Not responsible for
 
 - Deciding what is on sale behind each door: the [API](api-store.md) (`GET /api/store/hoodies?for=men|women|drop`).
 - The hoodie page, which `/fr/hoodie/<slug>?colour=<key>` opens in the card's colour: [its own module](web-hoodie.md).
-- Adding to the bag from a card: with the Bag.
+- The bag the quick size buttons add to: the [bag](web-bag.md).
 
 ## Depends on
 
@@ -27,4 +27,6 @@ The shop: one page (`ShopPage`) behind three doors, Nouveau drop, Homme and Femm
 - **Without JavaScript the filters are a GET form** (the controls carry the address's keys; the sort list joins it with `form="shop-filters"`, and marks its option `selected`: a select's `value` isn't drawn by the server); a `<noscript>` style shows the filter column on phones and the form's "Appliquer" button. "Tout effacer" and "Afficher plus" are links.
 - **The phone's panel is a native `<dialog>`** opened with `showModal()`: it keeps the focus inside, Escape closes it, and the page behind doesn't scroll (`html:has(dialog[open])`). The page's count is hidden behind it, so the panel has its own polite count for screen readers.
 - **The card adapts to its own width** (a container query): under 260px, the line's label is smaller and the price goes under the name. The sizes line is hidden below 720px, as in the design.
+- **The quick size buttons** (`quickAdd: { colour }`, given by the shop and "Tu aimeras aussi", not by the home page): the card is a frame (`div.card`) holding its link (`a.card__link`) and the strip, since buttons can't be inside a link. The strip shows the sizes in stock of the card's colour over the bottom of the photo, above the hoodie's line, while the card is pointed at or has the focus; it can't be clicked while unseen, and exists only with a mouse (`hover: hover`) and above 720px wide, where the card shows its sizes: on a touch screen a tap on the photo would land on a size. A refusal shows under the card (`card__problem`). A size the customer holds is never shown sold out to them.
 - **In the store's tests, a link click doesn't navigate** (the test kit's router link): the tests check the link's address, then go there.
+- **The router reports cancelled navigations to `afterEach` too:** the tests' `changes()` waits for a navigation that succeeded and leads somewhere new, and each page test waits until the test kit's own navigation to the page has landed, or it lands in the next test.

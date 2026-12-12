@@ -200,8 +200,14 @@ How the panel and the store are split into components; the exact placement of th
 
 ## 3. Shipped
 
-*Fill in when the feature is done.*
-
-- **Shipped on:** YYYY-MM-DD
+- **Shipped on:** 2026-12-12 (branch `feature/bag`)
 - **What changed from the design:**
-- **Modules:** [modules/...](../modules/)
+  - **The panel and the page share one component** (`BagContents`), the empty bag included; a line's price is its price × its quantity, and the subtotal adds the lines.
+  - **The empty panel shows "Ton sac" alone,** as in the design's empty bag, without "0 pièce".
+  - **The quick size buttons show above the hoodie's line,** which these cards put over the photo (the design's shop puts it under), and only with a mouse, above 720px wide, where the card shows its sizes: on a touch screen a tap on the photo would land on a size it can't see. A refusal shows under the card.
+  - **A size refused as `taken` on the hoodie page** is crossed out and unchosen at once, and the reason shows in the "Choisis ta taille." line.
+  - **Found while building, now tested:** two shop page tests failed most runs (an existing weakness): the router reports cancelled navigations too, so a quick series of filter changes let one test's navigation land in the next. The tests now wait for a navigation that succeeded.
+  - **Found by hand, now tested:** the bag icon opened the panel and also went to `/fr/sac` behind it; it is now a link of its own that only opens the panel (without JavaScript it still goes to the page).
+- **Checked by hand** on a separate copy (a throwaway database filled by `pnpm db:seed` with stand-in photos, the store built apart from the running development server) at 1440, 1024, 820, 390 and 360: adding from the hoodie page and from a shop card's quick sizes, the panel and `/fr/sac`, − / + / Retirer and the subtotal, the countdown, a hold ending with the panel open ("Ta réservation est terminée." and "Plus réservé"), a hold taken up again on the next add, two browsers (two addresses, so two bags) fighting for the last piece ("Cette taille vient d'être prise." and the size crossed out at once), the holder's own size not crossed out though the server draws it sold out, the empty bag, the header's count on a phone. A real phone is left to the owner.
+- **The owner's own database** gets the bag's tables at the next `pnpm db:migrate`.
+- **Modules:** [api-bag](../modules/api-bag.md), [web-bag](../modules/web-bag.md), [api-store](../modules/api-store.md), [schemas](../modules/schemas.md), [web-hoodie](../modules/web-hoodie.md), [web-shop](../modules/web-shop.md)

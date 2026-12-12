@@ -1,7 +1,7 @@
 # Glossary
 
 > **Status:** Draft. *Decided* terms come from the founder ([vision](vision.md), [decisions](decisions.md)). *Design* terms come from [the design](brand.md#the-design) and hold unless the owner changes them. *Proposed* terms are to confirm.
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-12
 
 The words we use for the TUNIVIBE business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
 
@@ -44,7 +44,8 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 
 | Term | Meaning | In the code | Status |
 |------|---------|-------------|--------|
-| **Bag** | The pieces a customer has picked but not ordered yet. Replaces the word "cart". | `Bag` | Design |
+| **Bag** | The pieces a customer has picked but not ordered yet. Replaces the word "cart". | `Bag`, `BagLine` | Design |
+| **Hold** | The pieces in a bag kept for their customer for 15 minutes (30 at most from the first hold): nobody else can take them meanwhile, and they show as sold out to others. The store says "Réservé pour toi". | `heldUntil`, `holds.ts` | Decided ([D-030](decisions.md#d-030--the-pieces-in-a-bag-are-held-15-minutes)) |
 | **Order** | What a customer buys in one checkout: the variants, quantities and prices, the delivery address, and how they pay. Each order has a number and a [status](#order-statuses). | `Order` | Design |
 | **Price** | What a variant costs, in Tunisian dinars (TND). Stored as whole millimes: 1 TND = 1,000 millimes, so `25.500 TND` is `25500`. | integer, millimes | Decided (TND), Proposed (storage) |
 | **Cash on delivery** | The customer pays in cash when the parcel arrives. Called "Pay on delivery" in the store. | | Decided |

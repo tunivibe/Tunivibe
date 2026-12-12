@@ -70,7 +70,7 @@ Versions installed on 2026-12-05.
 | Prisma | 7.10 | Database access and migrations |
 | Zod | 4.6 | Data rules shared by the API and the dashboard (`@tunivibe/schemas`, [D-023](decisions.md#d-023--data-is-checked-with-zod-schemas-shared-by-the-apps)) |
 | @nestjs/jwt | 12.0 | The team's access tokens ([D-022](decisions.md#d-022--team-sign-in-uses-tokens-jwt)) |
-| @nestjs/throttler | 6.8 | At most 10 sign-in requests a minute per IP |
+| @nestjs/throttler | 6.8 | At most 10 sign-in requests a minute per IP; 60 bag holds per 10 minutes per IP |
 | cookie-parser | 1.4 | Reads the sign-in cookies |
 | sharp | 0.35 | Prepares the photos: size, orientation, no hidden data |
 | SortableJS | 1.15 | Dragging photos in the dashboard, with the mouse or a finger |
@@ -87,7 +87,8 @@ Versions installed on 2026-12-05.
 - All API routes start with `/api` (for example `GET /api/health`).
 - The API only accepts browser requests from the addresses listed in `CORS_ORIGINS` (the store and the dashboard).
 - The web store reads the API address from `NUXT_PUBLIC_API_BASE`; the dashboard from `VITE_API_BASE_URL`.
-- The store's routes sit under `/api/store/`: public, read only, never cached, and they only show what is on sale ([modules/api-store.md](modules/api-store.md)). The store renders the home page and the shop on its server from them; the browser asks again only when a countdown reaches zero (and the shop when a customer asks to try again). The shop's filters run in the store, on the hoodies of one door.
+- The store's routes sit under `/api/store/`: public, read only, never cached, and they only show what is on sale ([modules/api-store.md](modules/api-store.md)). The store renders the home page and the shop on its server from them; the browser asks again only when a countdown reaches zero (and the shop when a customer asks to try again). The shop's filters run in the store, on the hoodies of one door. Pieces held in bags count as sold out on these routes.
+- **The bag's routes** sit under `/api/store/bag` ([modules/api-bag.md](modules/api-bag.md)): public, never cached, reached by the bag's secret in the `X-Bag` header (the browser draws it and keeps it; the API stores only its hash). Only the browser calls them: the store's server never knows a bag.
 - The dashboard's calls carry the team's sign-in cookies (`credentials: 'include'`); every dashboard route sits under `/api/admin/` and needs a signed-in team member ([modules/api-auth.md](modules/api-auth.md)).
 - Every endpoint is listed, with its request and response, in the live API reference at http://localhost:4000/api/docs (raw OpenAPI JSON at `/api/docs-json`). It is generated from the NestJS code, so it is always current.
 
@@ -131,7 +132,7 @@ On the server, the [addresses](#hosting) give these values:
 
 ## Database
 
-- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's (`TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`), the hoodies' (`Product`, `Colour`, `ProductColour`, `Variant`, `Photo`) and the drops' (`Drop`).
+- Schema: `apps/api/prisma/schema.prisma`. The tables so far are the team's (`TeamMember`, `TeamSession`, `PasswordLink`, `SignInThrottle`), the hoodies' (`Product`, `Colour`, `ProductColour`, `Variant`, `Photo`), the drops' (`Drop`) and the bags' (`Bag`, `BagLine`).
 - Migrations: `apps/api/prisma/migrations/` (created by `pnpm db:migrate`).
 - The Prisma client is generated into `apps/api/src/generated/prisma/`. It is not committed; `pnpm install` regenerates it.
 - The diagram of all tables, with their descriptions, is generated into [database.md](database.md) from the schema's `///` comments.
@@ -171,6 +172,7 @@ On the server, the [addresses](#hosting) give these values:
   - **Before going live** (from [team sign-in](features/team-sign-in.md)): the API must trust exactly one proxy hop (`trust proxy` = 1), so the sign-in throttle counts each visitor's own address; `NODE_ENV=production` so the cookies are `Secure`; Brevo's DNS records on `tuni-vibe.com`; the dev site's password must cover the dev store and dashboard, not the dev API; and the team commands (`nest build` first) need the API's dev dependencies, or a variant that runs `node dist/cli/team.js` directly.
   - **Before going live** (from [hoodies](features/hoodies.md)): `PHOTOS_DIR` is a folder outside the API's container, included in the backups, and not the same for the live and dev sites; Caddy must accept requests of at least 16 MB to the API, for the photos.
   - **Before going live** (from [drops](features/drops.md)): the server's clock must be kept right automatically (NTP), because drops come out by it.
+  - **Before going live** (from [bag](features/bag.md)): trusting exactly one proxy hop (above) now matters for the bag too: without it every visitor shares one counter of 60 bag holds per 10 minutes, and the store stops taking pieces for everyone at once. Holds end by the clock as well (NTP, above).
   - **Before going live** (from [home](features/home.md#before-going-live)): the texts in [brackets] of the home page are written; the brand's own photos and film are added as the owner gives them (each section appears once its media is there); the preview's stand-ins are never committed.
 
 ## Not decided yet
