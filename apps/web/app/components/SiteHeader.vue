@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { TvIcon, TvLogo } from '@tunivibe/ui'
+import { useBag } from '~/stores/bag'
 
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
@@ -11,6 +12,9 @@ const away = useHeaderAway()
 const route = useRoute()
 const over = useState<boolean>('header-over', () => String(route.name ?? '').startsWith('index'))
 const menuOpen = usePhoneMenuOpen()
+// The bag's count is known in the browser only: 0 on the server and while the page hydrates
+const bag = useBag()
+const bagLabel = computed(() => (bag.count ? t('bag.header', { n: bag.count }, bag.count) : t('header.bag')))
 </script>
 
 <template>
@@ -43,8 +47,15 @@ const menuOpen = usePhoneMenuOpen()
             {{ language.code.toUpperCase() }}
           </NuxtLink>
         </nav>
-        <NuxtLink class="site-header__icon" :to="localePath('sac')" :aria-label="t('header.bag')">
+        <!-- Without JavaScript, the bag's page; with it, the bag's panel -->
+        <NuxtLink
+          class="site-header__icon site-header__bag"
+          :to="localePath('sac')"
+          :aria-label="bagLabel"
+          @click.prevent="bag.openPanel($event.currentTarget as HTMLElement)"
+        >
           <TvIcon name="bag" />
+          <span v-if="bag.count" class="site-header__count" aria-hidden="true">{{ bag.count }}</span>
         </NuxtLink>
       </div>
     </div>
@@ -52,6 +63,28 @@ const menuOpen = usePhoneMenuOpen()
 </template>
 
 <style scoped>
+.site-header__bag {
+  position: relative;
+}
+
+/* The pieces in the bag: a small burgundy count on the icon */
+.site-header__count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--tv-action);
+  color: var(--tv-on-action);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
 .site-header {
   --site-header-height: 73px;
   position: sticky;

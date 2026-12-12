@@ -11,6 +11,9 @@ const menuOpen = usePhoneMenuOpen()
       <slot />
     </main>
     <SiteFooter :inert="menuOpen || undefined" />
+    <ClientOnly>
+      <BagPanel />
+    </ClientOnly>
   </div>
 </template>
 
