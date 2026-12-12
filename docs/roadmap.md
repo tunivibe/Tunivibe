@@ -43,7 +43,7 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 | [Drops: prepare a group of hoodies that comes out by itself on time](features/drops.md) | Team | Done |
 | [Home page: the current drop, the next one announced in a band, the lines, the film](features/home.md) | Customer | Done |
 | [Shop: Nouveau drop, Homme and Femme, with filters and sorting](features/shop.md) | Customer | Done |
-| Hoodie page | Customer | Planned |
+| [Hoodie page](features/hoodie-page.md) | Customer | Designed |
 | Bag | Customer | Planned |
 | Checkout without an account, pay on delivery | Customer | Planned |
 | Order emails: confirmation to the customer, new order to the team | Customer, team | Planned |

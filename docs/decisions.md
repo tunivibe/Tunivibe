@@ -277,3 +277,14 @@ Three places where the platform goes further than the design:
 - **How it works:** one API answer per door with every hoodie on sale behind it; one function in the store filters, sorts and pages them, on the server and in the browser. Above about 200 hoodies behind one door, the filtering moves to the API.
 - **Gave up:** a page of its own for the drop, and a page with every hoodie (the menu has no door for it).
 - Details in [features/shop.md](features/shop.md).
+
+## D-029 · The hoodie page before the bag, in the colour of its link
+
+**Date:** 2026-12-12 · **Decided by:** owner (the page alone, the bag right after; the page as proposed), dev (how it is built) · **Status:** Active
+
+- **The hoodie page comes before the bag:** "Ajouter au sac" is on the page and asks for a size; the Bag feature, built right after, makes it add. Nothing is live before "Going live", so no customer meets the button doing nothing.
+- **The page opens in the colour of its link** (`?colour=<key>`, as the shop's cards link), otherwise the first colour with a piece left; choosing a colour writes it in the link, so it can be shared ([D-028](#d-028--one-shop-behind-three-doors-following-the-chosen-colour)).
+- **A hoodie that isn't on sale answers "page not found"** (404), the same for a draft, a drop not out and an unknown address, so a hoodie announced but not out can't be guessed.
+- **How it works:** its own public route, `GET /api/store/hoodies/<slug>`, with every photo per colour and "Tu aimeras aussi"; the page is drawn on the store's server.
+- **Gave up:** the page and the bag together (twice as big), and reviews on the page (Phase 4).
+- Details in [features/hoodie-page.md](features/hoodie-page.md).
