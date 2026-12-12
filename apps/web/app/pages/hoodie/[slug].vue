@@ -99,14 +99,19 @@ const problem = ref<string | null>(null)
 watch([size, () => colour.value?.key], () => {
   problem.value = null
 })
-async function addToBag() {
+async function addToBag(from: HTMLElement | null) {
   if (!hoodie.value || !colour.value || !size.value) return
-  const result = await bag.add(hoodie.value.slug, colour.value.key, size.value)
-  if (!result) return bag.openPanel(choice.value?.button ?? null)
+  // What was pressed: the customer may choose another size while the shop answers
+  const tried = { colour: colour.value.key, size: size.value }
+  const result = await bag.add(hoodie.value.slug, tried.colour, tried.size)
+  if (!result) return bag.openPanel(from)
+  if (result.reason === 'busy') return
+  const unchanged = colour.value?.key === tried.colour && size.value === tried.size
   if (result.reason === 'taken' && !('own' in result && result.own)) {
-    taken.value = new Set([...taken.value, `${colour.value.key}:${size.value}`])
-    size.value = null
+    taken.value = new Set([...taken.value, `${tried.colour}:${tried.size}`])
+    if (unchanged) size.value = null
   }
+  if (!unchanged) return
   // Set after the size changes, which clears it
   await nextTick()
   problem.value = t(bagProblemKey(result))
@@ -185,7 +190,7 @@ useHead({
             :problem="problem"
             @colour="pickColour"
             @size="size = $event"
-            @add="addToBag"
+            @add="addToBag(choice?.button ?? null)"
           />
           <HoodieSections :hoodie="hoodie" />
         </div>
@@ -199,6 +204,7 @@ useHead({
         :price-millimes="hoodie.priceMillimes"
         :action="t(addLabelKey(hoodie, colour))"
         :disabled="!colour.sizes.some((entry) => entry.inStock)"
+        :problem="problem"
         @add="choice?.add()"
       />
     </template>

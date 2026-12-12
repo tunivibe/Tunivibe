@@ -102,6 +102,28 @@ describe('the bag panel', () => {
     expect(wrapper.text()).toContain('Ton sac est vide.')
   })
 
+  it('reads the bag again when a change gets no answer, since the shop may have made it', async () => {
+    const line = bagLine()
+    api.answers.set('GET /store/bag', [storeBag([line]), storeBag([bagLine({ quantity: 2 })])])
+    api.answers.set(`PUT /store/bag/lines/${line.id}`, new Error('timeout'))
+    const wrapper = await panel()
+    await useBag().openPanel()
+    await settle()
+    await wrapper.get('button[aria-label="Une de plus"]').trigger('click')
+    await settle()
+    expect(asked('GET', '/store/bag').length).toBeGreaterThan(1)
+    expect(wrapper.get('.bag-line output').text()).toBe('2')
+  })
+
+  it("closes when a line's link opens a hoodie's page", async () => {
+    api.answers.set('GET /store/bag', storeBag([bagLine()]))
+    await panel('/fr/sac')
+    await useBag().openPanel()
+    await settle()
+    await useRouter().push('/fr/homme')
+    await vi.waitFor(() => expect(useBag().open).toBe(false))
+  })
+
   it('counts down the hold, and says when it ends', async () => {
     vi.useFakeTimers({ now: Date.parse(NOW), toFake: ['Date', 'setInterval', 'clearInterval'] })
     api.answers.set('GET /store/bag', storeBag())

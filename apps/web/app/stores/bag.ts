@@ -1,8 +1,11 @@
 import type { Size, StoreBag, StoreBagRefusal } from '@tunivibe/schemas'
 import { defineStore } from 'pinia'
 
-/** What adding or raising can answer besides the bag: a refusal of the API, too many requests, or no answer. */
-export type BagProblem = StoreBagRefusal | { reason: 'tooMany' } | { reason: 'down' }
+/**
+ * What adding or raising can answer besides the bag: a refusal of the API, too many requests, no answer,
+ * or `busy` (a piece is already being added: a double press adds one, and the second says nothing).
+ */
+export type BagProblem = StoreBagRefusal | { reason: 'tooMany' } | { reason: 'down' } | { reason: 'busy' }
 
 const SECRET = 'tunivibe-bag'
 const LAST = 'tunivibe-bag-last'
@@ -33,22 +36,42 @@ export const useBag = defineStore('bag', () => {
   const down = ref(false)
   /** A change refused, to say next to the bag's lines */
   const message = ref<BagProblem | null>(null)
+  /** A piece being added */
+  const adding = ref(false)
   let opener: HTMLElement | null = null
 
-  // A browser may refuse its storage (blocked cookies): the bag then lasts as long as the page
+  // The browser's storage keeps the bag between visits. A browser may refuse it (blocked cookies, a full
+  // or private storage): the bag then lives in this page's memory, and lasts as long as the page
+  const memory = new Map<string, string>()
   const storage = (): Storage | null => {
     if (!import.meta.client) return null
     try {
-      return window.localStorage ?? null
+      const local = window.localStorage
+      local.setItem(`${SECRET}-check`, '1')
+      local.removeItem(`${SECRET}-check`)
+      return local
     } catch {
       return null
     }
   }
+  const read = (key: string): string | null => {
+    const local = storage()
+    return local ? local.getItem(key) : (memory.get(key) ?? null)
+  }
+  const write = (key: string, value: string) => {
+    const local = storage()
+    if (local) local.setItem(key, value)
+    else memory.set(key, value)
+  }
+  const drop = (key: string) => {
+    memory.delete(key)
+    storage()?.removeItem(key)
+  }
   const secret = (create: boolean): string | null => {
-    const kept = storage()?.getItem(SECRET) ?? null
+    const kept = read(SECRET)
     if (kept || !create) return kept
     const drawn = drawSecret()
-    storage()?.setItem(SECRET, drawn)
+    write(SECRET, drawn)
     return drawn
   }
   const headers = (value: string) => ({ 'X-Bag': value })
@@ -57,16 +80,16 @@ export const useBag = defineStore('bag', () => {
     bag.value = answer
     down.value = false
     clock.learn(answer.now)
-    storage()?.setItem(LAST, JSON.stringify(answer))
+    write(LAST, JSON.stringify(answer))
   }
   function forget() {
     bag.value = null
-    storage()?.removeItem(SECRET)
-    storage()?.removeItem(LAST)
+    drop(SECRET)
+    drop(LAST)
   }
   function lastKnown(): StoreBag | null {
     try {
-      return JSON.parse(storage()?.getItem(LAST) ?? 'null') as StoreBag | null
+      return JSON.parse(read(LAST) ?? 'null') as StoreBag | null
     } catch {
       return null
     }
@@ -88,14 +111,24 @@ export const useBag = defineStore('bag', () => {
     }
   }
 
+  /** After a change got no answer: the shop may have made it all the same, so the bag is read again. */
+  async function afterFailure(problem: BagProblem): Promise<BagProblem> {
+    if (problem.reason === 'down') await load()
+    return problem
+  }
+
   /** Adds one piece; null when it was added, otherwise why not. */
   async function add(slug: string, colour: string, size: Size): Promise<BagProblem | null> {
+    if (adding.value) return { reason: 'busy' }
+    adding.value = true
     try {
       remember(await api.send<StoreBag>('POST', '/store/bag/lines', { slug, colour, size }, headers(secret(true)!)))
       message.value = null
       return null
     } catch (error) {
-      return problemOf(error)
+      return await afterFailure(problemOf(error))
+    } finally {
+      adding.value = false
     }
   }
 
@@ -106,7 +139,7 @@ export const useBag = defineStore('bag', () => {
       remember(await api.send<StoreBag>('PUT', `/store/bag/lines/${lineId}`, { quantity }, headers(value)))
       message.value = null
     } catch (error) {
-      message.value = problemOf(error)
+      message.value = await afterFailure(problemOf(error))
     }
   }
 
@@ -117,7 +150,7 @@ export const useBag = defineStore('bag', () => {
     try {
       remember(await api.send<StoreBag>('POST', '/store/bag/hold', undefined, headers(value)))
     } catch (error) {
-      message.value = problemOf(error)
+      message.value = await afterFailure(problemOf(error))
     }
   }
 
@@ -134,9 +167,10 @@ export const useBag = defineStore('bag', () => {
     open.value = true
     await show()
   }
-  function closePanel(): void {
+  /** Closes the panel; the focus goes back to what opened it, unless the page changed. */
+  function closePanel(giveFocusBack = true): void {
     open.value = false
-    opener?.focus()
+    if (giveFocusBack) opener?.focus()
     opener = null
   }
 

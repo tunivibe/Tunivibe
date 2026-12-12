@@ -34,8 +34,8 @@ async function addSize(size: Size, button: EventTarget | null) {
   if (!props.quickAdd) return
   problem.value = null
   const result = await bag.add(props.hoodie.slug, props.quickAdd.colour, size)
-  if (result) problem.value = t(bagProblemKey(result))
-  else await bag.openPanel(button as HTMLElement | null)
+  if (!result) await bag.openPanel(button as HTMLElement | null)
+  else if (result.reason !== 'busy') problem.value = t(bagProblemKey(result))
 }
 const sizesLabel = computed(() =>
   t('card.sizes', {

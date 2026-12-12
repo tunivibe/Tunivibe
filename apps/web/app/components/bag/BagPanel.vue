@@ -18,6 +18,14 @@ watch(
     if (!open && dialog.value?.open) dialog.value.close()
   },
 )
+// A line's link opens its hoodie: the panel closes over the new page (the focus stays with the page)
+const route = useRoute()
+watch(
+  () => route.fullPath,
+  () => {
+    if (store.open) store.closePanel(false)
+  },
+)
 // Outside the dialog's box: its backdrop
 function onClick(event: MouseEvent) {
   if (event.target === dialog.value) store.closePanel()

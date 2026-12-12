@@ -3,13 +3,15 @@ import { formatPrice } from '@tunivibe/schemas'
 import { TvButton } from '@tunivibe/ui'
 
 /** On a phone, the bar at the bottom once "Ajouter au sac" has left the screen (features/hoodie-page.md). */
-defineProps<{ label: string; priceMillimes: number; action: string; disabled: boolean }>()
+defineProps<{ label: string; priceMillimes: number; action: string; disabled: boolean; problem?: string | null }>()
 const emit = defineEmits<{ add: [] }>()
 const { locale } = useI18n()
 </script>
 
 <template>
   <div class="hoodie-bar">
+    <!-- Why a piece wasn't added, next to the button pressed (features/bag.md). Read out by the page's own line -->
+    <p v-if="problem" class="hoodie-bar__problem" aria-hidden="true">{{ problem }}</p>
     <div class="hoodie-bar__what">
       <span class="hoodie-bar__label">{{ label }}</span>
       <b>{{ formatPrice(priceMillimes, locale === 'en' ? 'en' : 'fr') }}</b>
@@ -27,12 +29,21 @@ const { locale } = useI18n()
   left: 0;
   z-index: 40;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 12px var(--tv-gutter) calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--tv-divider);
   background: var(--tv-page);
   animation: hoodie-bar-in var(--tv-dur-enter) var(--tv-ease);
+}
+
+.hoodie-bar__problem {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--tv-error);
+  font-size: var(--tv-size-small);
+  font-weight: 600;
 }
 
 .hoodie-bar__what {
