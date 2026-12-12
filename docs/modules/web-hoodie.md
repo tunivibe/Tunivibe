@@ -25,4 +25,6 @@ The page of one hoodie at `/fr/hoodie/<slug>` and `/en/hoodie/<slug>`: the photo
 - **The page is keyed by its slug** (`definePageMeta`), so going from one hoodie to another draws the new one.
 - **The hoodie's texts stay French on the English page,** marked `lang="fr"` (D-015). An empty section isn't shown; "Livraison et retours" shows the home page's placeholders until the owner gives the facts.
 - **The phone's bar** appears once the page's button has scrolled above the screen (an `IntersectionObserver`), and the body keeps 81px at its bottom on a phone so the bar never covers the footer.
-- **Search engines:** schema.org's `Product` in a JSON script (`<` escaped), the description from "En bref", the colour's first photo; the canonical address, written by the languages module, has no colour.
+- **Search engines:** schema.org's `Product` in a JSON script (`<` escaped), the description from "En bref", the colour's first photo; its address is built from the store's own (`NUXT_PUBLIC_I18N_BASE_URL`, the canonical link's), never from the request: behind the live site's proxy that would be `http://`. The canonical address, written by the languages module, has no colour.
+- **The title says nothing untrue:** the hoodie's name when shown, "Ce hoodie n'est pas en vente." only for a 404, "TUNIVIBE" while the shop isn't answering.
+- **A colour from the address** (Back, a link) keeps only a size it has: the language switch keeps the page (it is keyed by its slug), so Back can bring another colour while a size is chosen.

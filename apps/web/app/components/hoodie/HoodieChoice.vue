@@ -19,6 +19,9 @@ const crossedOut = computed(() => props.colour.sizes.some((entry) => !entry.inSt
 const label = computed(() => t(addLabelKey(props.hoodie, props.colour)))
 
 const asking = ref(false)
+watch(colourLeft, (left) => {
+  if (!left) asking.value = false
+})
 const sizeButtons = useTemplateRef<HTMLButtonElement[]>('sizeButtons')
 function choose(size: Size) {
   asking.value = false
@@ -206,9 +209,9 @@ defineExpose({ add, button: computed(() => addButton.value?.$el ?? null), colour
   font-weight: 600;
 }
 
-/* Kept in the page while empty, so screen readers hear it when it speaks; it gives back the gap */
-.hoodie-choice__ask:empty {
-  margin-top: -12px;
+/* Always in the page with its height, so screen readers hear it when it speaks and the button never moves */
+.hoodie-choice__ask {
+  min-height: 1lh;
 }
 
 .hoodie-choice__add {

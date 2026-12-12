@@ -43,6 +43,13 @@ describe('the hoodie page, drawn on the server', () => {
     expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="[^"]*\/fr\/hoodie\/sweat-noir"/)
   })
 
+  it("gives search engines the store's own address, never the server's", async () => {
+    // The store is served here on another address than its own (NUXT_PUBLIC_I18N_BASE_URL, as behind the live site's proxy)
+    const html = await $fetch<string>('/fr/hoodie/sweat-noir')
+    const data = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([^<]*)<\/script>/)![1]!) as { offers: { url: string } }
+    expect(data.offers.url).toBe('http://localhost:3000/fr/hoodie/sweat-noir')
+  })
+
   it('keeps the colour when the language changes', async () => {
     const html = await $fetch<string>('/fr/hoodie/sweat-noir?colour=blanc')
     expect(html).toMatch(/href="\/en\/hoodie\/sweat-noir\?colour=blanc"/)

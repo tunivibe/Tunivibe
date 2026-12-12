@@ -138,6 +138,16 @@ describe('the colour', () => {
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: -600 }))
   })
 
+  it('never keeps a size that is crossed out when the address changes the colour', async () => {
+    api.answers.set(PATH, hoodiePage())
+    const wrapper = await page('/fr/hoodie/sweat-noir?colour=noir')
+    await size(wrapper, 'S').trigger('click')
+    // As the Back button does, from elsewhere: S has no piece in white
+    await changes(() => useRouter().push('/fr/hoodie/sweat-noir?colour=blanc'))
+    expect(colour(wrapper, 'blanc').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.findAll('.hoodie-choice__size[aria-pressed="true"]')).toHaveLength(0)
+  })
+
   it('is a GET form, so it works without JavaScript', async () => {
     api.answers.set(PATH, hoodiePage())
     const wrapper = await page()
@@ -171,6 +181,15 @@ describe('the size', () => {
     expect(wrapper.get('.hoodie-choice__ask').text()).toBe('Choisis ta taille.')
     expect(document.activeElement?.textContent?.trim()).toBe('S')
     await size(wrapper, 'L').trigger('click')
+    expect(wrapper.get('.hoodie-choice__ask').text()).toBe('')
+  })
+
+  it('stops asking for a size when the colour chosen has nothing left', async () => {
+    api.answers.set(PATH, hoodiePage(hoodieDetail({ colours: [hoodieColour('noir', { m: true }), hoodieColour('blanc', { m: false })] })))
+    const wrapper = await page()
+    await wrapper.get('.hoodie-choice__add').trigger('click')
+    expect(wrapper.get('.hoodie-choice__ask').text()).toBe('Choisis ta taille.')
+    await changes(() => colour(wrapper, 'blanc').trigger('click'))
     expect(wrapper.get('.hoodie-choice__ask').text()).toBe('')
   })
 
@@ -256,6 +275,7 @@ describe('when there is no hoodie to show', () => {
     api.answers.set(PATH, notFound())
     const wrapper = await page()
     expect(wrapper.get('h1').text()).toBe("Ce hoodie n'est pas en vente.")
+    await vi.waitFor(() => expect(document.title).toBe("Ce hoodie n'est pas en vente. · TUNIVIBE"))
     expect(wrapper.findAll('.hoodie__missing a').map((link) => link.attributes('href'))).toEqual(['/fr/homme', '/fr/femme'])
   })
 
@@ -264,6 +284,8 @@ describe('when there is no hoodie to show', () => {
     const wrapper = await page()
     expect(wrapper.text()).toContain("La boutique ne répond pas pour l'instant. Réessaie dans un moment.")
     expect(wrapper.text()).not.toContain("n'est pas en vente")
+    await vi.waitFor(() => expect(document.title).not.toBe('Sweat Noir · TUNIVIBE'))
+    await vi.waitFor(() => expect(document.title).toBe('TUNIVIBE'))
     await wrapper.get('.hoodie__down button').trigger('click')
     await settle()
     expect(wrapper.get('h1').text()).toBe('Sweat Noir')

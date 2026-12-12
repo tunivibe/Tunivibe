@@ -53,7 +53,10 @@ async function pickColour(key: string) {
 watch(
   () => route.query.colour,
   () => {
-    if (writing === 0) colourKey.value = fromAddress()
+    if (writing > 0) return
+    colourKey.value = fromAddress()
+    // Never a chosen size that the new colour has crossed out (Back, after the language switch kept the page)
+    if (colour.value) size.value = sizeAfterColour(colour.value, size.value)
   },
 )
 
@@ -77,11 +80,11 @@ const barLabel = computed(() => (size.value ? t('hoodie.bar', { colour: colourNa
 
 // ——— For sharing and search engines: "En bref", the colour's first photo, and schema.org's Product.
 // The page's main address (written by the languages module) has no colour
-const address = useRequestURL()
+const siteAddress = String((useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl || useRequestURL().origin).replace(/\/+$/, '')
 const jsonLd = computed(() =>
   hoodie.value && colour.value
     ? // `<` escaped, so no text of the hoodie can close the script
-      JSON.stringify(hoodieJsonLd(hoodie.value, colour.value, `${address.origin}${route.path}`)).replace(/</g, '\\u003c')
+      JSON.stringify(hoodieJsonLd(hoodie.value, colour.value, `${siteAddress}${route.path}`)).replace(/</g, '\\u003c')
     : null,
 )
 useSeoMeta({
@@ -91,7 +94,7 @@ useSeoMeta({
   ogImage: () => colour.value?.photos[0]?.urls.large,
 })
 useHead({
-  title: () => `${hoodie.value?.name ?? t('hoodie.notOnSale')} · TUNIVIBE`,
+  title: () => (state.value === 'shown' && hoodie.value ? `${hoodie.value.name} · TUNIVIBE` : state.value === 'notFound' ? `${t('hoodie.notOnSale')} · TUNIVIBE` : 'TUNIVIBE'),
   script: () => (jsonLd.value ? [{ type: 'application/ld+json', innerHTML: jsonLd.value }] : []),
   // On a phone the bar covers the bottom of the page: room is kept for it
   bodyAttrs: { class: computed(() => (state.value === 'shown' ? 'has-hoodie-bar' : '')) },
