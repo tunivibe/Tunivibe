@@ -126,6 +126,18 @@ describe('the colour', () => {
     expect(wrapper.findAll('.hoodie-choice__size[aria-pressed="true"]')).toHaveLength(0)
   })
 
+  it('keeps the colour buttons where they were on screen when the photos change height', async () => {
+    api.answers.set(PATH, hoodiePage())
+    const wrapper = await page()
+    // The test DOM has no layout: the colour buttons sit 300px below the top for each photo above them
+    const form = wrapper.get('form.hoodie-choice__colours').element
+    vi.spyOn(form, 'getBoundingClientRect').mockImplementation(() => ({ top: wrapper.findAll('.hoodie-gallery img').length * 300 }) as DOMRect)
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    await changes(() => colour(wrapper, 'blanc').trigger('click'))
+    // Black has 3 photos, white 1: the page moves up 600px with them
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: -600 }))
+  })
+
   it('is a GET form, so it works without JavaScript', async () => {
     api.answers.set(PATH, hoodiePage())
     const wrapper = await page()

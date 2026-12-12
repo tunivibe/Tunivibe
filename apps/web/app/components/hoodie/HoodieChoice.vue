@@ -34,22 +34,10 @@ function add() {
   emit('add')
 }
 
-// The photos above can change height with the colour: the swatches stay where they were on screen
+// The page keeps the colours where they were on screen when the photos above change height
 const colours = useTemplateRef<HTMLElement>('colours')
-watch(
-  () => props.colour.key,
-  async () => {
-    if (import.meta.server || !colours.value) return
-    const before = colours.value.getBoundingClientRect().top
-    await nextTick()
-    const after = colours.value?.getBoundingClientRect().top ?? before
-    if (after !== before) window.scrollBy({ top: after - before, behavior: 'instant' })
-  },
-  { flush: 'pre' },
-)
-
 const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
-defineExpose({ add, button: computed(() => addButton.value?.$el ?? null) })
+defineExpose({ add, button: computed(() => addButton.value?.$el ?? null), colours: computed(() => colours.value) })
 </script>
 
 <template>

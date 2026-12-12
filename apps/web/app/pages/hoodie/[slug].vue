@@ -28,13 +28,21 @@ const size = ref<Size | null>(null)
 const english = computed(() => locale.value === 'en')
 const colourName = computed(() => (colour.value ? (english.value ? colour.value.nameEn : colour.value.nameFr) : ''))
 
-// The colour is written in the address, so a shared link or the language switch keeps it
+const choice = useTemplateRef<{ add(): void; button: HTMLElement | null; colours: HTMLElement | null }>('choice')
+
+// The colour is written in the address, so a shared link or the language switch keeps it. On a phone the photos
+// are above the colours and may change height: the colours stay where they were on screen, under the finger
 let writing = 0
 async function pickColour(key: string) {
   const next = hoodie.value?.colours.find((one) => one.key === key)
   if (!next || key === colour.value?.key) return
+  const colours = choice.value?.colours ?? null
+  const before = colours?.getBoundingClientRect().top
   size.value = sizeAfterColour(next, size.value)
   colourKey.value = key
+  await nextTick()
+  const after = colours?.getBoundingClientRect().top
+  if (before !== undefined && after !== undefined && after !== before) window.scrollBy({ top: after - before, behavior: 'instant' })
   writing += 1
   try {
     await router.replace({ query: { ...route.query, colour: key } })
@@ -50,7 +58,6 @@ watch(
 )
 
 // ——— "Ajouter au sac", and the phone's bar once the page's button has left the screen above
-const choice = useTemplateRef<{ add(): void; button: HTMLElement | null }>('choice')
 const barShown = ref(false)
 let observer: IntersectionObserver | null = null
 watch(
