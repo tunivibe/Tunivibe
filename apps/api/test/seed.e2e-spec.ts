@@ -5,7 +5,8 @@ import { catalogueSize, clearCatalogue, seedDemo } from '../src/seed/demo.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import { jpeg } from './helpers/images.js';
 
-describe('The demo catalogue (e2e)', () => {
+// Each test fills a whole catalogue, photos included: about 5 seconds on a busy computer, so more than the usual limit
+describe('The demo catalogue (e2e)', { timeout: 20_000 }, () => {
   let t: TestApp;
   let photosDir: string;
 
