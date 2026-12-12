@@ -288,3 +288,14 @@ Three places where the platform goes further than the design:
 - **How it works:** its own public route, `GET /api/store/hoodies/<slug>`, with every photo per colour and "Tu aimeras aussi"; the page is drawn on the store's server.
 - **Gave up:** the page and the bag together (twice as big), and reviews on the page (Phase 4).
 - Details in [features/hoodie-page.md](features/hoodie-page.md).
+
+## D-030 · The pieces in a bag are held 15 minutes
+
+**Date:** 2026-12-12 · **Decided by:** owner (hold the pieces 15 minutes; the bag as proposed), dev (how it is built, the limits) · **Status:** Active
+
+- **A piece in a bag is held for its customer:** the whole bag is held 15 minutes from the last piece added, with one countdown; everyone else sees those sizes sold out meanwhile. On drop day, a customer who chose their size keeps it while finishing their order.
+- **No hold lasts forever:** a piece is held at most 30 minutes in total; limits per size (3), per bag (10) and per connection (60 holding actions in 10 minutes) keep one person or a bot from holding a drop.
+- **Holds end by the clock:** each held line carries the moment its hold ends and counts only until then, with nothing to run; the team's stock numbers never change ([D-026](#d-026--drops-come-out-by-themselves-at-a-chosen-time) works the same way).
+- **The bag lives on the server, reached by a secret kept in the customer's browser** (no accounts before Phase 2); holding locks the size's stock row, so two customers can't hold the last piece.
+- **Gave up:** no hold (the first to order gets the piece), stock taken out and given back by a background job, a cookie for the bag.
+- Details in [features/bag.md](features/bag.md).
