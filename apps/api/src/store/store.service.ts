@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { HOME_LIMITS, type ShopDoor, type StoreAnnouncement, type StoreHome, type StoreShop } from '@tunivibe/schemas';
+import { HOME_LIMITS, type ShopDoor, type StoreAnnouncement, type StoreHome, type StoreHoodiePage, type StoreShop } from '@tunivibe/schemas';
 import { onSale, statusesOf, withOnline } from '../drops/release.js';
 import { PhotosService } from '../photos/photos.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { wholeProduct } from '../products/products.service.js';
-import { isSellable, mainPhoto, toShopHoodie, toStoreHoodie, type Sellable } from './cards.js';
-import { chooseSides, homeOrder } from './order.js';
+import { isSellable, mainPhoto, toHoodieDetail, toShopHoodie, toStoreHoodie, type Sellable } from './cards.js';
+import { alsoLike, chooseSides, homeOrder } from './order.js';
 
 /**
  * What customers may read (features/home.md). Every hoodie goes through the one rule,
@@ -57,6 +57,23 @@ export class StoreService {
       hoodies: homeOrder(hoodies.filter(behind), shownId, now).map((product) =>
         toShopHoodie(product, now, shownId, (photo) => this.photos.toDto(photo), door === 'drop'),
       ),
+    };
+  }
+
+  /**
+   * The hoodie on sale at this address, with "Tu aimeras aussi" (features/hoodie-page.md);
+   * null for a draft, a hoodie of a drop not out and an unknown address alike.
+   */
+  async hoodie(now: Date, slug: string): Promise<StoreHoodiePage | null> {
+    const { hoodies, shownDrop } = await this.onSaleNow(now);
+    const found = hoodies.find((product) => product.slug === slug);
+    if (!found) return null;
+    const shownId = shownDrop?.id ?? null;
+    const toDto = (photo: Parameters<PhotosService['toDto']>[0]) => this.photos.toDto(photo);
+    return {
+      now: now.toISOString(),
+      hoodie: toHoodieDetail(found, toDto),
+      alsoLike: alsoLike(hoodies, found, shownId, now).map((product) => toShopHoodie(product, now, shownId, toDto, false)),
     };
   }
 

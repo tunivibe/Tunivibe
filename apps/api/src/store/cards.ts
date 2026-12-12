@@ -1,4 +1,4 @@
-import { SHOP_LIMITS, SIZES, type PhotoDto, type StoreHoodie, type StoreShopHoodie } from '@tunivibe/schemas';
+import { SHOP_LIMITS, SIZES, type PhotoDto, type StoreHoodie, type StoreHoodieDetail, type StoreShopHoodie } from '@tunivibe/schemas';
 import { firstSeen } from '../drops/release.js';
 import type { Photo } from '../generated/prisma/client.js';
 import type { WholeProduct } from '../products/products.service.js';
@@ -56,6 +56,34 @@ export function toShopHoodie(
       hex: colour.hex,
       photo: photos[0] ? toDto(photos[0]) : null,
       second: photos[1] ? toDto(photos[1]) : null,
+      sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && variant.stock > 0) })),
+    })),
+  };
+}
+
+/**
+ * A hoodie on sale as its page shows it (features/hoodie-page.md, "API"): its texts, and each
+ * colour with every photo and whether it has a piece left in each size. Never stock numbers.
+ */
+export function toHoodieDetail(product: Sellable, toDto: (photo: Photo) => PhotoDto): StoreHoodieDetail {
+  const sizes = SIZES.filter((size) => product.sizes.includes(size));
+  return {
+    slug: product.slug,
+    name: product.name,
+    priceMillimes: product.priceMillimes,
+    line: product.line,
+    lineSource: product.lineSource,
+    audience: product.audience,
+    summary: product.summary,
+    description: product.description,
+    fit: product.fit,
+    care: product.care,
+    colours: product.colours.map(({ colour, photos, variants }) => ({
+      key: colour.nameKey,
+      nameFr: colour.nameFr,
+      nameEn: colour.nameEn,
+      hex: colour.hex,
+      photos: photos.map(toDto),
       sizes: sizes.map((size) => ({ size, inStock: variants.some((variant) => variant.size === size && variant.stock > 0) })),
     })),
   };
