@@ -73,7 +73,7 @@ describe('The store: next drop and home page (e2e)', () => {
   });
 
   it('hides every hoodie of a drop that is not out, before its minute', async () => {
-    await makeDrop(t.prisma, { name: 'Dans une minute', releaseAt: minutes(1), announced: true, hoodies: [await hoodie('secret', { line: 'phrase cachée' })] });
+    await makeDrop(t.prisma, { name: 'Dans cinq minutes', releaseAt: minutes(5), announced: true, hoodies: [await hoodie('secret', { line: 'phrase cachée' })] });
     await makeDrop(t.prisma, { name: 'À la minute', releaseAt: minutes(0), hoodies: [await hoodie('maintenant')] });
     await hoodie('brouillon', { status: 'draft', slug: null });
 
@@ -161,7 +161,7 @@ describe('The store: next drop and home page (e2e)', () => {
   });
 
   it('never lets a hidden hoodie into the lines or the sides', async () => {
-    await makeDrop(t.prisma, { name: 'Plus tard', releaseAt: minutes(1), hoodies: [await hoodie('caché', { line: 'Phrase cachée', audience: 'women' })] });
+    await makeDrop(t.prisma, { name: 'Plus tard', releaseAt: minutes(5), hoodies: [await hoodie('caché', { line: 'Phrase cachée', audience: 'women' })] });
     await hoodie('visible', { audience: 'men' });
     const found = await home();
     expect(found.lines).toEqual([]);

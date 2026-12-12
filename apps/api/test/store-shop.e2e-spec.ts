@@ -131,7 +131,7 @@ describe('The store: the shop (e2e)', () => {
   });
 
   it('never shows a hidden hoodie', async () => {
-    await makeDrop(t.prisma, { name: 'Dans une minute', releaseAt: minutes(1), announced: true, hoodies: [await hoodie('secret', { audience: 'unisex' })] });
+    await makeDrop(t.prisma, { name: 'Dans cinq minutes', releaseAt: minutes(5), announced: true, hoodies: [await hoodie('secret', { audience: 'unisex' })] });
     await hoodie('brouillon', { status: 'draft', slug: null, audience: 'unisex' });
     await hoodie('visible', { audience: 'unisex' });
 
