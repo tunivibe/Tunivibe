@@ -25,6 +25,8 @@ const mounted: { unmount(): void }[] = []
 const page = async (route = '/fr/hoodie/sweat-noir') => {
   const wrapper = await mount(HoodiePage, { route })
   mounted.push(wrapper)
+  // The test kit's navigation to the page can land after the mount: the test acts once it has
+  await vi.waitFor(() => expect(useRouter().currentRoute.value.fullPath).toBe(route))
   return wrapper
 }
 const query = () => useRouter().currentRoute.value.query
@@ -33,8 +35,11 @@ const settle = async () => {
 }
 async function changes(action: () => Promise<unknown>) {
   const router = useRouter()
+  // A navigation that succeeded and leads somewhere new: the router reports cancelled ones too
+  const from = router.currentRoute.value.fullPath
   const done = new Promise<void>((resolve) => {
-    const stop = router.afterEach(() => {
+    const stop = router.afterEach((to, _from, failure) => {
+      if (failure || to.fullPath === from) return
       stop()
       resolve()
     })

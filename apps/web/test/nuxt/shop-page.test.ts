@@ -27,6 +27,9 @@ const mounted: { unmount(): void }[] = []
 const mountSuspended: typeof mount = async (...args) => {
   const wrapper = await mount(...args)
   mounted.push(wrapper)
+  // The test kit's navigation to the page can land after the mount: the test acts once it has
+  const route = (args[1] as { route?: string } | undefined)?.route
+  if (route) await vi.waitFor(() => expect(useRouter().currentRoute.value.fullPath).toBe(route))
   return wrapper
 }
 const men = (route = '/fr/homme') => mountSuspended(HommePage, { route })
@@ -40,8 +43,11 @@ const settle = async () => {
 /** Does something that changes the address, and waits until the page has moved there. */
 async function changes(action: () => Promise<unknown>) {
   const router = useRouter()
+  // A navigation that succeeded and leads somewhere new: the router reports cancelled ones too
+  const from = router.currentRoute.value.fullPath
   const done = new Promise<void>((resolve) => {
-    const stop = router.afterEach(() => {
+    const stop = router.afterEach((to, _from, failure) => {
+      if (failure || to.fullPath === from) return
       stop()
       resolve()
     })
