@@ -8,7 +8,7 @@ import { addLabelKey } from '~/utils/hoodie'
  * of a GET form, so each opens its colour's address without JavaScript. Putting the hoodie in
  * the bag comes with the Bag feature: `add` is emitted once a size is chosen.
  */
-const props = defineProps<{ hoodie: StoreHoodieDetail; colour: StoreHoodieColour; size: Size | null }>()
+const props = defineProps<{ hoodie: StoreHoodieDetail; colour: StoreHoodieColour; size: Size | null; problem?: string | null }>()
 const emit = defineEmits<{ colour: [key: string]; size: [size: Size]; add: [] }>()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -85,7 +85,7 @@ defineExpose({ add, button: computed(() => addButton.value?.$el ?? null), colour
         </button>
       </div>
       <p v-if="crossedOut" class="hoodie-choice__note">{{ t('hoodie.crossedOut') }}</p>
-      <p class="hoodie-choice__ask" role="status">{{ asking ? t('hoodie.chooseSize') : '' }}</p>
+      <p class="hoodie-choice__ask" role="status">{{ problem || (asking ? t('hoodie.chooseSize') : '') }}</p>
     </div>
 
     <div class="hoodie-choice__group">

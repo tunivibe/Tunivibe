@@ -21,7 +21,13 @@ const cards = computed(() =>
     <h2 id="hoodie-also" class="hoodie-also__title">{{ t('hoodie.alsoLike') }}</h2>
     <ul class="hoodie-also__grid">
       <li v-for="card in cards" :key="card.hoodie.slug">
-        <HoodieCard :hoodie="cardOf(card)" :sizes="card.colour.sizes" :is-new="card.hoodie.isNew" :to="hoodiePath(card.hoodie.slug, card.colour.key)" />
+        <HoodieCard
+          :hoodie="cardOf(card)"
+          :sizes="card.colour.sizes"
+          :is-new="card.hoodie.isNew"
+          :to="hoodiePath(card.hoodie.slug, card.colour.key)"
+          :quick-add="{ colour: card.colour.key }"
+        />
       </li>
     </ul>
   </section>

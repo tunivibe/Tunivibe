@@ -176,6 +176,7 @@ useHead({
               :sizes="card.colour.sizes"
               :is-new="door !== 'drop' && card.hoodie.isNew"
               :to="hoodiePath(card.hoodie.slug, card.colour.key)"
+              :quick-add="{ colour: card.colour.key }"
             />
           </li>
         </ul>

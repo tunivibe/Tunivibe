@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { formatPrice, type Size } from '@tunivibe/schemas'
+import { formatPrice, type Size, type StoreHoodieDetail } from '@tunivibe/schemas'
 import { TvButton, TvTape } from '@tunivibe/ui'
+import { useBag } from '~/stores/bag'
+import { bagProblemKey } from '~/utils/bag'
 import { addLabelKey, chooseColour, doorsOf, hoodieJsonLd, sizeAfterColour } from '~/utils/hoodie'
 
 /**
@@ -20,7 +22,23 @@ if (import.meta.server && state.value === 'notFound') {
   if (event) setResponseStatus(event, 404)
 }
 
-const hoodie = computed(() => page.value?.hoodie ?? null)
+// ——— The sizes as this customer sees them (features/bag.md): a size they hold in their bag is never sold out to
+// them, though the server drew it so; a size just taken by someone else is crossed out at once
+const bag = useBag()
+const taken = ref(new Set<string>())
+function asSeen(detail: StoreHoodieDetail): StoreHoodieDetail {
+  return {
+    ...detail,
+    colours: detail.colours.map((one) => ({
+      ...one,
+      sizes: one.sizes.map((entry) => ({
+        size: entry.size,
+        inStock: bag.ownHeld(detail.slug, one.key, entry.size) > 0 || (entry.inStock && !taken.value.has(`${one.key}:${entry.size}`)),
+      })),
+    })),
+  }
+}
+const hoodie = computed(() => (page.value ? asSeen(page.value.hoodie) : null))
 const fromAddress = () => (typeof route.query.colour === 'string' ? route.query.colour : undefined)
 const colourKey = ref(fromAddress())
 const colour = computed(() => (hoodie.value ? chooseColour(hoodie.value, colourKey.value) : null))
@@ -76,6 +94,23 @@ watch(
   { immediate: true, flush: 'post' },
 )
 onBeforeUnmount(() => observer?.disconnect())
+// ——— Adding to the bag: it opens on success; otherwise the reason shows under the sizes
+const problem = ref<string | null>(null)
+watch([size, () => colour.value?.key], () => {
+  problem.value = null
+})
+async function addToBag() {
+  if (!hoodie.value || !colour.value || !size.value) return
+  const result = await bag.add(hoodie.value.slug, colour.value.key, size.value)
+  if (!result) return bag.openPanel(choice.value?.button ?? null)
+  if (result.reason === 'taken' && !('own' in result && result.own)) {
+    taken.value = new Set([...taken.value, `${colour.value.key}:${size.value}`])
+    size.value = null
+  }
+  // Set after the size changes, which clears it
+  await nextTick()
+  problem.value = t(bagProblemKey(result))
+}
 const barLabel = computed(() => (size.value ? t('hoodie.bar', { colour: colourName.value, size: size.value.toUpperCase() }) : colourName.value))
 
 // ——— For sharing and search engines: "En bref", the colour's first photo, and schema.org's Product.
@@ -142,7 +177,16 @@ useHead({
             <p class="hoodie__price">{{ formatPrice(hoodie.priceMillimes, english ? 'en' : 'fr') }}</p>
             <p v-if="hoodie.summary" class="hoodie__summary" lang="fr">{{ hoodie.summary }}</p>
           </div>
-          <HoodieChoice ref="choice" :hoodie="hoodie" :colour="colour" :size="size" @colour="pickColour" @size="size = $event" />
+          <HoodieChoice
+            ref="choice"
+            :hoodie="hoodie"
+            :colour="colour"
+            :size="size"
+            :problem="problem"
+            @colour="pickColour"
+            @size="size = $event"
+            @add="addToBag"
+          />
           <HoodieSections :hoodie="hoodie" />
         </div>
       </section>

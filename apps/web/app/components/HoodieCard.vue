@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { formatPrice, type PhotoDto, type Size, type StoreHoodie } from '@tunivibe/schemas'
 import { TvTape } from '@tunivibe/ui'
+import { useBag } from '~/stores/bag'
+import { bagProblemKey } from '~/utils/bag'
 
 /**
  * A hoodie on sale (features/home.md, "The drop"; features/shop.md, "The cards"). The whole
@@ -12,16 +14,32 @@ const props = defineProps<{
   isNew?: boolean
   /** Where it leads; the hoodie's page by default */
   to?: string
+  /** The quick size buttons (features/bag.md): the colour shown, whose sizes in stock add to the bag */
+  quickAdd?: { colour: string }
 }>()
 const { t, locale } = useI18n()
 const hoodiePath = useHoodiePath()
 const english = computed(() => locale.value === 'en')
 
 const srcset = (photo: PhotoDto) => `${photo.urls.small} 480w, ${photo.urls.medium} 960w, ${photo.urls.large} 1600w`
-const allOut = computed(() => props.sizes?.every((entry) => !entry.inStock) ?? false)
+// A size the customer holds in their bag is never sold out to them (features/bag.md)
+const bag = useBag()
+const seenSizes = computed(() =>
+  props.sizes?.map((entry) => ({ size: entry.size, inStock: entry.inStock || (!!props.quickAdd && bag.ownHeld(props.hoodie.slug, props.quickAdd.colour, entry.size) > 0) })),
+)
+const allOut = computed(() => seenSizes.value?.every((entry) => !entry.inStock) ?? false)
+const quickSizes = computed(() => (props.quickAdd ? (seenSizes.value ?? []).filter((entry) => entry.inStock) : []))
+const problem = ref<string | null>(null)
+async function addSize(size: Size, button: EventTarget | null) {
+  if (!props.quickAdd) return
+  problem.value = null
+  const result = await bag.add(props.hoodie.slug, props.quickAdd.colour, size)
+  if (result) problem.value = t(bagProblemKey(result))
+  else await bag.openPanel(button as HTMLElement | null)
+}
 const sizesLabel = computed(() =>
   t('card.sizes', {
-    list: (props.sizes ?? []).map(({ size, inStock }) => (inStock ? size.toUpperCase() : t('card.sizeOut', { size: size.toUpperCase() }))).join(', '),
+    list: (seenSizes.value ?? []).map(({ size, inStock }) => (inStock ? size.toUpperCase() : t('card.sizeOut', { size: size.toUpperCase() }))).join(', '),
   }),
 )
 const colours = computed(() =>
@@ -30,7 +48,8 @@ const colours = computed(() =>
 </script>
 
 <template>
-  <NuxtLink class="card" :to="to ?? hoodiePath(hoodie.slug)">
+  <div class="card">
+  <NuxtLink class="card__link" :to="to ?? hoodiePath(hoodie.slug)">
     <span class="card__photo">
       <img
         v-if="hoodie.photo"
@@ -64,24 +83,88 @@ const colours = computed(() =>
     <span class="card__colours" role="img" :aria-label="colours">
       <i v-for="colour in hoodie.colours" :key="colour.hex + colour.nameFr" :style="{ background: colour.hex }" />
     </span>
-    <span v-if="sizes && allOut" class="card__sizes">{{ t('card.soldOutEverywhere') }}</span>
-    <span v-else-if="sizes" class="card__sizes" role="img" :aria-label="sizesLabel">
-      <template v-for="(entry, index) in sizes" :key="entry.size">
+    <span v-if="seenSizes && allOut" class="card__sizes">{{ t('card.soldOutEverywhere') }}</span>
+    <span v-else-if="seenSizes" class="card__sizes" role="img" :aria-label="sizesLabel">
+      <template v-for="(entry, index) in seenSizes" :key="entry.size">
         <template v-if="index">{{ ' ' }}</template>
         <span v-if="entry.inStock">{{ entry.size.toUpperCase() }}</span>
         <s v-else>{{ entry.size.toUpperCase() }}</s>
       </template>
     </span>
   </NuxtLink>
+  <!-- Outside the link: buttons can't be inside one. Over the bottom of the photo, as in the design's shop -->
+  <div v-if="quickSizes.length" class="card__quick" role="group" :aria-label="t('bag.quickAdd')">
+    <button
+      v-for="entry in quickSizes"
+      :key="entry.size"
+      type="button"
+      :aria-label="t('bag.quickAddSize', { size: entry.size.toUpperCase() })"
+      @click="addSize(entry.size, $event.currentTarget)"
+    >
+      {{ entry.size.toUpperCase() }}
+    </button>
+  </div>
+  <p v-if="quickAdd" class="card__problem" role="status">{{ problem }}</p>
+  </div>
 </template>
 
 <style scoped>
 /* From the preview's .card, with the brand's dark label (features/home.md) */
 .card {
+  position: relative;
+  container-type: inline-size;
+}
+
+.card__link {
   display: block;
   color: inherit;
   text-decoration: none;
-  container-type: inline-size;
+}
+
+/* The quick size buttons (the design's shop .tv-qa): over the bottom of the 3:4 photo, on pointing or focus */
+.card__quick {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  display: flex;
+  gap: 4px;
+  margin-top: calc(133.333% - 8px);
+  padding: 4px;
+  background: var(--tv-page);
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity var(--tv-dur-hover) var(--tv-ease);
+}
+
+.card:hover .card__quick,
+.card:focus-within .card__quick {
+  opacity: 1;
+}
+
+.card__quick button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--tv-divider);
+  border-radius: var(--tv-radius);
+  background: var(--tv-page);
+  color: var(--tv-text);
+  font: inherit;
+  font-size: var(--tv-size-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--tv-dur-hover) var(--tv-ease);
+}
+
+.card__problem {
+  margin: 6px 20px 0;
+  color: var(--tv-error);
+  font-size: var(--tv-size-small);
+  font-weight: 600;
+}
+
+.card__problem:empty {
+  display: none;
 }
 
 .card__photo {
@@ -178,6 +261,12 @@ const colours = computed(() =>
     transform: scale(1.03);
   }
 
+  .card__quick button:hover {
+    border-color: var(--tv-text);
+    background: var(--tv-text);
+    color: var(--tv-page);
+  }
+
   .card:hover .card__second {
     opacity: 1;
   }
@@ -215,14 +304,22 @@ const colours = computed(() =>
     padding-inline: 2px;
   }
 
-  /* As in the design: the phone's cards don't show the sizes */
-  .card__sizes {
+  /* As in the design: the phone's cards don't show the sizes, so no quick add */
+  .card__sizes,
+  .card__quick {
     display: none;
   }
 
   .card__line {
     left: 14px;
     bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__quick,
+  .card__quick button {
+    transition: none;
   }
 }
 </style>
