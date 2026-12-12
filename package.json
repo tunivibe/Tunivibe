@@ -17,6 +17,7 @@
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @tunivibe/api exec prisma migrate dev && pnpm --filter @tunivibe/api exec prisma generate",
+    "db:seed": "pnpm --filter @tunivibe/api db:seed",
     "db:studio": "pnpm --filter @tunivibe/api exec prisma studio"
   },
   "devDependencies": {

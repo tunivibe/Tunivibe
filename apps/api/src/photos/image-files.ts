@@ -1,4 +1,4 @@
-import { rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp, { type Metadata, type SharpOptions } from 'sharp';
 
@@ -73,6 +73,11 @@ export async function writeImageFiles(dir: string, id: string, input: Buffer): P
     throw error;
   }
   return { width: autoOrient.width, height: autoOrient.height };
+}
+
+/** Gives a photo's files to another photo id, as they are: for the demo catalogue's repeated photos. */
+export async function copyImageFiles(dir: string, fromId: string, toId: string): Promise<void> {
+  await Promise.all(FILES.map(({ name }) => copyFile(join(dir, fileName(fromId, name)), join(dir, fileName(toId, name)))));
 }
 
 /** Removes the files of photos; files that are already gone are fine. */

@@ -26,7 +26,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "team:add": "nest build && node --env-file-if-exists=.env dist/cli/team.js add",
-    "team:remove": "nest build && node --env-file-if-exists=.env dist/cli/team.js remove"
+    "team:remove": "nest build && node --env-file-if-exists=.env dist/cli/team.js remove",
+    "db:seed": "nest build && node --env-file-if-exists=.env dist/cli/seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

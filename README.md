@@ -27,6 +27,7 @@ cp apps/web/.env.example apps/web/.env
 cp apps/dashboard/.env.example apps/dashboard/.env
 pnpm db:up                                     # starts PostgreSQL in Docker
 pnpm db:migrate                                # creates the tables
+pnpm db:seed                                   # optional: a demo catalogue to try the store and the dashboard
 ```
 
 Then put a random value in `AUTH_JWT_SECRET` in `apps/api/.env` (the API refuses to start without it):
@@ -54,6 +55,9 @@ Run these from the repository root.
 | `pnpm db:up` / `pnpm db:down` | Starts / stops PostgreSQL |
 | `pnpm db:migrate` | Creates and applies a Prisma migration after editing `apps/api/prisma/schema.prisma`, and regenerates the client and [database.md](docs/database.md) |
 | `pnpm db:studio` | Opens Prisma Studio to browse the database |
+| `pnpm db:seed` | Fills a local database with a demo catalogue: 39 hoodies (2 drafts), 7 colours, drawn photos, and 4 drops (one earlier, one out since yesterday, one announced in 3 days, one without a date). Only on an empty catalogue; refuses a database that isn't on this computer |
+| `pnpm db:seed --reset` | Deletes every hoodie, drop and photo first, then fills the demo again. Keeps the team and the colours |
+| `pnpm db:seed --photos <folder> --release-in 5` | Uses your own photos in turn (JPEG, PNG or WebP, at least 800 px wide) instead of drawn ones; Drop 002 comes out in 5 minutes, to watch a release |
 
 The live API reference is at http://localhost:4000/api/docs while the API runs. `GET http://localhost:4000/api/health` reports whether the API and the database are up. The home pages of the web store and the dashboard show the same status, as a check that everything is wired together.
 
