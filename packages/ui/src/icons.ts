@@ -61,6 +61,7 @@ export const icons = {
   ],
   more: [path('M5 12 H5.5'), path('M11.75 12 H12.25'), path('M18.5 12 H19')],
   filter: [path('M4 7 H20'), path('M7 12 H17'), path('M10 17 H14')],
+  cash: [path('M2.75 6.25 H21.25 V17.75 H2.75 Z'), circle(12, 12, 2.75)],
   external: [
     path('M14 4.75 H19.25 V10'),
     path('M19.25 4.75 L11 13'),

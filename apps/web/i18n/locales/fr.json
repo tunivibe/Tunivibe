@@ -145,5 +145,25 @@
     "metaMen": "Les hoodies pour homme : choisis ta taille, ta couleur et ton prix.",
     "metaWomen": "Les hoodies pour femme : choisis ta taille, ta couleur et ton prix.",
     "metaDrop": "Les hoodies du nouveau drop."
+  },
+  "hoodie": {
+    "colour": "Couleur",
+    "size": "Taille",
+    "sizeGuide": "Guide des tailles",
+    "crossedOut": "Une taille barrée est épuisée.",
+    "sizeOut": "{size}, épuisé",
+    "add": "Ajouter au sac",
+    "chooseSize": "Choisis ta taille.",
+    "soldOutColour": "Épuisé dans cette couleur",
+    "soldOut": "Épuisé",
+    "description": "Description et tissu",
+    "fit": "Taille et coupe",
+    "delivery": "Livraison et retours",
+    "care": "Entretien",
+    "alsoLike": "Tu aimeras aussi",
+    "bar": "{colour}, taille {size}",
+    "notOnSale": "Ce hoodie n'est pas en vente.",
+    "photo": "{name} en {colour}, photo {n} sur {total}",
+    "photos": "Photos"
   }
 }

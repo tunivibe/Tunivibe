@@ -145,5 +145,25 @@
     "metaMen": "Hoodies for men: choose your size, colour and price.",
     "metaWomen": "Hoodies for women: choose your size, colour and price.",
     "metaDrop": "The hoodies of the new drop."
+  },
+  "hoodie": {
+    "colour": "Colour",
+    "size": "Size",
+    "sizeGuide": "Size guide",
+    "crossedOut": "A crossed-out size is sold out.",
+    "sizeOut": "{size}, sold out",
+    "add": "Add to bag",
+    "chooseSize": "Choose your size.",
+    "soldOutColour": "Sold out in this colour",
+    "soldOut": "Sold out",
+    "description": "Description and fabric",
+    "fit": "Size and fit",
+    "delivery": "Delivery and returns",
+    "care": "Care",
+    "alsoLike": "You may also like",
+    "bar": "{colour}, size {size}",
+    "notOnSale": "This hoodie isn't on sale.",
+    "photo": "{name} in {colour}, photo {n} of {total}",
+    "photos": "Photos"
   }
 }

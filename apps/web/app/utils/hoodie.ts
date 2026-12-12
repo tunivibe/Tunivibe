@@ -37,3 +37,9 @@ export function hoodieJsonLd(hoodie: StoreHoodieDetail, colour: StoreHoodieColou
     },
   }
 }
+
+/** What "Ajouter au sac" says: sold out in every colour, in this one, or ready. */
+export function addLabelKey(hoodie: StoreHoodieDetail, colour: StoreHoodieColour): 'hoodie.add' | 'hoodie.soldOutColour' | 'hoodie.soldOut' {
+  if (!hoodie.colours.some(hasPieceLeft)) return 'hoodie.soldOut'
+  return hasPieceLeft(colour) ? 'hoodie.add' : 'hoodie.soldOutColour'
+}

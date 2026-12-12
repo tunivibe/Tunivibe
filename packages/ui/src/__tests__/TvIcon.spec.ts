@@ -21,8 +21,10 @@ describe('TvIcon', () => {
     expect(svg.attributes('height')).toBe('20')
   })
 
-  it('has the seventeen icons of the design', () => {
-    expect(iconNames).toHaveLength(17)
+  it('has the eighteen icons of the design', () => {
+    expect(iconNames).toHaveLength(18)
+    // The hoodie page's "Paiement à la livraison" (features/hoodie-page.md)
+    expect(iconNames).toContain('cash')
     expect(iconNames).toContain('more')
     // The shop's "Filtrer et trier" (features/shop.md)
     expect(iconNames).toContain('filter')
