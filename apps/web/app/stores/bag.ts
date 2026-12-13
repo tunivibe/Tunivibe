@@ -1,4 +1,4 @@
-import type { Size, StoreBag, StoreBagRefusal } from '@tunivibe/schemas'
+import type { CheckoutField, CheckoutInput, Size, StoreBag, StoreBagRefusal, StoreOrderPlaced, StoreOrderRefusal } from '@tunivibe/schemas'
 import { defineStore } from 'pinia'
 
 /**
@@ -6,6 +6,9 @@ import { defineStore } from 'pinia'
  * or `busy` (a piece is already being added: a double press adds one, and the second says nothing).
  */
 export type BagProblem = StoreBagRefusal | { reason: 'tooMany' } | { reason: 'down' } | { reason: 'busy' }
+
+/** What placing an order can answer besides the order (features/orders.md). */
+export type OrderProblem = StoreOrderRefusal | { reason: 'tooMany' } | { reason: 'down' } | { reason: 'invalid'; fields: CheckoutField[] }
 
 const SECRET = 'tunivibe-bag'
 const LAST = 'tunivibe-bag-last'
@@ -174,6 +177,29 @@ export const useBag = defineStore('bag', () => {
     opener = null
   }
 
+  /**
+   * Places the order from the bag (features/orders.md). Placed, the bag is empty; refused because the
+   * bag changed, it shows the bag the API sent.
+   */
+  async function placeOrder(input: CheckoutInput): Promise<{ placed: StoreOrderPlaced } | { problem: OrderProblem }> {
+    const value = secret(false)
+    if (!value) return { problem: { reason: 'bagChanged', bag: { now: new Date().toISOString(), heldUntil: null, lines: [], count: 0, subtotalMillimes: 0 } } }
+    try {
+      const placed = await api.send<StoreOrderPlaced>('POST', '/store/orders', input, headers(value))
+      if (bag.value) remember({ ...bag.value, heldUntil: null, lines: [], count: 0, subtotalMillimes: 0 })
+      return { placed }
+    } catch (error) {
+      const { statusCode, data } = error as { statusCode?: number; data?: { reason?: string; bag?: StoreBag; issues?: { path: string }[] } }
+      if (statusCode === 409 && data?.reason) {
+        if (data.reason === 'bagChanged' && data.bag) remember(data.bag)
+        return { problem: data as StoreOrderRefusal }
+      }
+      if (statusCode === 429) return { problem: { reason: 'tooMany' } }
+      if (statusCode === 400 && data?.issues) return { problem: { reason: 'invalid', fields: data.issues.map((issue) => issue.path as CheckoutField) } }
+      return { problem: { reason: 'down' } }
+    }
+  }
+
   const count = computed(() => bag.value?.count ?? 0)
   /** The pieces of a size the customer holds: never shown sold out to them (features/bag.md). */
   function ownHeld(slug: string, colour: string, size: Size): number {
@@ -183,5 +209,5 @@ export const useBag = defineStore('bag', () => {
     )
   }
 
-  return { bag, open, down, message, count, load, add, setQuantity, hold, show, openPanel, closePanel, ownHeld }
+  return { bag, open, down, message, count, load, add, setQuantity, hold, show, openPanel, closePanel, ownHeld, placeOrder }
 })

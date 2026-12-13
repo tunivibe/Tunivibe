@@ -195,5 +195,102 @@
     "quickAdd": "Ajout rapide : choisis une taille",
     "quickAddSize": "Ajouter la taille {size} au sac",
     "header": "Sac, {n} pièce | Sac, {n} pièces"
+  },
+  "checkout": {
+    "title": "Commande",
+    "back": "Retour au sac",
+    "guest": "Tu commandes sans compte.",
+    "contact": "Contact",
+    "email": "Adresse e-mail",
+    "emailHint": "Pour la confirmation de ta commande.",
+    "phone": "Numéro de téléphone",
+    "phoneHint": "Pour la livraison.",
+    "addressTitle": "Adresse de livraison",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "address": "Adresse",
+    "addressHint": "Rue et numéro, immeuble, étage.",
+    "city": "Ville",
+    "governorate": "Gouvernorat",
+    "chooseGovernorate": "Choisis un gouvernorat",
+    "postalCode": "Code postal (facultatif)",
+    "delivery": "Livraison",
+    "chooseFirst": "Choisis ton gouvernorat pour voir la livraison.",
+    "days": "{from} à {to} jours ouvrés",
+    "oneDay": "{days} jours ouvrés",
+    "free": "Offerte",
+    "noDelivery": "On ne livre pas encore dans ce gouvernorat.",
+    "payment": "Paiement",
+    "payOnDelivery": "Paiement à la livraison",
+    "payOnDeliveryHelp": "Tu paies quand ton colis arrive.",
+    "place": "Passer la commande",
+    "placing": "Commande en cours…",
+    "accept": "En passant ta commande, tu acceptes nos {terms}.",
+    "terms": "Conditions générales de vente",
+    "privacy": "Confidentialité",
+    "summary": "Ta commande",
+    "showOrder": "Voir ta commande",
+    "line": "{colour}, taille {size}, quantité {quantity}",
+    "subtotal": "Sous-total",
+    "deliveryRow": "Livraison",
+    "chooseGovernorateShort": "Choisis ton gouvernorat",
+    "total": "Total",
+    "changeBag": "Modifier le sac",
+    "notPlaced": "Ta commande n'a pas été passée.",
+    "fixOne": "Corrige le champ marqué ci-dessous, puis passe-la à nouveau.",
+    "fixMany": "Corrige les {count} champs marqués ci-dessous, puis passe-la à nouveau.",
+    "errors": {
+      "email": {
+        "missing": "Indique une adresse e-mail comme nom{'@'}exemple.com.",
+        "invalid": "Indique une adresse e-mail comme nom{'@'}exemple.com."
+      },
+      "phone": {
+        "missing": "Indique ton numéro de téléphone.",
+        "invalid": "Indique un numéro tunisien à 8 chiffres."
+      },
+      "firstName": {
+        "missing": "Indique ton prénom.",
+        "invalid": "Ton prénom fait au plus 60 caractères."
+      },
+      "lastName": {
+        "missing": "Indique ton nom.",
+        "invalid": "Ton nom fait au plus 60 caractères."
+      },
+      "address": {
+        "missing": "Indique ton adresse.",
+        "invalid": "Ton adresse fait au plus 200 caractères."
+      },
+      "city": {
+        "missing": "Indique ta ville.",
+        "invalid": "Ta ville fait au plus 80 caractères."
+      },
+      "governorate": {
+        "missing": "Choisis ton gouvernorat.",
+        "invalid": "Choisis ton gouvernorat."
+      },
+      "postalCode": {
+        "missing": "Le code postal a 4 chiffres.",
+        "invalid": "Le code postal a 4 chiffres."
+      }
+    },
+    "bagChanged": "Ton sac a changé : vérifie ta commande avant de la passer.",
+    "totalChanged": "Le total a changé : vérifie-le avant de passer ta commande.",
+    "tooMany": "Trop de commandes depuis cette connexion. Réessaie dans quelques minutes."
+  },
+  "orderReceived": {
+    "title": "Commande reçue",
+    "thanksNamed": "Merci, {name}. Ton numéro de commande est {number}. On a envoyé le détail à {email}.",
+    "thanks": "Merci ! Ton numéro de commande est {number}.",
+    "next": "Et maintenant ?",
+    "call": "On t'appelle pour confirmer ta commande, puis on prépare ton colis.",
+    "days": "Livraison en {from} à {to} jours ouvrés.",
+    "oneDay": "Livraison en {days} jours ouvrés.",
+    "pay": "Tu paies {total} à la livraison.",
+    "continue": "Continuer mes achats",
+    "contact": "Nous contacter à propos de cette commande",
+    "contactSubject": "Commande {number}",
+    "order": "Ta commande",
+    "deliveredTo": "Livrée à",
+    "payment": "Paiement"
   }
 }

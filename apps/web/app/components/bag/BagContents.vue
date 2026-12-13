@@ -51,7 +51,7 @@ const english = computed(() => locale.value === 'en')
           <span>{{ formatPrice(bag?.subtotalMillimes ?? 0, english ? 'en' : 'fr') }}</span>
         </p>
         <p class="bag__delivery">{{ t('bag.delivery') }}</p>
-        <TvButton class="bag__order" size="lg" @click="store.hold()">{{ t('bag.order') }}</TvButton>
+        <TvButton class="bag__order" :as="NuxtLink" size="lg" :to="localePath('commande')" @click="emit('close')">{{ t('bag.order') }}</TvButton>
         <button v-if="props.inPanel" class="bag__continue" type="button" @click="emit('close')">{{ t('bag.continue') }}</button>
         <NuxtLink v-else class="bag__continue" :to="localePath('index')">{{ t('bag.continue') }}</NuxtLink>
       </div>

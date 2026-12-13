@@ -177,15 +177,14 @@ describe('the bag panel', () => {
     expect(api.asked).toHaveLength(0)
   })
 
-  it('holds the bag again on "Commander"', async () => {
+  it('leads to the checkout on "Commander", closing the panel', async () => {
     api.answers.set('GET /store/bag', storeBag())
-    api.answers.set('POST /store/bag/hold', storeBag())
     const wrapper = await panel()
     await useBag().openPanel()
     await settle()
-    await wrapper.get('.bag__order').trigger('click')
-    await settle()
-    expect(asked('POST', '/store/bag/hold')).toHaveLength(1)
+    expect(wrapper.get('a.bag__order').attributes('href')).toBe('/fr/commande')
+    await wrapper.get('a.bag__order').trigger('click')
+    expect(useBag().open).toBe(false)
   })
 
   it('shows the last bag it knew when the shop does not answer', async () => {

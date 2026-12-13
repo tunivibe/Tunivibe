@@ -195,5 +195,102 @@
     "quickAdd": "Quick add: choose a size",
     "quickAddSize": "Add size {size} to the bag",
     "header": "Bag, {n} piece | Bag, {n} pieces"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "back": "Back to the bag",
+    "guest": "You are checking out as a guest. No account is needed.",
+    "contact": "Contact",
+    "email": "Email address",
+    "emailHint": "For your order confirmation.",
+    "phone": "Phone number",
+    "phoneHint": "For the delivery.",
+    "addressTitle": "Delivery address",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "address": "Address",
+    "addressHint": "Street and number, building, floor.",
+    "city": "City",
+    "governorate": "Governorate",
+    "chooseGovernorate": "Choose a governorate",
+    "postalCode": "Postal code (optional)",
+    "delivery": "Delivery",
+    "chooseFirst": "Choose your governorate to see the delivery.",
+    "days": "{from} to {to} working days",
+    "oneDay": "{days} working days",
+    "free": "Free",
+    "noDelivery": "We don't deliver to this governorate yet.",
+    "payment": "Payment",
+    "payOnDelivery": "Pay on delivery",
+    "payOnDeliveryHelp": "You pay when your parcel arrives.",
+    "place": "Place order",
+    "placing": "Placing your order…",
+    "accept": "By placing your order you accept our {terms}.",
+    "terms": "Terms of sale",
+    "privacy": "Privacy",
+    "summary": "Your order",
+    "showOrder": "Show your order",
+    "line": "{colour}, size {size}, quantity {quantity}",
+    "subtotal": "Subtotal",
+    "deliveryRow": "Delivery",
+    "chooseGovernorateShort": "Choose your governorate",
+    "total": "Total",
+    "changeBag": "Change the bag",
+    "notPlaced": "Your order was not placed.",
+    "fixOne": "Fill in the field marked below, then place it again.",
+    "fixMany": "Fill in the {count} fields marked below, then place it again.",
+    "errors": {
+      "email": {
+        "missing": "Enter an email address like name{'@'}example.com.",
+        "invalid": "Enter an email address like name{'@'}example.com."
+      },
+      "phone": {
+        "missing": "Enter your phone number.",
+        "invalid": "Enter a Tunisian number with 8 digits."
+      },
+      "firstName": {
+        "missing": "Enter your first name.",
+        "invalid": "Your first name is at most 60 characters."
+      },
+      "lastName": {
+        "missing": "Enter your last name.",
+        "invalid": "Your last name is at most 60 characters."
+      },
+      "address": {
+        "missing": "Enter your address.",
+        "invalid": "Your address is at most 200 characters."
+      },
+      "city": {
+        "missing": "Enter your city.",
+        "invalid": "Your city is at most 80 characters."
+      },
+      "governorate": {
+        "missing": "Choose your governorate.",
+        "invalid": "Choose your governorate."
+      },
+      "postalCode": {
+        "missing": "The postal code has 4 digits.",
+        "invalid": "The postal code has 4 digits."
+      }
+    },
+    "bagChanged": "Your bag has changed: check your order before placing it.",
+    "totalChanged": "The total has changed: check it before placing your order.",
+    "tooMany": "Too many orders from this connection. Try again in a few minutes."
+  },
+  "orderReceived": {
+    "title": "Order received",
+    "thanksNamed": "Thank you, {name}. Your order number is {number}. We sent the details to {email}.",
+    "thanks": "Thank you! Your order number is {number}.",
+    "next": "What happens next",
+    "call": "We call you to confirm your order, then prepare your parcel.",
+    "days": "Delivery in {from} to {to} working days.",
+    "oneDay": "Delivery in {days} working days.",
+    "pay": "You pay {total} when the parcel arrives.",
+    "continue": "Continue shopping",
+    "contact": "Contact us about this order",
+    "contactSubject": "Order {number}",
+    "order": "Your order",
+    "deliveredTo": "Delivered to",
+    "payment": "Payment"
   }
 }

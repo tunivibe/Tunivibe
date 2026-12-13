@@ -55,6 +55,8 @@ export default defineNuxtConfig({
       'conditions-de-vente': { fr: '/conditions-de-vente', en: '/terms-of-sale' },
       confidentialite: { fr: '/confidentialite', en: '/privacy' },
       sac: { fr: '/sac', en: '/bag' },
+      commande: { fr: '/commande', en: '/checkout' },
+      'commande-merci': { fr: '/commande/merci', en: '/checkout/thanks' },
       'hoodie-slug': { fr: '/hoodie/[slug]', en: '/hoodie/[slug]' },
     },
   },
