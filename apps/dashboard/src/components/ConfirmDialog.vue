@@ -4,7 +4,7 @@ import { useId, useTemplateRef } from 'vue'
 import { useDialog } from './useDialog'
 
 /** A question before something that can't be undone, or that loses work. */
-const props = defineProps<{ open: boolean; title: string; text?: string; confirm: string }>()
+const props = defineProps<{ open: boolean; title: string; text?: string; confirm: string; cancel?: string }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
 const id = useId()
@@ -16,7 +16,7 @@ useDialog(useTemplateRef<HTMLDialogElement>('dialog'), () => props.open)
     <h2 :id="`${id}-title`" class="confirm__title">{{ title }}</h2>
     <p v-if="text" class="confirm__text">{{ text }}</p>
     <div class="confirm__buttons">
-      <TvButton variant="secondary" size="md" @click="emit('cancel')">Annuler</TvButton>
+      <TvButton variant="secondary" size="md" @click="emit('cancel')">{{ cancel ?? 'Annuler' }}</TvButton>
       <TvButton size="md" @click="emit('confirm')">{{ confirm }}</TvButton>
     </div>
   </dialog>

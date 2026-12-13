@@ -40,6 +40,18 @@ export function createAppRouter(history: RouterHistory): Router {
         meta: { title: section.label, section: section.name },
       })),
       {
+        path: '/commandes/bons',
+        name: 'bons',
+        component: () => import('@/views/orders/SlipsView.vue'),
+        meta: { title: 'Bons de livraison', section: 'commandes' },
+      },
+      {
+        path: '/commandes/:number',
+        name: 'commande',
+        component: () => import('@/views/orders/OrderView.vue'),
+        meta: { title: 'Commande', section: 'commandes' },
+      },
+      {
         path: '/hoodies/nouveau',
         name: 'hoodie-nouveau',
         component: () => import('@/views/hoodies/HoodieView.vue'),
