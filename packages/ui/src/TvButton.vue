@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed, useSlots, type Component } from 'vue'
+import type { TvIconName } from './icons'
+import TvIcon from './TvIcon.vue'
 
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary'
+    /** primary: crimson; secondary: outlined; danger: outlined in the error colour, for deleting */
+    variant?: 'primary' | 'secondary' | 'danger'
     size?: 'lg' | 'md' | 'sm'
+    /** An icon before the words; alone, the button is a square icon button that needs an aria-label */
+    icon?: TvIconName
     href?: string
     as?: string | Component
     type?: 'button' | 'submit'
   }>(),
-  { variant: 'primary', size: 'lg', href: undefined, as: undefined, type: 'button' },
+  { variant: 'primary', size: 'lg', href: undefined, as: undefined, type: 'button', icon: undefined },
 )
+const slots = useSlots()
+const iconOnly = computed(() => !!props.icon && !slots.default)
 
 const tag = computed(() => props.as ?? (props.href ? 'a' : 'button'))
 
@@ -25,14 +32,16 @@ const ownAttrs = computed(() => ({
   <component
     :is="tag"
     v-bind="ownAttrs"
-    :class="['tv-button', `tv-button--${variant}`, `tv-button--${size}`]"
+    :class="['tv-button', `tv-button--${variant}`, `tv-button--${size}`, { 'tv-button--icon': iconOnly }]"
   >
+    <TvIcon v-if="icon" :name="icon" :size="size === 'lg' ? 20 : 18" />
     <slot />
   </component>
 </template>
 
 <style scoped>
 .tv-button {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -86,10 +95,38 @@ const ownAttrs = computed(() => ({
   color: var(--tv-text);
 }
 
+.tv-button--danger {
+  background: transparent;
+  border-color: var(--tv-error);
+  color: var(--tv-error);
+}
+
 .tv-button--primary:hover,
 .tv-button--secondary:hover {
   background: var(--tv-text);
   border-color: var(--tv-text);
   color: var(--tv-page);
+}
+
+.tv-button--danger:hover {
+  background: var(--tv-error);
+  color: var(--tv-page);
+}
+
+/* An icon alone: a square as tall as the size's button */
+.tv-button--icon {
+  padding: 0;
+}
+
+.tv-button--icon.tv-button--sm {
+  width: 36px;
+}
+
+.tv-button--icon.tv-button--md {
+  width: 44px;
+}
+
+.tv-button--icon.tv-button--lg {
+  width: 56px;
 }
 </style>

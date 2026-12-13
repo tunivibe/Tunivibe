@@ -11,6 +11,7 @@ import type { ShopFilters, ShopPart, ShopSort, ShopView } from '~/utils/shop'
 const props = defineProps<{ door: ShopDoor; view: ShopView; prefix: string; panel?: boolean }>()
 const emit = defineEmits<{ change: [change: Partial<ShopFilters>, keepShown?: boolean] }>()
 const { t, locale } = useI18n()
+const NuxtLink = resolveComponent('NuxtLink')
 const localePath = useLocalePath()
 const applied = computed(() => props.view.applied)
 const english = computed(() => locale.value === 'en')
@@ -139,7 +140,7 @@ function onPrice() {
     <div v-if="!panel" class="shop-filters__group shop-filters__group--end">
       <!-- Without JavaScript only: the page's head shows it -->
       <TvButton class="shop__apply" type="submit" variant="secondary" size="md">{{ t('shop.apply') }}</TvButton>
-      <NuxtLink class="shop__clear" :to="{ query: clearQuery }" replace>{{ t('shop.clearAll') }}</NuxtLink>
+      <TvButton class="shop__clear" :as="NuxtLink" variant="secondary" size="md" icon="close" :to="{ query: clearQuery }" replace>{{ t('shop.clearAll') }}</TvButton>
     </div>
   </form>
 </template>
@@ -187,8 +188,7 @@ function onPrice() {
   align-items: flex-start;
 }
 
-.shop-filters__doors a,
-.shop__clear {
+.shop-filters__doors a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -200,8 +200,7 @@ function onPrice() {
   transition: text-decoration-color var(--tv-dur-hover) ease;
 }
 
-.shop-filters__doors a[aria-current='page'],
-.shop__clear {
+.shop-filters__doors a[aria-current='page'] {
   font-weight: 600;
   text-decoration-color: currentColor;
 }
@@ -289,10 +288,10 @@ function onPrice() {
   box-sizing: border-box;
   width: 100%;
   height: 48px;
-  padding: 0 12px;
+  padding: 0 40px 0 12px;
   border: 1px solid var(--tv-text);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   font-size: max(16px, 1em);

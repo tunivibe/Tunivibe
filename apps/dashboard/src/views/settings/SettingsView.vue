@@ -125,13 +125,13 @@ onBeforeUnmount(() => {
       <h1 class="settings__title">Réglages</h1>
       <div v-if="state === 'ready'" class="settings__save">
         <AppMessage v-if="notice" :kind="notice === 'success' ? 'success' : 'error'">{{ notices[notice] }}</AppMessage>
-        <TvButton size="md" :disabled="saving" @click="save">Enregistrer les modifications</TvButton>
+        <TvButton size="md" icon="check" :disabled="saving" @click="save">Enregistrer les modifications</TvButton>
       </div>
     </div>
 
     <AppMessage v-if="state === 'failed'" kind="error">
       Les réglages n'ont pas pu être chargés.
-      <button class="link" type="button" @click="load">Réessayer</button>
+      <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
     </AppMessage>
 
     <template v-else-if="state === 'ready' && form">
@@ -162,11 +162,9 @@ onBeforeUnmount(() => {
           </label>
         </fieldset>
         <p v-if="errors[`areas.${index}.governorates`]" class="field__error">{{ errors[`areas.${index}.governorates`] }}</p>
-        <button class="link link--delete settings__remove" type="button" :aria-label="`Retirer la zone ${area.name || index + 1}`" @click="form.areas.splice(index, 1)">
-          Retirer la zone
-        </button>
+        <TvButton class="settings__remove" variant="danger" size="sm" icon="trash" :aria-label="`Retirer la zone ${area.name || index + 1}`" @click="form.areas.splice(index, 1)">Retirer la zone</TvButton>
       </div>
-      <button class="link" type="button" @click="form.areas.push(newArea())">Ajouter une zone</button>
+      <TvButton class="settings__add" variant="secondary" size="sm" icon="plus" @click="form.areas.push(newArea())">Ajouter une zone</TvButton>
       <AppField
         v-model="form.freeDeliveryFrom"
         label="Livraison offerte dès (TND)"
@@ -188,11 +186,9 @@ onBeforeUnmount(() => {
           :error="errors[`companies.${index}.trackingUrl`]"
         />
         <label class="settings__hide"><input v-model="company.hidden" type="checkbox" /> Masquer</label>
-        <button class="link link--delete settings__remove" type="button" :aria-label="`Retirer le transporteur ${company.name || index + 1}`" @click="form.companies.splice(index, 1)">
-          Retirer le transporteur
-        </button>
+        <TvButton class="settings__remove" variant="danger" size="sm" icon="trash" :aria-label="`Retirer le transporteur ${company.name || index + 1}`" @click="form.companies.splice(index, 1)">Retirer le transporteur</TvButton>
       </div>
-      <button class="link" type="button" @click="form.companies.push(newCompany())">Ajouter un transporteur</button>
+      <TvButton class="settings__add" variant="secondary" size="sm" icon="plus" @click="form.companies.push(newCompany())">Ajouter un transporteur</TvButton>
     </section>
 
     <section class="card" :aria-labelledby="`${id}-returns`">
@@ -227,11 +223,11 @@ onBeforeUnmount(() => {
 <style scoped src="@/components/page.css"></style>
 
 <style scoped>
+/* The full width of the dashboard's content, as the other sections (AdminLayout) */
 .settings {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 880px;
 }
 
 .settings__head {
@@ -278,12 +274,28 @@ onBeforeUnmount(() => {
 .settings__area-fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px 12px;
+}
+
+/*
+ * Each field's label, box and message share rows with the fields beside it, the labels at the
+ * bottom of theirs: a label on two lines ("Délai minimum (jours ouvrés)") keeps every box level.
+ */
+.settings__area-fields > .field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+}
+
+.settings__area-fields :deep(.field__label) {
+  align-self: end;
 }
 
 .settings__governorates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* Two per line even on a narrow phone: the longest name ("Sidi Bouzid") fits in 140px */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 4px 12px;
   margin: 0;
   padding: 0;
@@ -307,7 +319,8 @@ onBeforeUnmount(() => {
   color: var(--tv-text-muted);
 }
 
-.settings__remove {
+.settings__remove,
+.settings__add {
   align-self: flex-start;
 }
 

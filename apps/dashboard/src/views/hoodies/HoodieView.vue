@@ -292,7 +292,7 @@ function typeStock(colourId: string, size: Size, typed: string) {
         />
       </section>
 
-      <button v-if="!isNew" class="link link--delete" type="button" @click="askToDeleteHoodie">Supprimer ce hoodie</button>
+      <TvButton v-if="!isNew" class="delete-button" variant="danger" size="sm" icon="trash" @click="askToDeleteHoodie">Supprimer ce hoodie</TvButton>
     </template>
 
     <template #after>

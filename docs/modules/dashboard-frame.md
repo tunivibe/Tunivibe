@@ -19,6 +19,6 @@ The content of each section: [Commandes](dashboard-orders.md), [Hoodies](dashboa
 - The sections are listed once, in `src/layout/sections.ts`: add a section there (name, French label, address, icon) and the menu, the "Plus" panel and the router follow.
 - A page inside a section says which one with `meta.section`, so the menus keep it marked (for example on `/hoodies/<id>`).
 - `/` and any unknown address go to `/commandes`.
-- `App.vue` shows the sign-in pages (`meta.public`) in `AuthLayout`, and every other page in `AdminLayout`. The side menu and the "Plus" panel show who is signed in, and "Se déconnecter".
+- `App.vue` shows the sign-in pages (`meta.public`) in `AuthLayout`, and every other page in `AdminLayout`. The side menu and the "Plus" panel show who is signed in (their initials, `initials.ts`, and name), and "Se déconnecter" as a row of the menu with the `sign-out` icon.
 - `AdminLayout` shares whether the "Plus" panel is open with `PhoneBars` (`plusPanel.ts`), and makes the content `inert` while it is.
 - The dashboard is a single-page app with real addresses: on the server, every address must return `index.html` ([D-018](../decisions.md#d-018--how-the-platform-runs-on-the-server)).

@@ -224,7 +224,6 @@ async function place() {
   max-width: 1280px;
   margin: 0 auto;
   padding: 48px var(--tv-gutter) 96px;
-  container-type: inline-size;
 }
 
 .checkout__title {
@@ -394,7 +393,11 @@ async function place() {
   font-weight: 600;
 }
 
-@container (min-width: 900px) {
+/*
+ * From 1024px the summary sits open beside the form; below, on tablets and phones, it folds under
+ * "Voir ta commande" at the top. CheckoutSummary uses the same width.
+ */
+@media (min-width: 1024px) {
   .checkout__grid {
     grid-template-columns: minmax(0, 1fr) 440px;
     gap: 72px;
@@ -406,7 +409,7 @@ async function place() {
   }
 }
 
-@media (max-width: 879px) {
+@media (max-width: 1023px) {
   .checkout {
     padding-top: 0;
   }

@@ -25,6 +25,8 @@
   /* The deepest browns, behind photos and the film (home page) */
   --tv-night: #211513;
   --tv-black: #0E0909;
+  /* The selects' arrow, in the text colour (an image can't read the variables) */
+  --tv-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23332824' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5.5 9 L12 15.5 L18.5 9'/%3E%3C/svg%3E");
 
   /* Fonts */
   --tv-font-display: 'Sedgwick Ave Display', cursive;
@@ -97,6 +99,85 @@ body {
 /* The page content takes the focus after a menu closes; it isn't a control, so no outline */
 main[tabindex='-1']:focus {
   outline: none;
+}
+
+/*
+ * Fields where people type or choose show the focus on their own border, darker and twice as thick
+ * (the inner shadow doesn't move the text), rather than as an outline around them. A field in error
+ * keeps its error colour. `:root` first, so these win over each app's own field styles.
+ */
+:root :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--tv-text);
+  box-shadow: inset 0 0 0 1px var(--tv-text);
+}
+
+:root :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+  border-color: var(--tv-error);
+  box-shadow: inset 0 0 0 1px var(--tv-error);
+}
+
+/*
+ * Selects get the platform's arrow instead of the system's. Each app's select styles give room for
+ * it on the right (40px) and set background-color, never background, which would remove it.
+ */
+select {
+  appearance: none;
+  background-image: var(--tv-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  cursor: pointer;
+}
+
+/* Where the browser lets its list be styled (Chrome and Edge for now), the list follows the look too */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  /* The chosen option's words, centred in the box like a field's */
+  select {
+    align-items: center;
+  }
+
+  select::picker-icon {
+    display: none;
+  }
+
+  ::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--tv-text);
+    border-radius: var(--tv-radius);
+    background: var(--tv-page);
+    color: var(--tv-text);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--tv-night) 18%, transparent);
+  }
+
+  option {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--tv-radius);
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  option:hover,
+  option:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--tv-text) 8%, transparent);
+  }
+
+  option:checked {
+    font-weight: 600;
+  }
+
+  option::checkmark {
+    color: var(--tv-accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

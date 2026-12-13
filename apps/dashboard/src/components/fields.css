@@ -21,10 +21,15 @@
   padding: 0 12px;
   border: 1px solid var(--tv-border);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   caret-color: var(--tv-accent);
+}
+
+/* Room for the shared arrow (tokens.css) */
+select.field__control {
+  padding-right: 40px;
 }
 
 textarea.field__control {

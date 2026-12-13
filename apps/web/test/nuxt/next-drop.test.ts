@@ -51,6 +51,9 @@ describe('the band', () => {
     expect(band.text()).toContain('Vendredi 18 décembre à 18:00')
     expect(band.text()).toContain('Ven. 18 déc. à 18:00')
     expect(band.text()).toContain('9 j 04 h 11 min 56 s')
+    // The numbers apart from their units, so a phone can show the numbers larger
+    expect(band.findAll('.drop-band__value').map((one) => one.text())).toEqual(['9', '04', '11', '56'])
+    expect(band.findAll('.drop-band__unit').map((one) => one.text())).toEqual(['j', 'h', 'min', 's'])
     expect(band.attributes('aria-live')).toBeUndefined()
     expect(layout.html().indexOf('Prochain drop')).toBeLessThan(layout.html().indexOf('site-header'))
   })

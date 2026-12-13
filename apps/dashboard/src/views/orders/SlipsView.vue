@@ -40,7 +40,7 @@ onMounted(async () => {
   <div class="slips">
     <div class="slips__screen">
       <h1 class="slips__title">Bons de livraison</h1>
-      <TvButton v-if="slips?.length" size="md" @click="printAgain">Imprimer</TvButton>
+      <TvButton v-if="slips?.length" size="md" icon="print" @click="printAgain">Imprimer</TvButton>
     </div>
     <AppMessage v-if="failed" kind="error">Les bons n'ont pas pu être chargés.</AppMessage>
     <p v-else-if="slips && !slips.length" class="slips__screen">Aucune de ces commandes n'a de bon (une commande annulée n'en a pas).</p>

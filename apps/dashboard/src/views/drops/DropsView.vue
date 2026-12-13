@@ -38,7 +38,7 @@ void load()
 
     <AppMessage v-if="failed" kind="error">
       La liste n'a pas pu être chargée.
-      <button class="link" type="button" @click="load">Réessayer</button>
+      <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
     </AppMessage>
 
     <div v-else-if="drops?.length === 0" class="empty">
@@ -80,7 +80,7 @@ void load()
             <span class="sold muted">{{ soldText(drop) }}</span>
             <span class="sold__bar" aria-hidden="true"><i :style="{ width: `${soldShare(drop)}%` }" /></span>
           </td>
-          <td class="table__edit"><RouterLink class="link" :to="`/drops/${drop.id}`" :aria-label="`Modifier ${drop.name}`">Modifier</RouterLink></td>
+          <td class="table__edit"><TvButton :as="RouterLink" :to="`/drops/${drop.id}`" variant="secondary" size="sm" icon="edit" :aria-label="`Modifier ${drop.name}`" title="Modifier" /></td>
         </tr>
       </tbody>
     </table>

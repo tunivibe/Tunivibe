@@ -74,6 +74,15 @@ describe('tokens.css', () => {
     expect(contrast(valueOf(front), valueOf(back))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it("draws the selects' arrow in the text colour", () => {
+    const arrow = tokens.match(/--tv-select-arrow:\s*url\("([^"]+)"\)/)?.[1] ?? ''
+    expect(decodeURIComponent(arrow)).toContain(`stroke='${valueOf('--tv-text')}'`)
+  })
+
+  it('shows the focus of a field on its own border, not as an outline around it', () => {
+    expect(tokens).toMatch(/select,\s*textarea\):focus-visible\s*\{[^}]*outline:\s*none;[^}]*border-color:\s*var\(--tv-text\)/)
+  })
+
   it("keeps an error's red apart from the brand's crimson, so an error never reads as a button", () => {
     expect(hueApart(valueOf('--tv-error'), valueOf('--tv-action'))).toBeGreaterThanOrEqual(20)
   })

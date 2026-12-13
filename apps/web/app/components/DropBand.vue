@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDropMoment, formatTimeLeft, type StoreLanguage } from '~/utils/store-time'
+import { formatDropMoment, timeLeftParts, type StoreLanguage } from '~/utils/store-time'
 
 // The next drop, above the header on every page (features/home.md, "The band")
 const { t, locale } = useI18n()
@@ -20,7 +20,13 @@ useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } }
           <span class="drop-band__long">{{ formatDropMoment(next.releaseAt, language, 'long') }}</span>
           <span class="drop-band__short">{{ formatDropMoment(next.releaseAt, language, 'short') }}</span>
         </span>
-        <time class="drop-band__left" :datetime="next.releaseAt">{{ formatTimeLeft(left, language) }}</time>
+        <!-- "9 j 04 h 11 min 56 s", its numbers apart from their units -->
+        <time class="drop-band__left" :datetime="next.releaseAt"
+          ><span v-for="(part, index) in timeLeftParts(left, language)" :key="part.unit" class="drop-band__part"
+            >{{ index ? ' ' : '' }}<span class="drop-band__value">{{ part.value }}</span
+            ><span class="drop-band__unit">{{ ' ' + part.unit }}</span></span
+          ></time
+        >
       </template>
       <template v-else>
         <span class="drop-band__what">{{ t('band.out', { name: next.name }) }}</span>
@@ -84,9 +90,13 @@ useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } }
   text-underline-offset: 6px;
 }
 
+/*
+ * On a phone, one row: the drop and its day on the left, one above the other; the countdown on
+ * the right, its numbers large and its units small, so it reads at a glance.
+ */
 @media (max-width: 720px) {
   :global(body.has-band) {
-    --tv-band: 60px;
+    --tv-band: 56px;
   }
 
   .drop-band {
@@ -94,9 +104,21 @@ useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } }
   }
 
   .drop-band__in {
-    display: block;
+    gap: 12px;
+    min-height: 56px;
     padding-top: 8px;
     padding-bottom: 8px;
+  }
+
+  .drop-band__what {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .drop-band b {
+    margin-right: 0;
   }
 
   .drop-band__long {
@@ -104,13 +126,26 @@ useHead({ bodyAttrs: { class: computed(() => (next.value ? 'has-band' : '')) } }
   }
 
   .drop-band__short {
-    display: inline;
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .drop-band__left {
-    display: block;
-    font-size: 16px;
-    line-height: 1.3;
+    flex: none;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .drop-band__value {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .drop-band__unit {
+    font-size: 12px;
   }
 }
 </style>

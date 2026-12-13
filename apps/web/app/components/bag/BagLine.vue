@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatPrice, type StoreBagLine } from '@tunivibe/schemas'
+import { TvIcon } from '@tunivibe/ui'
 
 /** A line of the bag (the design's Bag-panel): photo, name, price, line, colour and size, quantity, "Retirer". */
 const props = defineProps<{ line: StoreBagLine; state: StoreBagLine['state'] }>()
@@ -31,7 +32,7 @@ const shown = computed(() => (props.line.state === 'gone' ? null : props.line))
             <output aria-live="polite">{{ shown.quantity }}</output>
             <button type="button" :aria-label="t('bag.more')" :disabled="shown.quantity >= shown.max" @click="emit('quantity', shown.quantity + 1)">+</button>
           </div>
-          <button class="bag-line__remove" type="button" @click="emit('quantity', 0)">{{ t('bag.remove') }}</button>
+          <button class="bag-line__remove" type="button" @click="emit('quantity', 0)"><TvIcon name="trash" :size="18" />{{ t('bag.remove') }}</button>
         </div>
       </div>
     </template>
@@ -40,7 +41,7 @@ const shown = computed(() => (props.line.state === 'gone' ? null : props.line))
       <div class="bag-line__body">
         <p class="bag-line__state bag-line__state--out">{{ t('bag.gone') }}</p>
         <div class="bag-line__bottom">
-          <button class="bag-line__remove" type="button" @click="emit('quantity', 0)">{{ t('bag.remove') }}</button>
+          <button class="bag-line__remove" type="button" @click="emit('quantity', 0)"><TvIcon name="trash" :size="18" />{{ t('bag.remove') }}</button>
         </div>
       </div>
     </template>
@@ -151,18 +152,27 @@ const shown = computed(() => (props.line.state === 'gone' ? null : props.line))
 }
 
 .bag-line__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
   margin-left: auto;
-  padding: 0;
-  border: 0;
+  padding: 0 12px;
+  border: 1px solid var(--tv-text-muted);
+  border-radius: var(--tv-radius);
   background: none;
   color: inherit;
   font: inherit;
   font-size: var(--tv-size-small);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--tv-dur-hover) var(--tv-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bag-line__remove:hover {
+    background: color-mix(in srgb, var(--tv-text) 6%, transparent);
+  }
 }
 
 @media (hover: hover) {

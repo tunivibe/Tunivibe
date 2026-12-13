@@ -20,3 +20,4 @@ Réglages, `/reglages`: the shop's contact details, the delivery areas (their go
 - **Its own small save** rather than `useSavedForm`: load, one `PUT`, each field's error from the API, "Réglages enregistrés.".
 - **A price of "0" is allowed** (the area costs nothing), unlike a hoodie's price; empty means no price yet, and that area's governorates can't order.
 - **A hint containing `{numero}`** is set from the script: written in the template, `vue-tsc` lost the loop's names after it.
+- **The delivery area's fields share rows** (`grid-template-rows: subgrid`, labels at the bottom of theirs): a label on two lines keeps every box level. The page uses the dashboard's full content width, as the other sections do.

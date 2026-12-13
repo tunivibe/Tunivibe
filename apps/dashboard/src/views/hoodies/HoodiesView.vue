@@ -124,7 +124,7 @@ watch(
 
     <AppMessage v-if="failed" kind="error">
       La liste n'a pas pu être chargée.
-      <button class="link" type="button" @click="load">Réessayer</button>
+      <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
     </AppMessage>
 
     <div v-else-if="list && list.total === 0 && !isFiltered" class="empty">
@@ -156,7 +156,7 @@ watch(
 
       <div v-if="list.items.length === 0" class="empty">
         <b class="empty__title">Aucun hoodie ne correspond à ta recherche.</b>
-        <TvButton variant="secondary" size="md" @click="clearSearch">Effacer la recherche</TvButton>
+        <TvButton variant="secondary" size="md" icon="close" @click="clearSearch">Effacer la recherche</TvButton>
       </div>
 
       <template v-else>
@@ -191,7 +191,7 @@ watch(
               <td class="table__price">{{ hoodie.priceMillimes === null ? '' : formatPrice(hoodie.priceMillimes) }}</td>
               <td class="table__stock"><StockBoxes :stock="hoodie.stock" /></td>
               <td class="table__status"><HoodieStatus :status="hoodie.status" /></td>
-              <td class="table__edit"><RouterLink class="link" :to="`/hoodies/${hoodie.id}`" :aria-label="`Modifier ${hoodie.name}`">Modifier</RouterLink></td>
+              <td class="table__edit"><TvButton :as="RouterLink" :to="`/hoodies/${hoodie.id}`" variant="secondary" size="sm" icon="edit" :aria-label="`Modifier ${hoodie.name}`" title="Modifier" /></td>
             </tr>
           </tbody>
         </table>
@@ -244,10 +244,15 @@ watch(
   padding: 0 12px;
   border: 1px solid var(--tv-border);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   caret-color: var(--tv-accent);
+}
+
+/* Room for the shared arrow (tokens.css) */
+select.control {
+  padding-right: 40px;
 }
 
 .filters__input {

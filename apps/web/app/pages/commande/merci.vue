@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatPrice, governorateName, type StoreOrderPlaced } from '@tunivibe/schemas'
+import { TvButton } from '@tunivibe/ui'
 
 /**
  * "Commande reçue" (features/orders.md, the design's Order-confirmed). It shows what its own browser
@@ -56,7 +57,7 @@ const contact = computed(() =>
 
       <div class="order-received__actions">
         <NuxtLink class="order-received__continue" :to="localePath('index')">{{ t('orderReceived.continue') }}</NuxtLink>
-        <a v-if="contact" class="order-received__contact" :href="contact">{{ t('orderReceived.contact') }}</a>
+        <TvButton v-if="contact" class="order-received__contact" :href="contact" variant="secondary" size="lg" icon="mail">{{ t('orderReceived.contact') }}</TvButton>
       </div>
     </section>
 
@@ -158,14 +159,7 @@ const contact = computed(() =>
 }
 
 .order-received__contact {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  white-space: normal;
 }
 
 .order-received__order {
@@ -260,10 +254,16 @@ const contact = computed(() =>
 }
 
 /* The page is as wide as the window: a media query, as the container would be the grid itself */
-/* A phone keeps the hoodie's name on one line */
+/* A phone keeps the hoodie's name on one line, and both actions as wide as the page */
 @media (max-width: 600px) {
   .order-received__order {
     padding: 24px 20px;
+  }
+
+  .order-received__continue,
+  .order-received__contact {
+    box-sizing: border-box;
+    width: 100%;
   }
 }
 

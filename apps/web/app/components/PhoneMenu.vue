@@ -73,6 +73,7 @@ onBeforeUnmount(() => {
       <TvIcon :name="open ? 'close' : 'menu'" />
     </button>
 
+    <Transition name="phone-menu">
     <div v-show="open" id="phone-menu" class="phone-menu__panel" :style="{ top: panelTop }" @click="closeOnLink">
       <nav class="phone-menu__links" :aria-label="t('header.menu')">
         <NuxtLink v-for="link in main" :key="link.name" class="phone-menu__link" :to="localePath(link.name)">
@@ -96,6 +97,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 
@@ -126,8 +128,25 @@ onBeforeUnmount(() => {
   background: var(--tv-page);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* The design's phone menu fades in over 200ms */
-  animation: phone-menu-in 200ms var(--tv-ease) both;
+  /* Fully open at rest: the curtain below animates from and to this shape (not from "none") */
+  clip-path: inset(0);
+}
+
+/*
+ * The menu unrolls from under the header, as a curtain (clip-path, so nothing is laid out again),
+ * and rolls back up faster when it closes. Without motion it simply appears (tokens.css).
+ */
+.phone-menu-enter-active {
+  transition: clip-path 260ms var(--tv-ease);
+}
+
+.phone-menu-leave-active {
+  transition: clip-path 180ms var(--tv-ease);
+}
+
+.phone-menu-enter-from,
+.phone-menu-leave-to {
+  clip-path: inset(0 0 100% 0);
 }
 
 .phone-menu__links {
@@ -138,10 +157,10 @@ onBeforeUnmount(() => {
 .phone-menu__link {
   display: flex;
   align-items: center;
-  min-height: 64px;
+  min-height: 56px;
   border-bottom: 1px solid var(--tv-divider);
   color: inherit;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
   text-decoration: none;
@@ -191,14 +210,5 @@ onBeforeUnmount(() => {
   background: var(--tv-text);
   border-color: var(--tv-text);
   color: var(--tv-page);
-}
-
-@keyframes phone-menu-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 </style>

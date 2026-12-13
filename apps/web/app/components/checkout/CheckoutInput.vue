@@ -56,10 +56,15 @@ const describedBy = computed(() => [props.hint ? `${props.id}-hint` : '', props.
   padding: 0 14px;
   border: 1px solid var(--tv-text-muted);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   caret-color: var(--tv-accent);
+}
+
+/* Room for the shared arrow (tokens.css) */
+.field :deep(select) {
+  padding-right: 42px;
 }
 
 .field :deep([aria-invalid='true']) {

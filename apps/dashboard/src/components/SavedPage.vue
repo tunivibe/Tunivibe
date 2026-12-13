@@ -46,7 +46,7 @@ const textOf = (notice: string) => ({ ...common, ...props.notices })[notice]
 
   <AppMessage v-else-if="state === 'failed'" kind="error">
     {{ words.failed }}
-    <button class="link" type="button" @click="load">Réessayer</button>
+    <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
   </AppMessage>
 
   <div v-else-if="state === 'ready'" :ref="setPage" class="saved" :class="name">
@@ -58,9 +58,9 @@ const textOf = (notice: string) => ({ ...common, ...props.notices })[notice]
       <div class="save">
         <AppMessage v-if="shownNotice" class="save__notice" :kind="shownNotice === 'success' ? 'success' : 'error'">
           {{ textOf(shownNotice) }}
-          <button v-if="shownNotice === 'changed'" class="link" type="button" @click="reload">Recharger</button>
+          <TvButton v-if="shownNotice === 'changed'" variant="secondary" size="sm" icon="refresh" @click="reload">Recharger</TvButton>
         </AppMessage>
-        <TvButton class="save__button" size="md" :disabled="saving || busy" @click="save">Enregistrer</TvButton>
+        <TvButton class="save__button" size="md" icon="check" :disabled="saving || busy" @click="save">Enregistrer</TvButton>
       </div>
     </div>
 

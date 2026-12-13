@@ -60,9 +60,9 @@
   text-decoration-color: var(--tv-accent);
 }
 
-.link--delete {
+/* "Supprimer ce hoodie", "Supprimer ce drop": an outlined button in the error colour, on its own */
+.delete-button {
   align-self: flex-start;
-  min-height: 44px;
 }
 
 @media (max-width: 900px) {

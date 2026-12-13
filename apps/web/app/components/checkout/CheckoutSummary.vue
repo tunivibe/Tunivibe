@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatPrice, type DeliveryCost, type StoreBag } from '@tunivibe/schemas'
+import { TvButton } from '@tunivibe/ui'
 import { formatHold, shownState } from '~/utils/bag'
 
 /**
@@ -14,6 +15,7 @@ const props = defineProps<{
 }>()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const NuxtLink = resolveComponent('NuxtLink')
 const now = useTicker()
 const english = computed(() => locale.value === 'en')
 const price = (millimes: number) => formatPrice(millimes, english.value ? 'en' : 'fr')
@@ -27,12 +29,12 @@ const deliveryText = computed(() => {
   return props.delivery.free ? t('checkout.free') : price(props.delivery.priceMillimes)
 })
 
-// On a phone the summary is folded under "Voir ta commande"; on a computer it is always open
+// Below 1024px (phones and tablets) the summary is folded under "Voir ta commande"; beside the form it is always open
 const wide = ref(true)
 let media: MediaQueryList | null = null
 const follow = () => (wide.value = media?.matches ?? true)
 onMounted(() => {
-  media = window.matchMedia?.('(min-width: 880px)') ?? null
+  media = window.matchMedia?.('(min-width: 1024px)') ?? null
   follow()
   media?.addEventListener('change', follow)
 })
@@ -77,7 +79,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', follow))
           <p class="checkout-summary__delivery"><span>{{ t('checkout.deliveryRow') }}</span><span>{{ deliveryText }}</span></p>
           <p class="checkout-summary__total"><span>{{ t('checkout.total') }}</span><span>{{ price(totalMillimes) }}</span></p>
         </div>
-        <NuxtLink class="checkout-summary__change" :to="localePath('sac')">{{ t('checkout.changeBag') }}</NuxtLink>
+        <TvButton class="checkout-summary__change" :as="NuxtLink" variant="secondary" size="sm" icon="edit" :to="localePath('sac')">{{ t('checkout.changeBag') }}</TvButton>
       </div>
     </details>
   </aside>
@@ -200,15 +202,10 @@ onBeforeUnmount(() => media?.removeEventListener('change', follow))
 
 .checkout-summary__change {
   align-self: flex-start;
-  color: inherit;
-  font-size: var(--tv-size-small);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
 }
 
-@media (min-width: 880px) {
+/* Beside the form (CheckoutView, from 1024px): open, and it follows the page */
+@media (min-width: 1024px) {
   .checkout-summary {
     position: sticky;
     top: 24px;

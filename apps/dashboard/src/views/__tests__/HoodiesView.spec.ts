@@ -60,6 +60,11 @@ describe('HoodiesView', () => {
     expect(first!.get('.stock__size--low').text()).toContain('stock faible')
     expect(first!.get('.stock__size--out').text()).toContain('épuisé')
     expect(first!.get('a').attributes('href')).toBe('/hoodies/h1')
+    // "Modifier" is an outlined icon button, named for screen readers
+    const edit = first!.get('.table__edit a')
+    expect(edit.attributes('aria-label')).toBe('Modifier Nuit')
+    expect(edit.classes()).toEqual(expect.arrayContaining(['tv-button--secondary', 'tv-button--icon']))
+    expect(edit.text()).toBe('')
     for (const text of ['Jour', 'Sans phrase', 'Femme', 'Brouillon']) expect(second!.text()).toContain(text)
     expect(second!.find('img').exists()).toBe(false)
     expect(third!.text()).toContain('Épuisé')

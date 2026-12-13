@@ -199,7 +199,7 @@ useHead({
         <ShopFilters class="shop__panel-body" :door="door" :view="view" prefix="panel" panel @change="apply" />
         <p class="shop__live" aria-live="polite">{{ count }}</p>
         <div class="shop__panel-foot">
-          <button class="shop__panel-clear" type="button" @click="clear">{{ t('shop.clearAll') }}</button>
+          <TvButton class="shop__panel-clear" variant="secondary" size="md" icon="close" @click="clear">{{ t('shop.clearAll') }}</TvButton>
           <TvButton class="shop__show" size="md" @click="closePanel">{{ t('shop.show', { n: view.total }, view.total) }}</TvButton>
         </div>
       </template>
@@ -362,10 +362,10 @@ useHead({
   box-sizing: border-box;
   min-width: 200px;
   height: 48px;
-  padding: 0 12px;
+  padding: 0 40px 0 12px;
   border: 1px solid var(--tv-text);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   cursor: pointer;
@@ -484,17 +484,7 @@ useHead({
 }
 
 .shop__panel-clear {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 7px;
-  text-decoration-thickness: 2px;
-  cursor: pointer;
+  flex: none;
 }
 
 .shop__show {

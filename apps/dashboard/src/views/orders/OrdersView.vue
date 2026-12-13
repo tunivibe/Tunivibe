@@ -165,21 +165,21 @@ async function exportList() {
   <div class="orders">
     <header class="list__top">
       <h1 class="list__title">Commandes</h1>
-      <TvButton v-if="list && list.counts.all" class="orders__export" variant="secondary" size="md" :disabled="exporting" @click="exportList">Exporter</TvButton>
+      <TvButton v-if="list && list.counts.all" class="orders__export" variant="secondary" size="md" icon="download" :disabled="exporting" @click="exportList">Exporter</TvButton>
     </header>
 
     <AppMessage v-if="exportFailed" kind="error">L'export n'a pas pu être fait. Vérifie ta connexion et réessaie.</AppMessage>
 
     <AppMessage v-if="failed" kind="error">
       La liste n'a pas pu être chargée.
-      <button class="link" type="button" @click="load">Réessayer</button>
+      <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
     </AppMessage>
 
     <div v-else-if="list && list.counts.all === 0 && !isFiltered" class="empty">
       <TvIcon name="orders" :size="36" />
       <b class="empty__title">Pas encore de commandes.</b>
       <p class="empty__text">Quand un client commande, sa commande apparaît ici et tu reçois un e-mail. Les commandes payées à la livraison attendent que tu les confirmes.</p>
-      <a class="link orders__shop" :href="storeUrl()" target="_blank" rel="noopener">Voir la boutique</a>
+      <TvButton class="orders__shop" :href="storeUrl()" target="_blank" rel="noopener" variant="secondary" size="md" icon="external">Voir la boutique</TvButton>
     </div>
 
     <template v-else-if="list">
@@ -226,16 +226,16 @@ async function exportList() {
 
       <div v-if="selectedItems.length" class="orders__selection" role="region" aria-label="Commandes choisies">
         <b>{{ plural(selectedItems.length, 'commande sélectionnée', 'commandes sélectionnées') }}</b>
-        <TvButton v-if="canConfirm" size="sm" :disabled="confirming" @click="confirmSelected">
+        <TvButton v-if="canConfirm" size="sm" icon="check" :disabled="confirming" @click="confirmSelected">
           {{ selectedItems.length > 1 ? `Confirmer les ${selectedItems.length}` : 'Confirmer la commande' }}
         </TvButton>
-        <TvButton variant="secondary" size="sm" @click="printSlips">Imprimer les bons de livraison</TvButton>
-        <button class="link" type="button" @click="selected = []">Effacer la sélection</button>
+        <TvButton variant="secondary" size="sm" icon="print" @click="printSlips">Imprimer les bons de livraison</TvButton>
+        <TvButton variant="secondary" size="sm" icon="close" @click="selected = []">Effacer la sélection</TvButton>
       </div>
 
       <div v-if="list.items.length === 0" class="empty">
         <b class="empty__title">Aucune commande ne correspond.</b>
-        <TvButton v-if="isFiltered" variant="secondary" size="md" @click="clearFilters">Effacer la recherche</TvButton>
+        <TvButton v-if="isFiltered" variant="secondary" size="md" icon="close" @click="clearFilters">Effacer la recherche</TvButton>
       </div>
 
       <template v-else>
@@ -362,10 +362,15 @@ async function exportList() {
   padding: 0 12px;
   border: 1px solid var(--tv-border);
   border-radius: var(--tv-radius);
-  background: var(--tv-page);
+  background-color: var(--tv-page);
   color: var(--tv-text);
   font: inherit;
   caret-color: var(--tv-accent);
+}
+
+/* Room for the shared arrow (tokens.css) */
+select.control {
+  padding-right: 40px;
 }
 
 .filters__input {

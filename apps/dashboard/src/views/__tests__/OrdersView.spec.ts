@@ -154,6 +154,7 @@ describe('OrdersView', () => {
     const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
     answer = (url) => (url.pathname.endsWith('/export') ? new Response('Commande;Date\r\n', { status: 200, headers: { 'content-type': 'text/csv' } }) : json(200, listOf([item()])))
     await open('/commandes?statut=livrees&periode=30j')
+    expect(button('Exporter')!.find('svg').exists()).toBe(true)
     await button('Exporter')!.trigger('click')
     await flushPromises()
     const asked = fetch.mock.calls.map(([url]) => new URL(url)).find((url) => url.pathname.endsWith('/export'))!

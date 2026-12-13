@@ -278,12 +278,12 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
 <template>
   <div v-if="state === 'gone'" class="order__gone">
     <h1 class="order__title">Cette commande n'existe pas.</h1>
-    <RouterLink class="link" to="/commandes">Voir les commandes</RouterLink>
+    <TvButton :as="RouterLink" to="/commandes" variant="secondary" size="sm">Voir les commandes</TvButton>
   </div>
 
   <AppMessage v-else-if="state === 'failed'" kind="error">
     Cette commande n'a pas pu être chargée.
-    <button class="link" type="button" @click="load">Réessayer</button>
+    <TvButton variant="secondary" size="sm" icon="refresh" @click="load">Réessayer</TvButton>
   </AppMessage>
 
   <div v-else-if="state === 'ready' && order" class="order">
@@ -294,14 +294,14 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
         <p class="order__placed muted">Passée le {{ when(order.placedAt) }}</p>
       </div>
       <div class="order__tools">
-        <a class="link order__slip" :href="`/commandes/bons?numeros=${order.number}`" target="_blank" rel="noopener">Imprimer le bon de livraison</a>
+        <TvButton class="order__slip" :href="`/commandes/bons?numeros=${order.number}`" target="_blank" rel="noopener" variant="secondary" size="sm" icon="print">Imprimer le bon de livraison</TvButton>
         <div class="order__actions">
-          <TvButton v-if="can('confirm')" size="md" :disabled="busy" @click="move('confirm')">Confirmer la commande</TvButton>
+          <TvButton v-if="can('confirm')" size="md" icon="check" :disabled="busy" @click="move('confirm')">Confirmer la commande</TvButton>
           <TvButton v-if="can('no-answer')" variant="secondary" size="md" :disabled="busy" @click="move('no-answer')">Pas de réponse</TvButton>
-          <TvButton v-if="can('deliver')" size="md" :disabled="busy" @click="move('deliver')">Marquer livrée</TvButton>
-          <TvButton v-if="can('return')" variant="secondary" size="md" :disabled="busy" @click="askReturned">Marquer retournée</TvButton>
-          <TvButton v-if="can('cancel')" variant="secondary" size="md" :disabled="busy" @click="askCancel">Annuler la commande</TvButton>
-          <TvButton v-if="can('correct') && !correcting" variant="secondary" size="md" :disabled="busy" @click="startCorrecting">Corriger</TvButton>
+          <TvButton v-if="can('deliver')" size="md" icon="check" :disabled="busy" @click="move('deliver')">Marquer livrée</TvButton>
+          <TvButton v-if="can('return')" variant="secondary" size="md" icon="returns" :disabled="busy" @click="askReturned">Marquer retournée</TvButton>
+          <TvButton v-if="can('cancel')" variant="secondary" size="md" icon="close" :disabled="busy" @click="askCancel">Annuler la commande</TvButton>
+          <TvButton v-if="can('correct') && !correcting" variant="secondary" size="md" icon="edit" :disabled="busy" @click="startCorrecting">Corriger</TvButton>
         </div>
       </div>
     </div>
@@ -342,7 +342,7 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
             <li v-for="(event, index) in order.events" :key="index" class="order__event">
               <span>
                 {{ eventText(event) }}
-                <button v-if="failedAt(event) && lastFailure(failedAt(event)!) === index" class="link" type="button" @click="resend(failedAt(event)!)">Renvoyer</button>
+                <TvButton v-if="failedAt(event) && lastFailure(failedAt(event)!) === index" variant="secondary" size="sm" icon="mail" @click="resend(failedAt(event)!)">Renvoyer</TvButton>
               </span>
               <span class="muted">{{ [when(event.at), event.by && `par ${event.by}`].filter(Boolean).join(' · ') }}</span>
             </li>
@@ -353,7 +353,7 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
           <h2 :id="`${id}-note`" class="card__title">Note pour l'équipe</h2>
           <AppTextArea v-model="note" label="Note" hint="Seuls toi et ton équipe la voyez." :maxlength="1000" />
           <div class="order__row">
-            <TvButton variant="secondary" size="sm" :disabled="busy" @click="keepNote">Enregistrer la note</TvButton>
+            <TvButton variant="secondary" size="sm" icon="check" :disabled="busy" @click="keepNote">Enregistrer la note</TvButton>
             <span v-if="noteSaved" class="muted" role="status">Note enregistrée.</span>
           </div>
         </section>
@@ -380,8 +380,8 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
             <AppField v-model="details.postalCode" label="Code postal" inputmode="numeric" :maxlength="4" :error="detailErrors.postalCode" />
             <p class="note">Le prix ne change pas : pour changer les articles, annule la commande et laisse le client commander à nouveau.</p>
             <div class="order__row">
-              <TvButton size="sm" type="submit" :disabled="busy">Enregistrer</TvButton>
-              <button class="link" type="button" @click="correcting = false">Annuler</button>
+              <TvButton size="sm" type="submit" icon="check" :disabled="busy">Enregistrer</TvButton>
+              <TvButton variant="secondary" size="sm" @click="correcting = false">Annuler</TvButton>
             </div>
           </form>
           <template v-else>
@@ -392,9 +392,9 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
             </p>
             <p v-if="emailToResend" class="note">
               L'adresse e-mail a changé.
-              <button class="link" type="button" :disabled="busy" @click="resend(emailToResend)">Renvoyer l'e-mail : {{ emailNames[emailToResend] }}</button>
+              <TvButton variant="secondary" size="sm" icon="mail" :disabled="busy" @click="resend(emailToResend)">Renvoyer l'e-mail : {{ emailNames[emailToResend] }}</TvButton>
             </p>
-            <a class="link order__call" :href="tel">Appeler le client</a>
+            <TvButton class="order__call" :href="tel" variant="secondary" size="sm" icon="phone">Appeler le client</TvButton>
             <dl class="order__facts">
               <div><dt>Commandes avant celle-ci</dt><dd>{{ order.earlierOrders }}</dd></div>
               <div :class="{ order__alert: order.refused }"><dt>Colis refusés</dt><dd>{{ order.refused }}</dd></div>
@@ -420,23 +420,23 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
               <p v-if="!companies.length" class="field__hint">Ajoute un transporteur dans <RouterLink to="/reglages">Réglages</RouterLink>.</p>
             </div>
             <AppField v-model="trackingNumber" label="Numéro de suivi" hint="Ajouté quand tu remets le colis." :maxlength="60" :error="shipErrors.tracking" />
-            <TvButton size="sm" :disabled="busy" @click="ship">{{ can('ship') ? 'Expédier' : 'Enregistrer le numéro' }}</TvButton>
+            <TvButton size="sm" :icon="can('ship') ? 'delivery' : 'check'" :disabled="busy" @click="ship">{{ can('ship') ? 'Expédier' : 'Enregistrer le numéro' }}</TvButton>
           </template>
           <template v-else-if="order.deliveryCompany">
             <p class="order__customer">
               <span>Transporteur : {{ order.deliveryCompany.name }}</span>
               <span>Numéro de suivi : {{ order.trackingNumber }}</span>
             </p>
-            <button v-if="can('correct-tracking')" class="link" type="button" @click="startCorrectingTracking">Corriger le numéro</button>
+            <TvButton v-if="can('correct-tracking')" variant="secondary" size="sm" icon="edit" @click="startCorrectingTracking">Corriger le numéro</TvButton>
           </template>
         </section>
       </div>
     </div>
 
     <div class="order__phone-bar">
-      <a class="order__phone-call" :href="tel">Appeler</a>
-      <TvButton v-if="mainAction === 'confirm'" size="md" :disabled="busy" @click="move('confirm')">Confirmer la commande</TvButton>
-      <TvButton v-else-if="mainAction === 'deliver'" size="md" :disabled="busy" @click="move('deliver')">Marquer livrée</TvButton>
+      <TvButton class="order__phone-call" :href="tel" variant="secondary" size="md" icon="phone">Appeler</TvButton>
+      <TvButton v-if="mainAction === 'confirm'" size="md" icon="check" :disabled="busy" @click="move('confirm')">Confirmer la commande</TvButton>
+      <TvButton v-else-if="mainAction === 'deliver'" size="md" icon="check" :disabled="busy" @click="move('deliver')">Marquer livrée</TvButton>
     </div>
   </div>
 
@@ -731,16 +731,6 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
     flex: 1;
   }
 
-  .order__phone-call {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    border: 1px solid var(--tv-text);
-    border-radius: var(--tv-radius);
-    color: inherit;
-    font-weight: 600;
-    text-decoration: none;
-  }
+
 }
 </style>

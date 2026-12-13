@@ -15,3 +15,74 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * Checkboxes in the platform's look, everywhere in the dashboard: a square with a taupe border
+ * that fills dark brown with a bone tick, as the design's selected items do.
+ */
+.tv-dashboard input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--tv-border);
+  border-radius: var(--tv-radius);
+  background: var(--tv-page);
+  color: var(--tv-on-action);
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--tv-ease),
+    border-color 120ms var(--tv-ease);
+}
+
+.tv-dashboard input[type='checkbox']::before {
+  content: '';
+  box-sizing: border-box;
+  width: 11px;
+  height: 6px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform 120ms var(--tv-ease);
+}
+
+.tv-dashboard input[type='checkbox']:hover:not(:disabled) {
+  border-color: var(--tv-text);
+}
+
+.tv-dashboard input[type='checkbox']:checked,
+.tv-dashboard input[type='checkbox']:indeterminate {
+  border-color: var(--tv-text);
+  background: var(--tv-text);
+}
+
+.tv-dashboard input[type='checkbox']:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+/* Some ticked, some not: a bar */
+.tv-dashboard input[type='checkbox']:indeterminate::before {
+  height: 0;
+  border-left: 0;
+  transform: none;
+}
+
+.tv-dashboard input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--tv-focus);
+  outline-offset: 2px;
+}
+
+.tv-dashboard input[type='checkbox']:disabled {
+  border-color: var(--tv-divider);
+  background: var(--tv-photo);
+  cursor: not-allowed;
+}
+
+.tv-dashboard input[type='checkbox']:disabled:checked {
+  border-color: var(--tv-divider);
+  background: var(--tv-divider);
+}

@@ -102,6 +102,9 @@ describe('SettingsView', () => {
 
   it('marks a governorate already in another area', async () => {
     await open()
+    // Adding and removing are outlined buttons, removing in the error colour
+    expect(button('Ajouter une zone')!.classes()).toContain('tv-button--secondary')
+    expect(wrapper.get('button[aria-label^="Retirer la zone"]').classes()).toContain('tv-button--danger')
     await button('Ajouter une zone').trigger('click')
     const tunis = area(1).findAll('label').find((one) => one.text().startsWith('Tunis'))!
     expect(tunis.text()).toBe('Tunis (Toute la Tunisie)')

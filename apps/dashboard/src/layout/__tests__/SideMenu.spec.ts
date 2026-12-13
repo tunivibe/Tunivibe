@@ -58,7 +58,12 @@ describe('SideMenu', () => {
     await router.push('/drops')
     const w = mount(SideMenu, { global: { plugins: [router, pinia] } })
     await flushPromises()
-    expect(w.text()).toContain('Sadek Omrane')
+    expect(w.get('.side__me').text()).toContain('Sadek Omrane')
+    // Their initials beside the name, and a sign-out row with its icon, as the menu's rows
+    expect(w.get('.side__initials').text()).toBe('SO')
+    expect(w.get('.side__initials').attributes('aria-hidden')).toBe('true')
+    expect(w.get('button.side__sign-out').classes()).toContain('side__link')
+    expect(w.find('button.side__sign-out svg').exists()).toBe(true)
     await w.get('button.side__sign-out').trigger('click')
     await flushPromises()
     expect(fetch.mock.calls.some(([url]) => url.endsWith('/auth/sign-out'))).toBe(true)

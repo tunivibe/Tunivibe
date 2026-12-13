@@ -27,7 +27,7 @@ const english = computed(() => locale.value === 'en')
   <div class="bag">
     <p v-if="store.down" class="bag__down" role="status">
       {{ t('shop.down') }}
-      <button class="bag__retry" type="button" @click="store.load()">{{ t('shop.retry') }}</button>
+      <TvButton class="bag__retry" variant="secondary" size="md" icon="refresh" @click="store.load()">{{ t('shop.retry') }}</TvButton>
     </p>
 
     <div v-if="!lines.length" class="bag__empty">
@@ -52,8 +52,8 @@ const english = computed(() => locale.value === 'en')
         </p>
         <p class="bag__delivery">{{ t('bag.delivery') }}</p>
         <TvButton class="bag__order" :as="NuxtLink" size="lg" :to="localePath('commande')" @click="emit('close')">{{ t('bag.order') }}</TvButton>
-        <button v-if="props.inPanel" class="bag__continue" type="button" @click="emit('close')">{{ t('bag.continue') }}</button>
-        <NuxtLink v-else class="bag__continue" :to="localePath('index')">{{ t('bag.continue') }}</NuxtLink>
+        <TvButton v-if="props.inPanel" class="bag__continue" variant="secondary" size="lg" @click="emit('close')">{{ t('bag.continue') }}</TvButton>
+        <TvButton v-else class="bag__continue" :as="NuxtLink" variant="secondary" size="lg" :to="localePath('index')">{{ t('bag.continue') }}</TvButton>
       </div>
     </template>
   </div>
@@ -81,14 +81,7 @@ const english = computed(() => locale.value === 'en')
 }
 
 .bag__retry {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tv-text);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  align-self: flex-start;
 }
 
 .bag__hold {
@@ -150,19 +143,9 @@ const english = computed(() => locale.value === 'en')
   margin-top: 4px;
 }
 
+/* Under "Commander", as wide */
 .bag__continue {
-  align-self: center;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
-  cursor: pointer;
+  width: 100%;
 }
 
 .bag__empty {

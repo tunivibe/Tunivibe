@@ -4,6 +4,7 @@ import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { beforeLosingWork } from '@/lib/unsavedWork'
 import { useSessionStore } from '@/stores/session'
+import { initials } from './initials'
 import { usePlusOpen } from './plusPanel'
 import { sections, storeUrl } from './sections'
 
@@ -122,10 +123,16 @@ watch(
         <TvIcon name="external" :size="24" />
         Voir la boutique
       </a>
-      <div v-if="session.member" class="phone__me">
-        <span class="phone__name">{{ session.member.name }}</span>
-        <button class="phone__sign-out" type="button" @click="signOut">Se déconnecter</button>
-      </div>
+      <template v-if="session.member">
+        <button class="phone__row phone__sign-out" type="button" @click="signOut">
+          <TvIcon name="sign-out" :size="24" />
+          Se déconnecter
+        </button>
+        <div class="phone__me">
+          <span class="phone__initials" aria-hidden="true">{{ initials(session.member.name) }}</span>
+          <span class="phone__name">{{ session.member.name }}</span>
+        </div>
+      </template>
     </nav>
   </div>
 </template>
@@ -233,28 +240,31 @@ watch(
 .phone__me {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding-top: 20px;
 }
 
-.phone__name {
+.phone__initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--tv-radius);
+  background: var(--tv-text);
+  color: var(--tv-page);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
-.phone__sign-out {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+.phone__name {
+  min-width: 0;
+  overflow: hidden;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--tv-text-muted);
-  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .phone__row {
@@ -267,6 +277,20 @@ watch(
   font-size: 18px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.phone__sign-out {
+  width: 100%;
+  padding: 0;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
 </style>

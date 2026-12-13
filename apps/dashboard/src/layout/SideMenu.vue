@@ -3,6 +3,7 @@ import { TvIcon, TvLogo } from '@tunivibe/ui'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { beforeLosingWork } from '@/lib/unsavedWork'
 import { useSessionStore } from '@/stores/session'
+import { initials } from './initials'
 import { sections, storeUrl } from './sections'
 
 const session = useSessionStore()
@@ -43,10 +44,16 @@ function signOut() {
           <TvIcon name="external" :size="20" />
           Voir la boutique
         </a>
-        <div v-if="session.member" class="side__me">
-          <span class="side__name">{{ session.member.name }}</span>
-          <button class="side__sign-out" type="button" @click="signOut">Se déconnecter</button>
-        </div>
+        <template v-if="session.member">
+          <div class="side__me">
+            <span class="side__initials" aria-hidden="true">{{ initials(session.member.name) }}</span>
+            <span class="side__name">{{ session.member.name }}</span>
+          </div>
+          <button class="side__link side__sign-out" type="button" @click="signOut">
+            <TvIcon name="sign-out" :size="20" />
+            Se déconnecter
+          </button>
+        </template>
       </div>
     </div>
   </aside>
@@ -112,16 +119,31 @@ function signOut() {
   background: color-mix(in srgb, var(--tv-text) 6%, transparent);
 }
 
-/* The name on its own line, so a usual name is never cut */
+/* Who is signed in: their initials and name, then "Se déconnecter" as a row of the menu */
 .side__me {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 10px 4px 0 12px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 12px 6px;
+}
+
+.side__initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--tv-radius);
+  background: var(--tv-text);
+  color: var(--tv-page);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .side__name {
-  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -129,24 +151,13 @@ function signOut() {
 }
 
 .side__sign-out {
-  flex: none;
-  min-height: 44px;
-  padding: 0;
+  width: 100%;
   border: 0;
   background: none;
-  color: inherit;
   font: inherit;
-  font-size: 14px;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--tv-text-muted);
+  text-align: left;
   cursor: pointer;
-}
-
-.side__sign-out:hover {
-  text-decoration-color: var(--tv-accent);
 }
 
 .side__link[aria-current='page'] {

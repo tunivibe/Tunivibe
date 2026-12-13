@@ -21,8 +21,14 @@ describe('TvIcon', () => {
     expect(svg.attributes('height')).toBe('20')
   })
 
-  it('has the eighteen icons of the design', () => {
-    expect(iconNames).toHaveLength(18)
+  it('has the icons of the design, and those drawn the same way for the buttons', () => {
+    expect(iconNames).toHaveLength(27)
+    // From the design's dashboard: Export, Print delivery slips, Call the customer, Messages
+    for (const name of ['download', 'print', 'phone', 'mail']) expect(iconNames).toContain(name)
+    // Drawn in the set's way for the buttons
+    for (const name of ['edit', 'check', 'trash', 'refresh']) expect(iconNames).toContain(name)
+    // The dashboard's "Se déconnecter"
+    expect(iconNames).toContain('sign-out')
     // The hoodie page's "Paiement à la livraison" (features/hoodie-page.md)
     expect(iconNames).toContain('cash')
     expect(iconNames).toContain('more')

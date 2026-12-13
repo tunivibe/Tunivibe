@@ -37,4 +37,24 @@ describe('TvButton', () => {
   it('can submit a form', () => {
     expect(mount(TvButton, { props: { type: 'submit' } }).attributes('type')).toBe('submit')
   })
+
+  it('puts an icon before its words', () => {
+    const w = mount(TvButton, { props: { icon: 'download', variant: 'secondary', size: 'md' }, slots: { default: 'Exporter' } })
+    expect(w.find('svg').exists()).toBe(true)
+    expect(w.find('svg').attributes('aria-hidden')).toBe('true')
+    expect(w.text()).toBe('Exporter')
+    expect(w.classes()).not.toContain('tv-button--icon')
+  })
+
+  it('is a square icon button when it has only an icon, named for screen readers', () => {
+    const w = mount(TvButton, { props: { icon: 'edit', variant: 'secondary', size: 'sm' }, attrs: { 'aria-label': 'Modifier Hoodie Nuit', title: 'Modifier' } })
+    expect(w.classes()).toContain('tv-button--icon')
+    expect(w.attributes('aria-label')).toBe('Modifier Hoodie Nuit')
+    expect(w.text()).toBe('')
+  })
+
+  it('has an outlined danger style for deleting', () => {
+    const w = mount(TvButton, { props: { variant: 'danger', icon: 'trash' }, slots: { default: 'Supprimer ce hoodie' } })
+    expect(w.classes()).toContain('tv-button--danger')
+  })
 })

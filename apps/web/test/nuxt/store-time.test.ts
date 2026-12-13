@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatDropMoment, formatTimeLeft, timeLeft } from '~/utils/store-time'
+import { formatDropMoment, formatTimeLeft, timeLeft, timeLeftParts } from '~/utils/store-time'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -46,5 +46,17 @@ describe("the API's clock", () => {
     vi.setSystemTime(Date.parse('2026-12-18T17:55:00Z')) // it slept for an hour: the API's clock says 18:00
     expect(timeLeft('2026-12-18T18:00:00.000Z', clock.now())).toBe(0)
     expect(timeLeft('2026-12-18T18:00:01.000Z', clock.now())).toBe(1000)
+  })
+})
+
+describe('the parts of the time left', () => {
+  it('gives each number with its unit, for the band to set them apart', () => {
+    expect(timeLeftParts(((9 * 24 + 4) * 3600 + 11 * 60 + 56) * 1000, 'fr')).toEqual([
+      { value: '9', unit: 'j' },
+      { value: '04', unit: 'h' },
+      { value: '11', unit: 'min' },
+      { value: '56', unit: 's' },
+    ])
+    expect(timeLeftParts(59_400, 'en')).toEqual([{ value: '59', unit: 's' }])
   })
 })

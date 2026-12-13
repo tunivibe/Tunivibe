@@ -43,15 +43,19 @@ export function timeLeft(target: string, now: number): number {
   return Math.max(0, Date.parse(target) - now)
 }
 
-/** "9 j 04 h 11 min 56 s"; the larger units only when they aren't 0. */
-export function formatTimeLeft(ms: number, language: StoreLanguage): string {
+/** The time left as its numbers and units, the first one not padded; the larger units only when they aren't 0. */
+export function timeLeftParts(ms: number, language: StoreLanguage): { value: string; unit: string }[] {
   const seconds = Math.floor(ms / 1000)
   const parts = [Math.floor(seconds / 86_400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
   const largest = parts.findIndex((part) => part > 0)
   const first = largest === -1 ? 3 : largest
   const units = WORDS[language].units
-  return parts
-    .slice(first)
-    .map((part, index) => `${index === 0 ? part : String(part).padStart(2, '0')} ${units[first + index]}`)
+  return parts.slice(first).map((part, index) => ({ value: index === 0 ? String(part) : String(part).padStart(2, '0'), unit: units[first + index]! }))
+}
+
+/** "9 j 04 h 11 min 56 s" */
+export function formatTimeLeft(ms: number, language: StoreLanguage): string {
+  return timeLeftParts(ms, language)
+    .map(({ value, unit }) => `${value} ${unit}`)
     .join(' ')
 }

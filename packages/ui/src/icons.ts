@@ -67,6 +67,26 @@ export const icons = {
     path('M19.25 4.75 L11 13'),
     path('M17 13.5 V19.25 H4.75 V7 H10.5'),
   ],
+  // Drawn for the dashboard in the set's way (24px grid, 1.5px lines, square ends): a door left behind
+  'sign-out': [path('M10.5 4.75 H4.75 V19.25 H10.5'), path('M9.75 12 H20'), path('M16.25 8.25 L20 12 L16.25 15.75')],
+  // From the design's dashboard: "Export", "Print delivery slips", "Call the customer", "Messages"
+  download: [path('M12 4 V15'), path('M7.5 10.5 L12 15 L16.5 10.5'), path('M4.75 19.25 H19.25')],
+  print: [path('M7 8 V3.75 H17 V8'), path('M7 17 H4 V8 H20 V17 H17'), path('M7 13.5 H17 V20.25 H7 Z')],
+  phone: [
+    path('M5 4 H9 L10.5 8.5 L8.3 10 C9.5 12.6 11.4 14.5 14 15.7 L15.5 13.5 L20 15 V19 C20 19.6 19.6 20 19 20 C11.3 20 4 12.7 4 5 C4 4.4 4.4 4 5 4 Z'),
+  ],
+  mail: [path('M3 6 H21 V18 H3 Z'), path('M3 6 L12 13 L21 6')],
+  // Drawn in the set's way for the buttons: edit (a pencil), check, trash, refresh
+  edit: [path('M4.75 19.25 V15.5 L15.5 4.75 L19.25 8.5 L8.5 19.25 Z'), path('M12.75 7.5 L16.5 11.25')],
+  check: [path('M4.75 12.75 L9.5 17.5 L19.25 7.25')],
+  trash: [
+    path('M4.75 6.75 H19.25'),
+    path('M9.25 6.75 V4.25 H14.75 V6.75'),
+    path('M6.75 6.75 L7.5 19.75 H16.5 L17.25 6.75'),
+    path('M10.25 10.25 V16.25'),
+    path('M13.75 10.25 V16.25'),
+  ],
+  refresh: [path('M19.25 12 A7.25 7.25 0 1 1 16.4 6.25'), path('M17.25 3 V6.75 H13.5')],
 } satisfies Record<string, IconShape[]>
 
 export type TvIconName = keyof typeof icons

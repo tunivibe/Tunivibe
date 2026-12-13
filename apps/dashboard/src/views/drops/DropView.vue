@@ -254,7 +254,7 @@ const askToDeleteDrop = () => askToDelete(`Supprimer ${title.value} ?`, 'Ses hoo
         <p class="note">La boutique montre son nom, sa phrase et le temps qu'il reste. Pas les hoodies.</p>
       </section>
 
-      <button v-if="!isNew && !isOut" class="link link--delete" type="button" @click="askToDeleteDrop">Supprimer ce drop</button>
+      <TvButton v-if="!isNew && !isOut" class="delete-button" variant="danger" size="sm" icon="trash" @click="askToDeleteDrop">Supprimer ce drop</TvButton>
     </template>
 
     <template #after>
