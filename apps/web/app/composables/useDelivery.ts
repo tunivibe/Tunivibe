@@ -7,7 +7,8 @@ export function useDelivery() {
   const failed = ref(false)
   async function load(): Promise<void> {
     try {
-      delivery.value = await api.get<StoreDelivery>('/store/delivery')
+      // Asked by the browser only, so it waits as the bag does (10 seconds), not as a page drawn on the server
+      delivery.value = await api.send<StoreDelivery>('GET', '/store/delivery')
       failed.value = false
     } catch {
       failed.value = true

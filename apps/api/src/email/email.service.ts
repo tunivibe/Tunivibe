@@ -36,6 +36,8 @@ export class EmailService {
 
     const response = await fetch(BREVO_URL, {
       method: 'POST',
+      // A Brevo that hangs never holds an e-mail, or the API's stopping, for long
+      signal: AbortSignal.timeout(10_000),
       headers: { 'api-key': this.env.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         sender: parseSender(this.env.emailFrom),

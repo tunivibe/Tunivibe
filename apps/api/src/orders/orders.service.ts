@@ -4,6 +4,7 @@ import {
   deliveryCost,
   normalizePhone,
   ORDER_EMAILS,
+  emailsOf,
   ORDER_LIMITS,
   ORDER_STATUSES,
   orderLabel,
@@ -308,6 +309,8 @@ export class OrdersService {
       throw new BadRequestException({ message: 'Invalid input', issues: [{ path: 'email', message: "Cet e-mail n'existe pas." }] });
     }
     const order = await this.find(label);
+    // Only an e-mail that still fits the order (the page offers no other): it moved meanwhile
+    if (!emailsOf(order.status).includes(email as OrderEmail)) throw changed();
     return { sent: await this.mailer.send(order.id, email as OrderEmail, memberId) };
   }
 

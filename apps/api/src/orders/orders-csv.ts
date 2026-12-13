@@ -31,8 +31,15 @@ const STATUS: Record<OrderStatus, string> = {
 };
 const COLUMNS = ['Commande', 'Date', 'Statut', 'Client', 'Téléphone', 'E-mail', 'Adresse', 'Ville', 'Gouvernorat', 'Code postal', 'Articles', 'Sous-total', 'Livraison', 'Total', 'Paiement', 'Transporteur', 'Numéro de suivi'];
 
-/** A value as French Excel reads it: quoted when it holds a semicolon, a quote or a line break. */
-const cell = (value: string) => (/[;"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+/**
+ * A value as French Excel reads it: a text that would start a formula (=, +, -, @, a tab or a return,
+ * after any spaces, or their full-width forms) gets a ' first, so Excel shows it instead of running it;
+ * then quoted when it holds a semicolon, a quote or a line break. Amounts and dates never start so.
+ */
+const cell = (value: string) => {
+  const safe = /^[\s]*[=+\-@\t\r＝＋－＠]/.test(value) ? `'${value}` : value;
+  return /[;"\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+};
 /** 184500 → "184,500": a number French Excel can add up. */
 const amount = (millimes: number) => (millimes / 1000).toFixed(3).replace('.', ',');
 const date = (moment: Date) => {

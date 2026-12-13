@@ -80,6 +80,18 @@ export function actionsOf(status: OrderStatus): OrderAction[] {
   return []
 }
 
+/**
+ * The e-mails that still tell the truth about an order of this status, the only ones the team can send
+ * again: a cancelled order never gets "confirmed", nor one on its way "on t'appelle pour confirmer".
+ */
+export function emailsOf(status: OrderStatus): OrderEmail[] {
+  if (status === 'toConfirm') return ['received', 'team']
+  if (status === 'beingPrepared') return ['confirmed']
+  if (status === 'onItsWay') return ['shipped']
+  if (status === 'cancelled') return ['cancelled']
+  return []
+}
+
 // ——— The customer's details: the checkout's fields, and the team's corrections
 
 const text = (max: number, missing: string, tooLong: string) => z.string().trim().min(1, missing).max(max, tooLong)

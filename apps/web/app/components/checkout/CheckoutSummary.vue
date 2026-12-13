@@ -8,8 +8,8 @@ import { formatHold, shownState } from '~/utils/bag'
  */
 const props = defineProps<{
   bag: StoreBag
-  /** The governorate's delivery; null while none is chosen; 'none' when it can't be delivered to */
-  delivery: DeliveryCost | 'none' | null
+  /** The governorate's delivery; null while none is chosen; 'none' when it can't be delivered to; 'unknown' while not loaded */
+  delivery: DeliveryCost | 'none' | 'unknown' | null
   totalMillimes: number
 }>()
 const { t, locale } = useI18n()
@@ -23,6 +23,7 @@ const holding = computed(() => lines.value.some(({ state }) => state === 'held')
 const deliveryText = computed(() => {
   if (props.delivery === null) return t('checkout.chooseGovernorateShort')
   if (props.delivery === 'none') return t('checkout.noDelivery')
+  if (props.delivery === 'unknown') return '—'
   return props.delivery.free ? t('checkout.free') : price(props.delivery.priceMillimes)
 })
 

@@ -3,6 +3,7 @@ import { GOVERNORATES, type StoreOrderPlaced, type StoreOrderRefusal } from '@tu
 import { EmailService } from '../src/email/email.service.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import type { EmailRecorder } from './helpers/email-recorder.js';
+import { OrderMailer } from '../src/orders/order-mailer.js';
 import { makeProduct } from './helpers/products.js';
 
 const ALL = GOVERNORATES.map((one) => one.key);
@@ -222,6 +223,7 @@ describe('Placing an order (e2e)', () => {
     const bag = secret();
     await add(bag, slug).expect(200);
     await place(bag, form(97_000, { locale: 'en' })).expect(201);
+    await t.app.get(OrderMailer).settled();
     expect(mail.sent.map((sent) => [sent.to, sent.subject, sent.replyTo])).toEqual([
       ['ali@exemple.tn', 'Your order TV-1001 is received', 'contact@tuni-vibe.com'],
       ['sadek@example.tn', 'Nouvelle commande TV-1001 · 97 TND', undefined],
@@ -231,6 +233,7 @@ describe('Placing an order (e2e)', () => {
     await add(second, slug).expect(200);
     mail.failNext = true;
     await place(second, form(97_000)).expect(201);
+    await t.app.get(OrderMailer).settled();
     // Written within the same millisecond at times: their order isn't checked
     const events = await t.prisma.orderEvent.findMany({ where: { order: { number: 1002 } } });
     expect(events.map((event) => [event.type, event.detail])).toHaveLength(3);
@@ -241,5 +244,25 @@ describe('Placing an order (e2e)', () => {
         ['emailSent', { email: 'team' }],
       ]),
     );
+  });
+
+  it('answers the customer without waiting for the e-mails', async () => {
+    await priced();
+    const { slug } = await hoodie('Nuit');
+    const bag = secret();
+    await add(bag, slug).expect(200);
+    let open!: () => void;
+    mail.gate = new Promise((resolve) => {
+      open = resolve;
+    });
+    const answered = await Promise.race([
+      place(bag, form(97_000)).then((res) => res.status),
+      new Promise((resolve) => setTimeout(() => resolve('still waiting'), 2_000)),
+    ]);
+    expect(mail.sent).toEqual([]);
+    open();
+    expect(answered).toBe(201);
+    await t.app.get(OrderMailer).settled();
+    expect(mail.sent.map((sent) => sent.to)).toEqual(['ali@exemple.tn', 'sadek@example.tn']);
   });
 });

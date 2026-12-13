@@ -11,7 +11,7 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const NuxtLink = resolveComponent('NuxtLink')
 const store = useBag()
-const { delivery, load: loadDelivery } = useDelivery()
+const { delivery, failed: deliveryFailed, load: loadDelivery } = useDelivery()
 const { values, key, renew, forget } = useCheckoutForm()
 const english = computed(() => locale.value === 'en')
 const price = (millimes: number) => formatPrice(millimes, english.value ? 'en' : 'fr')
@@ -25,8 +25,11 @@ onMounted(async () => {
 const bag = computed(() => store.bag)
 const subtotal = computed(() => bag.value?.subtotalMillimes ?? 0)
 const cost = computed(() => (values.governorate && delivery.value ? deliveryCost(delivery.value, values.governorate as Governorate, subtotal.value) : null))
-const shownDelivery = computed(() => (!values.governorate ? null : (cost.value ?? 'none')))
+// 'unknown' while the delivery isn't loaded: never read as "On ne livre pas"
+const shownDelivery = computed(() => (!values.governorate ? null : !delivery.value ? 'unknown' : (cost.value ?? 'none')))
 const total = computed(() => subtotal.value + (cost.value?.priceMillimes ?? 0))
+/** A piece no longer available, or no longer on sale: the shop refuses the whole bag until it is removed */
+const blocked = computed(() => bag.value?.lines.some((line) => line.state === 'unavailable' || line.state === 'gone') ?? false)
 const days = (from: number, to: number) => (from === to ? t('checkout.oneDay', { days: from }) : t('checkout.days', { from, to }))
 
 // ——— The fields' errors: shown once "Passer la commande" was pressed, then kept up to date
@@ -46,14 +49,27 @@ const box = useTemplateRef<HTMLElement>('box')
 // ——— Placing the order
 const placing = ref(false)
 const refusal = ref<string | null>(null)
+/** "Retire de ton sac les pièces plus disponibles…", with the bag's link */
+const askRemove = ref(false)
 
 async function place() {
   if (placing.value) return
   attempted.value = true
   refusal.value = null
+  askRemove.value = false
   if (problemCount.value) {
     await nextTick()
     box.value?.focus()
+    return
+  }
+  if (blocked.value) {
+    askRemove.value = true
+    return
+  }
+  // A delivery that didn't load is asked again, never read as "On ne livre pas"
+  if (!delivery.value) await loadDelivery()
+  if (!delivery.value) {
+    refusal.value = t('shop.down')
     return
   }
   if (!cost.value) {
@@ -84,10 +100,13 @@ async function place() {
     refusedFields.value = problem.fields
     await nextTick()
     box.value?.focus()
-  } else if (problem.reason === 'bagChanged') refusal.value = t('checkout.bagChanged')
-  else if (problem.reason === 'totalChanged') {
+  } else if (problem.reason === 'bagChanged') {
+    if (blocked.value) askRemove.value = true
+    else refusal.value = t('checkout.bagChanged')
+  } else if (problem.reason === 'totalChanged') {
     refusal.value = t('checkout.totalChanged')
-    await store.load()
+    // A price, or the delivery's, changed: both are read again for the next try
+    await Promise.all([store.load(), loadDelivery()])
   } else if (problem.reason === 'noDelivery') {
     refusal.value = t('checkout.noDelivery')
     await loadDelivery()
@@ -154,6 +173,7 @@ async function place() {
           <h2>{{ t('checkout.delivery') }}</h2>
           <div class="checkout__delivery" aria-live="polite">
             <p v-if="!values.governorate" class="checkout__muted">{{ t('checkout.chooseFirst') }}</p>
+            <p v-else-if="!delivery" class="checkout__muted">{{ deliveryFailed ? t('shop.down') : '' }}</p>
             <p v-else-if="!cost" class="checkout__muted">{{ t('checkout.noDelivery') }}</p>
             <p v-else class="checkout__option">
               <span>
@@ -177,7 +197,11 @@ async function place() {
         </section>
 
         <div class="checkout__end">
-          <p v-if="refusal" class="checkout__refusal" role="alert">{{ refusal }}</p>
+          <p v-if="askRemove" class="checkout__refusal" role="alert">
+            {{ t('checkout.removeUnavailable') }}
+            <NuxtLink :to="localePath('sac')">{{ t('checkout.changeBag') }}</NuxtLink>
+          </p>
+          <p v-else-if="refusal" class="checkout__refusal" role="alert">{{ refusal }}</p>
           <TvButton class="checkout__place" type="submit" size="lg" :aria-busy="placing || undefined">{{ placing ? t('checkout.placing') : t('checkout.place') }}</TvButton>
           <i18n-t keypath="checkout.accept" tag="p" class="checkout__accept" scope="global">
             <template #terms>

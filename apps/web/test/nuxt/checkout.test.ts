@@ -212,10 +212,57 @@ describe('the checkout', () => {
     const wrapper = await page()
     await fill(wrapper)
     await placeOrder(wrapper)
-    expect(wrapper.get('.checkout__refusal').text()).toBe('Ton sac a changé : vérifie ta commande avant de la passer.')
+    expect(wrapper.get('.checkout__refusal').text()).toContain('Retire de ton sac les pièces plus disponibles pour passer ta commande.')
     expect(wrapper.get('.checkout-summary').text()).toContain('Plus disponible')
+    // Nothing to send until the piece is removed
+    await placeOrder(wrapper)
+    expect(orders()).toHaveLength(1)
+  })
+
+  it('says the bag changed, and sends a new key, when its pieces are still there', async () => {
+    api.answers.set('POST /store/orders', [refusal(409, { reason: 'bagChanged', bag: storeBag([bagLine({ state: 'notHeld' })]) }), placed()])
+    const wrapper = await page()
+    await fill(wrapper)
+    await placeOrder(wrapper)
+    expect(wrapper.get('.checkout__refusal').text()).toBe('Ton sac a changé : vérifie ta commande avant de la passer.')
     await placeOrder(wrapper)
     expect(orders()[1]!.body!.key).not.toBe(orders()[0]!.body!.key)
+  })
+
+  it('asks to remove the pieces no longer available, and places nothing', async () => {
+    const mixed = storeBag([bagLine(), bagLine({ id: '22222222-2222-4222-8222-222222222222', state: 'unavailable', max: 0 })])
+    api.answers.set('GET /store/bag', mixed)
+    api.answers.set('POST /store/bag/hold', mixed)
+    const wrapper = await page()
+    await fill(wrapper)
+    await placeOrder(wrapper)
+    expect(orders()).toHaveLength(0)
+    expect(wrapper.get('.checkout__refusal').text()).toContain('Retire de ton sac les pièces plus disponibles pour passer ta commande.')
+    expect(wrapper.get('.checkout__refusal a').attributes('href')).toBe('/fr/sac')
+  })
+
+  it('reads the delivery again when the total changed, so the next try sends the right total', async () => {
+    api.answers.set('GET /store/delivery', [delivery(), delivery({ governorates: { tunis: { area: 'Toute la Tunisie', daysFrom: 2, daysTo: 4, priceMillimes: 10_000 } } })])
+    api.answers.set('POST /store/orders', [refusal(409, { reason: 'totalChanged', subtotalMillimes: 99_000, deliveryMillimes: 10_000, totalMillimes: 109_000 }), placed()])
+    const wrapper = await page()
+    await fill(wrapper)
+    await placeOrder(wrapper)
+    expect(wrapper.get('.checkout-summary__total').text()).toContain('109 TND')
+    await placeOrder(wrapper)
+    expect(orders()[1]!.body!.totalMillimes).toBe(109_000)
+  })
+
+  it("doesn't say it can't deliver when the delivery didn't load, and loads it again to place the order", async () => {
+    api.answers.set('GET /store/delivery', [new Error('down'), delivery()])
+    api.answers.set('POST /store/orders', placed())
+    const wrapper = await page()
+    await fill(wrapper)
+    expect(wrapper.text()).not.toContain('On ne livre pas encore dans ce gouvernorat.')
+    expect(wrapper.get('.checkout__delivery').text()).toBe("La boutique ne répond pas pour l'instant. Réessaie dans un moment.")
+    expect(wrapper.get('.checkout-summary__delivery').text()).toBe('Livraison—')
+    await placeOrder(wrapper)
+    expect(orders()).toHaveLength(1)
+    expect(orders()[0]!.body!.totalMillimes).toBe(107_000)
   })
 
   it('shows the new total when it changed', async () => {

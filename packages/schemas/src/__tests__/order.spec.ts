@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   actionsOf,
+  emailsOf,
   checkoutProblems,
   checkoutSchema,
   deliveryCost,
@@ -139,5 +140,16 @@ describe('orders: the delivery', () => {
 
   it('has none for a governorate without a priced area', () => {
     expect(deliveryCost(delivery, 'sfax', 89_500)).toBeNull()
+  })
+})
+
+describe('the e-mails that fit an order', () => {
+  it('offers only the e-mails that still tell the truth about the order', () => {
+    expect(emailsOf('toConfirm')).toEqual(['received', 'team'])
+    expect(emailsOf('beingPrepared')).toEqual(['confirmed'])
+    expect(emailsOf('onItsWay')).toEqual(['shipped'])
+    expect(emailsOf('cancelled')).toEqual(['cancelled'])
+    expect(emailsOf('delivered')).toEqual([])
+    expect(emailsOf('returned')).toEqual([])
   })
 })

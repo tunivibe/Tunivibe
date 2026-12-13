@@ -44,6 +44,20 @@ describe('EmailService', () => {
     });
   });
 
+  it('gives up on Brevo after 10 seconds', async () => {
+    const clock = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(clock.signal);
+    // A Brevo that never answers, until the request is given up
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new Error('given up'))))),
+    );
+    const sending = new EmailService(env('brevo-key')).send(message);
+    expect(timeout).toHaveBeenCalledWith(10_000);
+    clock.abort();
+    await expect(sending).rejects.toThrow('given up');
+  });
+
   it('fails when Brevo refuses the e-mail', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"code":"invalid"}', { status: 400 })));
     await expect(new EmailService(env('brevo-key')).send(message)).rejects.toThrow(/Brevo/);

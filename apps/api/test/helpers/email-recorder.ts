@@ -4,8 +4,11 @@ import type { EmailMessage } from '../../src/email/email.service.js';
 export class EmailRecorder {
   sent: EmailMessage[] = [];
   failNext = false;
+  /** While set, every send waits for it, as a slow Brevo would. */
+  gate: Promise<void> | null = null;
 
   async send(message: EmailMessage): Promise<void> {
+    if (this.gate) await this.gate;
     if (this.failNext) {
       this.failNext = false;
       throw new Error('Brevo is down');

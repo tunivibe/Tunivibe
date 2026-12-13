@@ -225,8 +225,17 @@ describe("The team's orders (e2e)", () => {
     const [slip] = (await t.agent.get(`${url}/slips?numbers=TV-${number}`).expect(200)).body as OrderSlip[];
     expect(slip!.lines).toEqual([{ name: 'Nuit', line: 'Ma phrase', colourNameFr: 'Noir', colourNameEn: 'Black', size: 'm', quantity: 1, priceMillimes: 89_000 }]);
     await move(number, 'return', 'onItsWay').expect(200);
+  });
+
+  it('sends again only an e-mail that still fits the order', async () => {
+    const { id, number } = await makeOrder(t.prisma, await orderableHoodie(t.prisma));
+    await t.agent.post(`${url}/TV-${number}/emails/shipped`).expect(409);
+    await t.prisma.orderEvent.create({ data: { orderId: id, type: 'emailFailed', detail: { email: 'received' } } });
+    await move(number, 'cancel', 'toConfirm').expect(200);
+    // The received e-mail ("on t'appelle pour confirmer") no longer fits a cancelled order
+    expect((await t.agent.post(`${url}/TV-${number}/emails/received`).expect(409)).body.reason).toBe('changed');
     await t.agent.post(`${url}/TV-${number}/emails/cancelled`).expect(200);
-    expect(mail.sent.at(-1)!.text).toContain('Ali');
+    expect(mail.sent).toHaveLength(2);
   });
 
   it('sends an e-mail again, and forgets a failure once it went out', async () => {

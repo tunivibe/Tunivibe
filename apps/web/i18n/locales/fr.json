@@ -273,6 +273,7 @@
         "invalid": "Le code postal a 4 chiffres."
       }
     },
+    "removeUnavailable": "Retire de ton sac les pièces plus disponibles pour passer ta commande.",
     "bagChanged": "Ton sac a changé : vérifie ta commande avant de la passer.",
     "totalChanged": "Le total a changé : vérifie-le avant de passer ta commande.",
     "tooMany": "Trop de commandes depuis cette connexion. Réessaie dans quelques minutes."

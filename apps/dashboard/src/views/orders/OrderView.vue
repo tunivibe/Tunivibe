@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  correctOrderSchema,
+  emailsOf,
   formatPhone,
   formatPrice,
   GOVERNORATES,
@@ -61,7 +63,7 @@ onMounted(async () => {
 const can = (action: OrderAction) => order.value?.actions.includes(action) ?? false
 
 /** Every action answers the order as it is now; a move the order has left reloads it. */
-async function act(run: () => Promise<OrderDetail>, success?: string): Promise<boolean> {
+async function act(run: () => Promise<OrderDetail>, success?: string, { fields = false } = {}): Promise<boolean> {
   if (busy.value) return false
   busy.value = true
   message.value = null
@@ -73,9 +75,12 @@ async function act(run: () => Promise<OrderDetail>, success?: string): Promise<b
     if (error instanceof ApiError && error.status === 409 && (error.body as { reason?: string })?.reason === 'changed') {
       message.value = { kind: 'error', text: 'Cette commande a changé. Recharge-la.' }
       await load()
-    } else if (!(error instanceof ApiError && error.status === 409)) {
+    } else if (error instanceof ApiError && (error.status === 409 || (fields && error.status === 400))) {
+      // A refusal the caller shows on its fields
+      throw error
+    } else {
       message.value = { kind: 'error', text: "Ça n'a pas marché. Vérifie ta connexion et réessaie." }
-    } else throw error
+    }
     return false
   } finally {
     busy.value = false
@@ -151,15 +156,21 @@ function startCorrecting() {
   detailErrors.value = {}
   correcting.value = true
 }
+/** The first problem of each field */
+const fieldErrors = (issues: { path: string; message: string }[]) =>
+  issues.reduce<Record<string, string>>((found, issue) => (found[issue.path] ? found : { ...found, [issue.path]: issue.message }), {})
 async function saveDetails() {
-  detailErrors.value = {}
+  const input = { from: order.value!.status, ...details.value }
+  const checked = correctOrderSchema.safeParse(input)
+  detailErrors.value = checked.success ? {} : fieldErrors(checked.error.issues.map((issue) => ({ path: String(issue.path[0]), message: issue.message })))
+  if (!checked.success) return
   try {
-    const done = await act(() => correctOrder(number.value, { from: order.value!.status, ...details.value }), 'Coordonnées corrigées.')
+    const done = await act(() => correctOrder(number.value, input), 'Coordonnées corrigées.', { fields: true })
     if (done) correcting.value = false
   } catch (error) {
-    if (error instanceof ApiError && (error.body as { reason?: string })?.reason === 'deliveryPrice') {
-      detailErrors.value = { governorate: (error.body as { message: string }).message }
-    }
+    const body = (error as ApiError).body as { reason?: string; message?: string; issues?: { path: string; message: string }[] }
+    if (body?.reason === 'deliveryPrice') detailErrors.value = { governorate: body.message! }
+    else if (body?.issues) detailErrors.value = fieldErrors(body.issues)
   }
 }
 
@@ -175,6 +186,27 @@ const price = (millimes: number) => formatPrice(millimes)
 const when = (moment: string) => `${releaseDay(moment)} · ${releaseHour(moment)}`
 const tel = computed(() => (order.value ? `tel:+216${order.value.customer.phone}` : ''))
 const emailNames: Record<OrderEmail, string> = { received: 'réception', confirmed: 'confirmation', shipped: 'expédition', cancelled: 'annulation', team: 'équipe' }
+const fieldNames: Record<string, string> = {
+  firstName: 'prénom',
+  lastName: 'nom',
+  email: 'e-mail',
+  phone: 'téléphone',
+  address: 'adresse',
+  city: 'ville',
+  governorate: 'gouvernorat',
+  postalCode: 'code postal',
+}
+/** " : téléphone 22 345 678 → 98 765 432, ville Tunis → Ariana", from the history's before and after */
+function correctedText({ before = {}, after = {} }: { before?: Record<string, string | null>; after?: Record<string, string | null> }): string {
+  const shown = (key: string, value: string | null | undefined) => {
+    if (!value) return '—'
+    if (key === 'phone') return formatPhone(value)
+    if (key === 'governorate') return governorateName(value as Governorate, 'fr')
+    return value
+  }
+  const changes = Object.keys(after).map((key) => `${fieldNames[key] ?? key} ${shown(key, before[key])} → ${shown(key, after[key])}`)
+  return changes.length ? ` : ${changes.join(', ')}` : ''
+}
 function eventText(event: OrderDetail['events'][number]): string {
   const detail = event.detail as { email?: OrderEmail; company?: string; trackingNumber?: string }
   switch (event.type) {
@@ -185,7 +217,7 @@ function eventText(event: OrderDetail['events'][number]): string {
     case 'noAnswer':
       return 'Appel sans réponse'
     case 'detailsCorrected':
-      return 'Coordonnées corrigées'
+      return `Coordonnées corrigées${correctedText(event.detail as { before?: Record<string, string | null>; after?: Record<string, string | null> })}`
     case 'cancelled':
       return 'Commande annulée'
     case 'shipped':
@@ -202,8 +234,25 @@ function eventText(event: OrderDetail['events'][number]): string {
       return `E-mail non envoyé : ${emailNames[detail.email ?? 'received']}`
   }
 }
-const failedAt = (event: OrderDetail['events'][number]) =>
-  event.type === 'emailFailed' && order.value?.failedEmails.includes((event.detail as { email: OrderEmail }).email) ? (event.detail as { email: OrderEmail }).email : null
+/** A failed e-mail that can go again: still failed, and still true of the order (emailsOf) */
+const failedAt = (event: OrderDetail['events'][number]) => {
+  const email = (event.detail as { email?: OrderEmail }).email
+  if (event.type !== 'emailFailed' || !email || !order.value) return null
+  return order.value.failedEmails.includes(email) && emailsOf(order.value.status).includes(email) ? email : null
+}
+/** After the customer's address was corrected, the e-mail of the order's status, until it goes again */
+const emailToResend = computed<OrderEmail | null>(() => {
+  if (!order.value) return null
+  const fitting = emailsOf(order.value.status).find((email) => email !== 'team')
+  if (!fitting) return null
+  let corrected = -1
+  let sent = -1
+  order.value.events.forEach((event, index) => {
+    if (event.type === 'detailsCorrected' && 'email' in ((event.detail as { after?: object }).after ?? {})) corrected = index
+    if (event.type === 'emailSent' && (event.detail as { email?: string }).email === fitting) sent = index
+  })
+  return corrected > sent ? fitting : null
+})
 /** "Renvoyer" stands beside the last failure of an e-mail only */
 const lastFailure = (email: OrderEmail) => {
   let last = -1
@@ -315,20 +364,20 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
           <h2 :id="`${id}-customer`" class="card__title">Client</h2>
           <form v-if="correcting" class="order__correct" @submit.prevent="saveDetails">
             <div class="pair">
-              <AppField v-model="details.firstName" label="Prénom" :maxlength="60" />
-              <AppField v-model="details.lastName" label="Nom" :maxlength="60" />
+              <AppField v-model="details.firstName" label="Prénom" :maxlength="60" :error="detailErrors.firstName" />
+              <AppField v-model="details.lastName" label="Nom" :maxlength="60" :error="detailErrors.lastName" />
             </div>
-            <AppField v-model="details.email" label="E-mail" />
-            <AppField v-model="details.phone" label="Téléphone" inputmode="numeric" />
-            <AppField v-model="details.address" label="Adresse" :maxlength="200" />
-            <AppField v-model="details.city" label="Ville" :maxlength="80" />
+            <AppField v-model="details.email" label="E-mail" :error="detailErrors.email" />
+            <AppField v-model="details.phone" label="Téléphone" inputmode="numeric" :error="detailErrors.phone" />
+            <AppField v-model="details.address" label="Adresse" :maxlength="200" :error="detailErrors.address" />
+            <AppField v-model="details.city" label="Ville" :maxlength="80" :error="detailErrors.city" />
             <div class="field">
               <select v-model="details.governorate" class="field__control" aria-label="Gouvernorat" :aria-invalid="detailErrors.governorate ? 'true' : undefined">
                 <option v-for="one in GOVERNORATES" :key="one.key" :value="one.key">{{ one.nameFr }}</option>
               </select>
               <p v-if="detailErrors.governorate" class="field__error">{{ detailErrors.governorate }}</p>
             </div>
-            <AppField v-model="details.postalCode" label="Code postal" inputmode="numeric" :maxlength="4" />
+            <AppField v-model="details.postalCode" label="Code postal" inputmode="numeric" :maxlength="4" :error="detailErrors.postalCode" />
             <p class="note">Le prix ne change pas : pour changer les articles, annule la commande et laisse le client commander à nouveau.</p>
             <div class="order__row">
               <TvButton size="sm" type="submit" :disabled="busy">Enregistrer</TvButton>
@@ -340,6 +389,10 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
               <b>{{ order.customer.firstName }} {{ order.customer.lastName }}</b>
               <span>{{ formatPhone(order.customer.phone) }}</span>
               <span>{{ order.customer.email }}</span>
+            </p>
+            <p v-if="emailToResend" class="note">
+              L'adresse e-mail a changé.
+              <button class="link" type="button" :disabled="busy" @click="resend(emailToResend)">Renvoyer l'e-mail : {{ emailNames[emailToResend] }}</button>
             </p>
             <a class="link order__call" :href="tel">Appeler le client</a>
             <dl class="order__facts">

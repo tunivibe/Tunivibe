@@ -70,9 +70,9 @@ export class CheckoutService {
       throw new ConflictException(error.refusal);
     }
 
-    await this.mailer.send(orderId, 'received');
-    await this.mailer.send(orderId, 'team');
-    return this.placed(orderId);
+    const placed = await this.placed(orderId);
+    this.mailer.later(orderId, ['received', 'team']);
+    return placed;
   }
 
   private async write(tx: Tx, bagId: string, input: CheckoutOrder, delivery: Awaited<ReturnType<SettingsService['storeDelivery']>>, now: Date): Promise<string> {

@@ -114,18 +114,21 @@ function tickAll(on: boolean) {
 }
 const canConfirm = computed(() => selectedItems.value.length > 0 && selectedItems.value.every((item) => item.status === 'toConfirm'))
 const confirming = ref(false)
-const outcome = ref<{ confirmed: number; changed: number; failed: number } | null>(null)
+/** "TV-1001, TV-1002 et TV-1003" */
+const numbers = (list: string[]) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list.at(-1)}` : (list[0] ?? ''))
+/** How many were confirmed, and the numbers of those that weren't */
+const outcome = ref<{ confirmed: number; changed: string[]; failed: string[] } | null>(null)
 async function confirmSelected() {
   if (confirming.value) return
   confirming.value = true
-  const result = { confirmed: 0, changed: 0, failed: 0 }
+  const result = { confirmed: 0, changed: [] as string[], failed: [] as string[] }
   for (const item of selectedItems.value) {
     try {
       await moveOrder(item.number, 'confirm', 'toConfirm')
       result.confirmed += 1
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) result.changed += 1
-      else result.failed += 1
+      if (error instanceof ApiError && error.status === 409) result.changed.push(item.number)
+      else result.failed.push(item.number)
     }
   }
   confirming.value = false
@@ -211,13 +214,13 @@ async function exportList() {
         </select>
       </div>
 
-      <AppMessage v-if="outcome" :kind="outcome.changed || outcome.failed ? 'warning' : 'success'">
+      <AppMessage v-if="outcome" :kind="outcome.changed.length || outcome.failed.length ? 'warning' : 'success'">
         <span v-if="outcome.confirmed">{{ outcome.confirmed > 1 ? `${outcome.confirmed} commandes confirmées.` : '1 commande confirmée.' }}</span>
-        <span v-if="outcome.changed">
-          {{ outcome.changed > 1 ? `${outcome.changed} commandes n'ont pas pu être confirmées : elles ont changé.` : "1 commande n'a pas pu être confirmée : elle a changé." }}
+        <span v-if="outcome.changed.length">
+          {{ outcome.changed.length > 1 ? `${numbers(outcome.changed)} n'ont pas pu être confirmées : elles ont changé.` : `${outcome.changed[0]} n'a pas pu être confirmée : elle a changé.` }}
         </span>
-        <span v-if="outcome.failed">
-          {{ outcome.failed > 1 ? `${outcome.failed} commandes n'ont pas pu être confirmées.` : "1 commande n'a pas pu être confirmée." }} Vérifie ta connexion et réessaie.
+        <span v-if="outcome.failed.length">
+          {{ outcome.failed.length > 1 ? `${numbers(outcome.failed)} n'ont pas pu être confirmées.` : `${outcome.failed[0]} n'a pas pu être confirmée.` }} Vérifie ta connexion et réessaie.
         </span>
       </AppMessage>
 

@@ -124,7 +124,7 @@ describe('OrdersView', () => {
     expect(confirms).toEqual(['/api/admin/orders/TV-1002/confirm', '/api/admin/orders/TV-1001/confirm'])
     expect(JSON.parse(String(fetch.mock.calls.find(([, init]) => init?.method === 'POST')![1]!.body))).toEqual({ from: 'toConfirm' })
     expect(wrapper.text()).toContain('1 commande confirmée.')
-    expect(wrapper.text()).toContain("1 commande n'a pas pu être confirmée : elle a changé.")
+    expect(wrapper.text()).toContain("TV-1001 n'a pas pu être confirmée : elle a changé.")
     expect(lists().length).toBeGreaterThan(1)
   })
 

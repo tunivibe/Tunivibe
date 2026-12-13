@@ -55,6 +55,11 @@ describe('order e-mails', () => {
     expect(english).toContain('Delivery: 8 TND');
   });
 
+  it('puts each total on its own line in the HTML', () => {
+    const { html } = orderEmail('received', order, contact, DASHBOARD);
+    expect(html).toMatch(/Sous-total[^<]*<br>Livraison[^<]*<br>Total/);
+  });
+
   it('says free delivery, and leaves out a contact detail not set', () => {
     const { text } = orderEmail('received', { ...order, deliveryMillimes: 0, totalMillimes: 274_000 }, { email: null, phone: '71234567' }, DASHBOARD);
     expect(text).toContain('Livraison : offerte');

@@ -40,7 +40,8 @@ interface Part {
 function layout(parts: Part[], button: { label: string; link: string } | null, language: Language): string {
   const body = parts
     .map((part) => {
-      const paragraph = part.text ? `<p style="margin:0 0 16px">${escapeHtml(part.text)}</p>` : '';
+      // A line break of the text stays one in the HTML (the totals, one per line)
+      const paragraph = part.text ? `<p style="margin:0 0 16px">${escapeHtml(part.text).replaceAll('\n', '<br>')}</p>` : '';
       const list = part.list?.length
         ? `<ul style="margin:0 0 16px;padding-left:20px">${part.list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
         : '';

@@ -207,6 +207,33 @@ describe('OrderView', () => {
     expect(wrapper.text()).toContain('98 765 432')
   })
 
+  it('says which field to fix in a correction, before sending and when the shop refuses one', async () => {
+    await open()
+    await button('Corriger')!.trigger('click')
+    await field('Téléphone').setValue('123')
+    await button('Enregistrer')!.trigger('click')
+    await flushPromises()
+    expect(sent('PUT /admin/orders/TV-1001/details')).toHaveLength(0)
+    expect(wrapper.get('form.order__correct').text()).toContain('Indique un numéro tunisien à 8 chiffres.')
+    expect(field('Téléphone').attributes('aria-invalid')).toBe('true')
+
+    api['PUT /admin/orders/TV-1001/details'] = () => json(400, { message: 'Invalid input', issues: [{ path: 'city', message: 'Indique la ville.' }] })
+    await field('Téléphone').setValue('98 765 432')
+    await button('Enregistrer')!.trigger('click')
+    await flushPromises()
+    expect(sent('PUT /admin/orders/TV-1001/details')).toHaveLength(1)
+    expect(field('Ville').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.get('form.order__correct').text()).toContain('Indique la ville.')
+    expect(wrapper.text()).not.toContain('Vérifie ta connexion')
+  })
+
+  it('says in the history what a correction changed', async () => {
+    const corrected = { type: 'detailsCorrected' as const, at: '2026-12-13T13:06:00.000Z', by: 'Sadek', detail: { before: { phone: '22345678', city: 'Tunis' }, after: { phone: '98765432', city: 'Ariana' } } }
+    api['GET /admin/orders/TV-1001'] = () => json(200, order({ events: [...order().events, corrected] }))
+    await open()
+    expect(wrapper.get('.order__history').text()).toContain('Coordonnées corrigées : téléphone 22 345 678 → 98 765 432, ville Tunis → Ariana')
+  })
+
   it('sends an e-mail again', async () => {
     api['GET /admin/orders/TV-1001'] = () =>
       json(200, order({ failedEmails: ['received'], events: [...order().events, { type: 'emailFailed', at: '2026-12-13T13:05:01.000Z', by: null, detail: { email: 'received' } }] }))
@@ -218,6 +245,22 @@ describe('OrderView', () => {
     await flushPromises()
     expect(sent('POST /admin/orders/TV-1001/emails/received')).toHaveLength(1)
     expect(button('Renvoyer')).toBeUndefined()
+  })
+
+  it('offers again only an e-mail that fits the order, and after a corrected address', async () => {
+    const failed = { type: 'emailFailed' as const, at: '2026-12-13T13:05:01.000Z', by: null, detail: { email: 'received' } }
+    api['GET /admin/orders/TV-1001'] = () => json(200, order({ status: 'cancelled', failedEmails: ['received'], events: [...order().events, failed] }))
+    await open()
+    expect(button('Renvoyer')).toBeUndefined()
+    wrapper.unmount()
+
+    const corrected = { type: 'detailsCorrected' as const, at: '2026-12-13T13:06:00.000Z', by: 'Sadek', detail: { before: { email: 'ali@exemple.tn' }, after: { email: 'ali@exemple.com' } } }
+    api['GET /admin/orders/TV-1001'] = () => json(200, order({ events: [...order().events, { type: 'emailSent' as const, at: '2026-12-13T13:05:01.000Z', by: null, detail: { email: 'received' } }, corrected] }))
+    api['POST /admin/orders/TV-1001/emails/received'] = () => json(200, { sent: true })
+    await open()
+    await button("Renvoyer l'e-mail : réception")!.trigger('click')
+    await flushPromises()
+    expect(sent('POST /admin/orders/TV-1001/emails/received')).toHaveLength(1)
   })
 
   it('saves the note', async () => {

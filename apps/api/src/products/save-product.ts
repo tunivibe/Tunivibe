@@ -181,7 +181,6 @@ function currentStock(product: WholeProduct): Map<string, { colourId: string; si
   );
 }
 
-/** Refuses numbers that moved since the page was opened, and the removal of numbers the page didn't know about. */
 /** A colour or a size an order in progress has can't be removed: cancelling or a return must find it (features/orders.md). */
 async function refuseRemovingOrdered(tx: Tx, before: WholeProduct, { colours, sizes }: SaveInput): Promise<void> {
   const keptColours = new Set(colours.map((entry) => entry.colourId));
@@ -205,6 +204,7 @@ async function refuseRemovingOrdered(tx: Tx, before: WholeProduct, { colours, si
   });
 }
 
+/** Refuses numbers that moved since the page was opened, and the removal of numbers the page didn't know about. */
 function refuseMovedStock(before: WholeProduct, { colours, sizes, stock }: SaveInput): void {
   const known = currentStock(before);
   const wanted = new Set(colours.flatMap(({ colourId }) => sizes.map((size) => numberKey(colourId, size))));

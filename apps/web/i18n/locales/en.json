@@ -273,6 +273,7 @@
         "invalid": "The postal code has 4 digits."
       }
     },
+    "removeUnavailable": "Remove the pieces no longer available from your bag to place your order.",
     "bagChanged": "Your bag has changed: check your order before placing it.",
     "totalChanged": "The total has changed: check it before placing your order.",
     "tooMany": "Too many orders from this connection. Try again in a few minutes."
