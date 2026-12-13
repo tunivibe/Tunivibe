@@ -1,19 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GOVERNORATES } from '@tunivibe/schemas';
 import { createTestApp, type TestApp } from './helpers/app.js';
-import { resetDatabase } from './helpers/db.js';
 
 describe('The order tables (e2e)', () => {
   let t: TestApp;
 
   beforeEach(async () => {
-    t ??= await createTestApp();
-    await resetDatabase(t.prisma);
+    t = await createTestApp();
   });
 
-  afterAll(async () => {
-    await t?.app.close();
+  afterEach(async () => {
+    await t.app.close();
   });
 
   const order = () =>
