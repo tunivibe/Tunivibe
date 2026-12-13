@@ -299,3 +299,16 @@ Three places where the platform goes further than the design:
 - **The bag lives on the server, reached by a secret kept in the customer's browser** (no accounts before Phase 2); holding locks the size's stock row, so two customers can't hold the last piece.
 - **Gave up:** no hold (the first to order gets the piece), stock taken out and given back by a background job, a cookie for the bag.
 - Details in [features/bag.md](features/bag.md).
+
+## D-031 · The first order: pieces leave the stock when ordered, the team decides
+
+**Date:** 2026-12-13 · **Decided by:** owner (two pieces; the team decides on unanswered calls; details corrected at the call; delivery slips, confirming several orders and export now; the first order as proposed), dev (how it is built) · **Status:** Active
+
+- **An order is placed without an account and paid on delivery;** its pieces leave the stock at once, in one step that locks the bag and its sizes as holding does, so the last piece can't be sold twice. Cancelling or a returned parcel puts them back.
+- **The team calls before preparing:** "Pas de réponse" notes each unanswered call, and the team cancels when it judges right; nothing is cancelled by itself.
+- **At the call the team can correct the customer's details and address, never the price;** to change the pieces, it cancels and the customer orders again.
+- **An order keeps a copy of what was bought** (name, line, colour, size, price, delivery), so editing a hoodie or Réglages never changes it; a hoodie somebody ordered can't be deleted.
+- **E-mails go out right after each step;** a failure is noted on the order with "Renvoyer", and the order never depends on it. The confirmation e-mail after the call concludes the sale (loi 2000-83, art. 28).
+- **Delivery:** each governorate belongs to an area with its price and time in working days; one free delivery amount for all.
+- **Gave up:** building all six remaining Phase 1 features in one go, or one at a time; cancelling unanswered orders by themselves; removing pieces from an order; leaving the slips, several orders and export for later; taking pieces out of stock at confirmation; a background queue for the e-mails; the customer picking their delivery area.
+- Details in [features/orders.md](features/orders.md).

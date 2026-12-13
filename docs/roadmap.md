@@ -45,10 +45,10 @@ Pay on delivery needs no payment provider, so this phase doesn't wait for card p
 | [Shop: Nouveau drop, Homme and Femme, with filters and sorting](features/shop.md) | Customer | Done |
 | [Hoodie page](features/hoodie-page.md) | Customer | Done |
 | [Bag, with pieces held 15 minutes](features/bag.md) | Customer | Done |
-| Checkout without an account, pay on delivery | Customer | Planned |
-| Order emails: confirmation to the customer, new order to the team | Customer, team | Planned |
-| Orders: confirm, cancel, move through the statuses, delivery company and tracking number | Team | Planned |
-| Settings: delivery areas, times and prices, contact details | Team | Planned |
+| [Checkout without an account, pay on delivery](features/orders.md) | Customer | Designed |
+| [Order emails: confirmation to the customer, new order to the team](features/orders.md#the-e-mails) | Customer, team | Designed |
+| [Orders: confirm, cancel, move through the statuses, delivery company and tracking number](features/orders.md#the-team-commandes) | Team | Designed |
+| [Settings: delivery areas, times and prices, contact details](features/orders.md#the-owner-réglages) | Team | Designed |
 | Help pages, Our story, terms of sale, privacy, page not found | Customer | Planned |
 | Going live: the server, HTTPS, backups, releases, the dev site | Team | Planned |
 
