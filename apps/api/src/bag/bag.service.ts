@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { hashBagSecret } from './bag-token.js';
 import { heldPieces, heldUntilAfterHold, isHeld } from './holds.js';
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 const DAY = 86_400_000;
 
 const lineInclude = {
@@ -21,7 +21,7 @@ function refuse(reason: BagRefusal, own?: boolean): never {
 }
 
 /** Locks the sizes' stock rows, always in the same order, so two bags never hold the same last piece. */
-async function lockVariants(tx: Tx, ids: string[]): Promise<void> {
+export async function lockVariants(tx: Tx, ids: string[]): Promise<void> {
   const unique = [...new Set(ids)].sort();
   if (unique.length) await tx.$queryRaw`SELECT id FROM "Variant" WHERE id = ANY(${unique}::uuid[]) ORDER BY id FOR UPDATE`;
 }
@@ -141,6 +141,11 @@ export class BagService {
         data: holds ? { heldUntil: until, firstHeldAt: line.firstHeldAt ?? now } : { heldUntil: null },
       });
     }
+  }
+
+  /** The bag as the panel shows it, for the checkout's refusals (features/orders.md). */
+  viewOf(bagId: string, now: Date): Promise<StoreBag> {
+    return this.view(bagId, now);
   }
 
   /** The bag as the panel shows it: today's prices, and nothing of a hoodie no longer on sale. */

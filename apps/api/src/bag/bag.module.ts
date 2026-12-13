@@ -8,5 +8,6 @@ import { BagService } from './bag.service.js';
   imports: [PhotosModule],
   controllers: [BagController],
   providers: [BagService],
+  exports: [BagService],
 })
 export class BagModule {}

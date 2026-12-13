@@ -6,6 +6,8 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  /** Where an answer goes, when not to the sender (the shop's contact e-mail) */
+  replyTo?: string;
 }
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
@@ -41,6 +43,7 @@ export class EmailService {
         subject: message.subject,
         htmlContent: message.html,
         textContent: message.text,
+        ...(message.replyTo ? { replyTo: { email: message.replyTo } } : {}),
       }),
     });
     if (!response.ok) {
