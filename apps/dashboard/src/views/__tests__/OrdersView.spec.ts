@@ -160,7 +160,7 @@ describe('OrdersView', () => {
     expect(Object.fromEntries(asked.searchParams)).toEqual({ status: 'delivered', period: '30d' })
     // Reading it as text would drop the mark again: the file's first bytes are the UTF-8 mark
     const bytes = new Uint8Array(await files[0]!.arrayBuffer())
-    expect(bytes.slice(0, 3)).toEqual([0xef, 0xbb, 0xbf])
+    expect([bytes[0], bytes[1], bytes[2]]).toEqual([0xef, 0xbb, 0xbf])
     expect(new TextDecoder().decode(bytes.slice(3))).toBe('Commande;Date\r\n')
     expect(clicked).toHaveBeenCalled()
   })
