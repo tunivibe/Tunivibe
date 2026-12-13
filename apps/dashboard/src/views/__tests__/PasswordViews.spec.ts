@@ -32,8 +32,13 @@ describe('NewPasswordView', () => {
   })
 
   it('sends the link and the new password, then opens Commandes', async () => {
+    // Signed in by the new password, the dashboard opens Commandes, which asks for its orders
     const fetch = vi.fn<Fetch>(async (url) =>
-      url.endsWith('/auth/password') ? json(200, { id: 'm1', name: 'Sadek', email: 'sadek@example.tn' }) : json(401),
+      url.endsWith('/auth/password')
+        ? json(200, { id: 'm1', name: 'Sadek', email: 'sadek@example.tn' })
+        : url.includes('/admin/orders')
+          ? json(200, { items: [], total: 0, page: 1, pages: 1, counts: { all: 0, toConfirm: 0, beingPrepared: 0, onItsWay: 0, delivered: 0, returned: 0, cancelled: 0 } })
+          : json(401),
     )
     vi.stubGlobal('fetch', fetch)
     const { wrapper, router } = await mountAt('/nouveau-mot-de-passe?jeton=abc', signedOutPinia())

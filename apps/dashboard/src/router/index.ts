@@ -22,6 +22,7 @@ export function safeNext(value: unknown): string {
 
 /** The sections that have their page; the others are still empty. */
 const views: Partial<Record<SectionName, () => Promise<Component>>> = {
+  commandes: () => import('@/views/orders/OrdersView.vue'),
   hoodies: () => import('@/views/hoodies/HoodiesView.vue'),
   drops: () => import('@/views/drops/DropsView.vue'),
   reglages: () => import('@/views/settings/SettingsView.vue'),
