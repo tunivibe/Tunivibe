@@ -147,7 +147,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', follow))
   display: block;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  background: var(--tv-photo-ground, #d6cfc2);
+  background: var(--tv-photo);
 }
 
 .checkout-summary__photo img {

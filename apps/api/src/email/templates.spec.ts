@@ -6,9 +6,9 @@ const link = 'http://localhost:5173/nouveau-mot-de-passe?jeton=abc';
 describe('e-mail templates', () => {
   it('uses the brand colours', () => {
     const { html } = welcomeEmail('Sadek', link);
-    expect(html).toContain('background:#EDE6DA;color:#342B29');
-    expect(html).toContain('background:#722F37;color:#EDE6DA');
-    expect(html).toContain('color:#5F514C');
+    expect(html).toContain('background:#F1E9DD;color:#332824');
+    expect(html).toContain('background:#9B1B30;color:#F1E9DD');
+    expect(html).toContain('color:#6B5A52');
   });
 
   it('welcomes a new team member', () => {

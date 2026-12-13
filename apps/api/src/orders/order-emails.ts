@@ -49,9 +49,9 @@ function layout(parts: Part[], button: { label: string; link: string } | null, l
     })
     .join('');
   const action = button
-    ? `<p style="margin:24px 0"><a href="${escapeHtml(button.link)}" style="display:inline-block;padding:14px 24px;background:#722F37;color:#EDE6DA;font-weight:bold;text-decoration:none;border-radius:2px">${escapeHtml(button.label)}</a></p>`
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(button.link)}" style="display:inline-block;padding:14px 24px;background:#9B1B30;color:#F1E9DD;font-weight:bold;text-decoration:none;border-radius:2px">${escapeHtml(button.label)}</a></p>`
     : '';
-  return `<!doctype html><html lang="${language}"><body style="margin:0;padding:32px 16px;background:#EDE6DA;color:#342B29;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
+  return `<!doctype html><html lang="${language}"><body style="margin:0;padding:32px 16px;background:#F1E9DD;color:#332824;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
 <div style="max-width:520px;margin:0 auto">
 <p style="margin:0 0 24px;font-size:28px;font-weight:bold;letter-spacing:1px">TUNIVIBE</p>
 ${body}${action}

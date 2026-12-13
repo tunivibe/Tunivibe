@@ -200,7 +200,7 @@ const contact = computed(() =>
   display: block;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  background: #d6cfc2;
+  background: var(--tv-photo);
 }
 
 .order-received__photo img {

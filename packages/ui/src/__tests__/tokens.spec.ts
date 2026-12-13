@@ -24,24 +24,38 @@ function contrast(one: string, other: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
+/** The hue, from 0 to 360 degrees. */
+function hue(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255) as [number, number, number]
+  const max = Math.max(r, g, b)
+  const range = max - Math.min(r, g, b)
+  if (!range) return 0
+  const turns = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4
+  return turns * 60
+}
+const hueApart = (one: string, other: string) => {
+  const apart = Math.abs(hue(one) - hue(other))
+  return Math.min(apart, 360 - apart)
+}
+
 describe('tokens.css', () => {
   it.each([
-    ['--tv-page', '#EDE6DA'],
-    ['--tv-text', '#342B29'],
-    ['--tv-text-muted', '#5F514C'],
-    ['--tv-border', '#5F514C'],
-    ['--tv-divider', '#AFA598'],
-    ['--tv-photo', '#DCD3C3'],
-    ['--tv-action', '#722F37'],
-    ['--tv-on-action', '#EDE6DA'],
-    ['--tv-accent', '#722F37'],
-    ['--tv-error', '#B93A32'],
-    ['--tv-warning', '#955816'],
-    ['--tv-success', '#4E6A41'],
-    ['--tv-info', '#426387'],
-    ['--tv-focus', '#342B29'],
-    ['--tv-night', '#1E1614'],
-    ['--tv-black', '#0D0A09'],
+    ['--tv-page', '#F1E9DD'],
+    ['--tv-text', '#332824'],
+    ['--tv-text-muted', '#6B5A52'],
+    ['--tv-border', '#8A796D'],
+    ['--tv-divider', '#B9AA98'],
+    ['--tv-photo', '#DCD0BE'],
+    ['--tv-action', '#9B1B30'],
+    ['--tv-on-action', '#F1E9DD'],
+    ['--tv-accent', '#9B1B30'],
+    ['--tv-error', '#B4441F'],
+    ['--tv-warning', '#8F5A1C'],
+    ['--tv-success', '#526747'],
+    ['--tv-info', '#496984'],
+    ['--tv-focus', '#332824'],
+    ['--tv-night', '#211513'],
+    ['--tv-black', '#0E0909'],
   ])('sets %s to %s', (name, value) => {
     expect(tokens).toMatch(new RegExp(`${name}:\\s*${value};`, 'i'))
   })
@@ -58,6 +72,10 @@ describe('tokens.css', () => {
     ['--tv-info', '--tv-page'],
   ])('keeps %s on %s readable, even in small text', (front, back) => {
     expect(contrast(valueOf(front), valueOf(back))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("keeps an error's red apart from the brand's crimson, so an error never reads as a button", () => {
+    expect(hueApart(valueOf('--tv-error'), valueOf('--tv-action'))).toBeGreaterThanOrEqual(20)
   })
 
   it('turns motion off when the visitor asks for less motion', () => {

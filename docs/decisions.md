@@ -1,6 +1,6 @@
 # Decisions
 
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-13
 
 Choices that are hard to undo, with the reason behind each. Add a new entry at the bottom with the next number. If a decision changes, don't delete it: mark it `Replaced by D-0xx` and add the new one.
 
@@ -225,7 +225,7 @@ The dashboard's sign-in uses tokens rather than sessions looked up on each reque
 
 ## D-024 · The palette is burgundy and bone
 
-**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Active
+**Date:** 2026-12-06 · **Decided by:** owner · **Status:** Replaced by [D-032](#d-032--the-palette-is-mediterranean-crimson-on-bone)
 
 - **Burgundy `#722F37` is the brand colour**, in place of the design's two reds. The background stays bone (`#EDE6DA`), the text is a warm dark brown (`#342B29`) instead of black, and errors, warnings, successes and information each have their own colour. The full list is in [brand.md](brand.md#colours).
 - **Why:** the owner didn't like the design's red. Burgundy goes better with the bone and is easier to read on it, and errors no longer look like buttons.
@@ -312,3 +312,13 @@ Three places where the platform goes further than the design:
 - **Delivery:** each governorate belongs to an area with its price and time in working days; one free delivery amount for all.
 - **Gave up:** building all six remaining Phase 1 features in one go, or one at a time; cancelling unanswered orders by themselves; removing pieces from an order; leaving the slips, several orders and export for later; taking pieces out of stock at confirmation; a background queue for the e-mails; the customer picking their delivery area.
 - Details in [features/orders.md](features/orders.md).
+
+## D-032 · The palette is Mediterranean crimson on bone
+
+**Date:** 2026-12-13 · **Decided by:** owner (the palette), dev (the error and warning values, approved by the owner) · **Status:** Active
+
+- **Crimson `#9B1B30` replaces burgundy as the brand colour**, on a lighter, warmer bone (`#F1E9DD`) with dark brown text (`#332824`). Secondary text (`#6B5A52`) and field borders (`#8A796D`) now have their own browns. The full list is in [brand.md](brand.md#colours).
+- **Why:** the owner wanted a livelier brand colour: crimson reads as streetwear more than burgundy did, and the drop band and buttons stand out more.
+- **Two values moved from the owner's first version:** the warning became `#8F5A1C` (the first was too pale for small text on the new bone, 4.3 against the 4.5 needed), and the error became a brick red `#B4441F`, about 25 degrees of hue from the crimson, so an error still never reads as a button (D-024's reason). The tests of `@tunivibe/ui` check both.
+- **What it means:** the favicons and the e-mails, which can't read the shared colours, write the new ones themselves. The design on claude.ai still shows the old colours. The dark version (Phase 4) still needs its own values: crimson on the near-black is only 2.2 against 4.5.
+- **Gave up:** keeping burgundy (D-024); the first error red `#B83A3A`, too close to the crimson.

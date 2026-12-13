@@ -67,6 +67,6 @@ describe('the store in French and English', () => {
     const icon = await $fetch<string>('/favicon.svg', { responseType: 'text' })
     expect(icon).toContain('<path')
     expect(icon).not.toContain('<text')
-    expect(icon).toMatch(/<rect[^>]*fill="#722F37"/)
+    expect(icon).toMatch(/<rect[^>]*fill="#9B1B30"/)
   })
 })

@@ -55,6 +55,12 @@ describe('order e-mails', () => {
     expect(english).toContain('Delivery: 8 TND');
   });
 
+  it('uses the brand colours', () => {
+    const { html } = orderEmail('received', order, contact, DASHBOARD);
+    expect(html).toContain('background:#F1E9DD;color:#332824');
+    expect(orderEmail('team', order, contact, DASHBOARD).html).toContain('background:#9B1B30;color:#F1E9DD');
+  });
+
   it('puts each total on its own line in the HTML', () => {
     const { html } = orderEmail('received', order, contact, DASHBOARD);
     expect(html).toMatch(/Sous-total[^<]*<br>Livraison[^<]*<br>Total/);

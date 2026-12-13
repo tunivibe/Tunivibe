@@ -1,7 +1,7 @@
 # Brand
 
 > **Status:** Draft. The look and the voice come from [the design](#the-design). Parts marked *proposed* are still to confirm, and parts marked *to decide* are open.
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-13
 
 How TUNIVIBE looks and speaks. We use it to design the web store and the dashboard, and to write product descriptions, emails and social posts.
 
@@ -32,7 +32,7 @@ The build follows the design, except in nine places that were decided differentl
 | Photos of a hoodie | One set for all its colours | One set per colour ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)) |
 | Who a hoodie is for | Men or women | Men, women or both ([D-025](decisions.md#d-025--hoodies-photos-per-colour-men-women-or-both-and-typed-stock)) |
 | A hoodie's drop | Chosen on the hoodie's page | Chosen on the drop's page, which the design didn't have ([D-026](decisions.md#d-026--drops-come-out-by-themselves-at-a-chosen-time)) |
-| Colours | Two reds, black and bone | Burgundy, bone and dark brown, with four status colours ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)) |
+| Colours | Two reds, black and bone | Crimson, bone and dark brown, with four status colours ([D-032](decisions.md#d-032--the-palette-is-mediterranean-crimson-on-bone)) |
 
 Values in the design that are samples, not decisions: every `[PLACEHOLDER]`, the numbers, "Drop 001", the colours Black, White and Grey, the sizes S to XL, and the photos (stand-ins from Unsplash).
 
@@ -51,33 +51,36 @@ Three to five words that describe TUNIVIBE. *(to decide)*
 
 - The word **TUNIVIBE** as live text in the Google font **Sedgwick Ave Display**, on one line. There is no image file.
 - Typed in capitals in the page, never made capital by styling. In this font the capital I has a dot, so the logo reads "TUNiViBE": that is intended.
-- **One colour only:** dark brown on bone, bone on dark brown, or bone on burgundy. No outline, shadow, gradient, rotation or stretching.
+- **One colour only:** dark brown on bone, bone on dark brown, or bone on crimson. No outline, shadow, gradient, rotation or stretching.
 - **Space and size:** free space around it at least the height of the "T"; never smaller than about 17px high. In the header: 32px on a computer, 28px on a phone, centred.
-- **Browser tab icon:** the logo's "T" in bone on burgundy.
+- **Browser tab icon:** the logo's "T" in bone on crimson.
 
 ### Colours
 
-*Decided by the owner ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). The design's reds and black are no longer used.*
+*Mediterranean crimson on bone, decided by the owner ([D-032](decisions.md#d-032--the-palette-is-mediterranean-crimson-on-bone), which replaced burgundy). The design's reds and black are no longer used.*
 
 | Name | Hex | Used for | Variable |
 |------|-----|----------|----------|
-| Burgundy | `#722F37` | The brand colour: buttons, tags, the sign-in panel, the large section of the home page, the line under links, the current tab on a phone | `--tv-action`, `--tv-accent` |
-| Bone | `#EDE6DA` | Page background; text on burgundy and on dark brown. Used instead of pure white everywhere | `--tv-page`, `--tv-on-action` |
-| Dark brown | `#342B29` | Text, the logo, selected items, a button when you point at it, the focus outline | `--tv-text`, `--tv-focus` |
-| Soft brown | `#5F514C` | Secondary text, borders of fields | `--tv-text-muted`, `--tv-border` |
-| Sand | `#DCD3C3` | Behind product photos | `--tv-photo` |
-| Line | `#AFA598` | Dividing lines | `--tv-divider` |
-| Error | `#B93A32` | What failed, what can't be done, and "sold out" | `--tv-error` |
-| Warning | `#955816` | What needs attention soon, such as low stock | `--tv-warning` |
-| Success | `#4E6A41` | What worked, what is available | `--tv-success` |
-| Info | `#426387` | Neutral news | `--tv-info` |
+| Crimson | `#9B1B30` | The brand colour: buttons, tags, the sign-in panel, the large section of the home page, the line under links, the current tab on a phone | `--tv-action`, `--tv-accent` |
+| Bone | `#F1E9DD` | Page background; text on crimson and on dark brown. Used instead of pure white everywhere | `--tv-page`, `--tv-on-action` |
+| Dark brown | `#332824` | Text, the logo, selected items, a button when you point at it, the focus outline | `--tv-text`, `--tv-focus` |
+| Soft brown | `#6B5A52` | Secondary text | `--tv-text-muted` |
+| Taupe | `#8A796D` | Borders of fields | `--tv-border` |
+| Sand | `#DCD0BE` | Behind product photos | `--tv-photo` |
+| Line | `#B9AA98` | Dividing lines | `--tv-divider` |
+| Error | `#B4441F` | What failed, what can't be done, and "sold out". A brick red, kept apart from the crimson | `--tv-error` |
+| Warning | `#8F5A1C` | What needs attention soon, such as low stock | `--tv-warning` |
+| Success | `#526747` | What worked, what is available | `--tv-success` |
+| Info | `#496984` | Neutral news | `--tv-info` |
+| Night, black | `#211513`, `#0E0909` | The deepest browns, behind photos and the film (home page) | `--tv-night`, `--tv-black` |
 
-- **Readable:** every text colour above reaches a contrast of at least 4.5 on bone, even in small text. The tests of `@tunivibe/ui` check it.
+- **Readable:** every text colour above reaches a contrast of at least 4.5 on bone, even in small text, and an error's hue stays at least 20 degrees from the crimson's. The tests of `@tunivibe/ui` check both.
+- **The favicons and the e-mails** can't read the variables, so they write crimson, bone and dark brown themselves: change them with the palette.
 - **Status colours** are only for statuses, never for decoration, and always come with a word: some people can't tell them apart.
 - **Status messages** are dark brown text with a dot and a border in the status colour; a field in error has an error border.
 - Colour swatches of a hoodie show its real colour.
-- **Where the design shows other colours** (its light version): its red and deep red become burgundy, or error for errors; its black becomes dark brown, including the tape label and the story section. What sits on a photo or on burgundy keeps bone text: the home page hero, the captions on photos, the burgundy section, the film.
-- **Dark version** (Phase 4, [D-017](decisions.md#d-017--the-light-version-is-the-default-look)): its colours are still to choose. Burgundy is too dark on black; `#A04A53` is a starting point. *(to decide)*
+- **Where the design shows other colours** (its light version): its red and deep red become crimson, or error for errors; its black becomes dark brown, including the tape label and the story section. What sits on a photo or on crimson keeps bone text: the home page hero, the captions on photos, the crimson section, the film.
+- **Dark version** (Phase 4, [D-017](decisions.md#d-017--the-light-version-is-the-default-look)): its colours are still to choose. Crimson is too dark on black (2.2 against 4.5 on the near-black): it needs a lighter crimson. *(to decide)*
 
 ### Fonts
 
@@ -99,7 +102,7 @@ One set, "Sharp": a 24px grid, 1.5px lines, square ends and corners, so the logo
 ### Signature details
 
 - **Tape label:** a hoodie's line sits on a small dark brown label with bone Sedgwick Ave text, tilted 1.5 degrees, on its card and its page. A hoodie without a line has no label; in the dashboard it reads "No line".
-- **The burgundy section** of the home page: "Some hoodies carry a line.", with one line shown large.
+- **The crimson section** of the home page: "Some hoodies carry a line.", with one line shown large.
 - **The footer** ends with the logo set across the full width of the page.
 
 ### Photography

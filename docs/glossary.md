@@ -38,7 +38,7 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 | **Colour** | A colour in the list shared by all hoodies, with its French and English names. Each colour of a hoodie has its own photos. | `Colour`, `ProductColour` | Decided |
 | **SKU** | The unique code of a variant. Not used for now. | | Proposed |
 | **Stock** | How many pieces of a variant are left to sell; a piece already ordered no longer counts, even if it is still on the shelf. At 0 the size is sold out; a product is sold out when all its variants are at 0. | `Variant.stock` | Design |
-| **Low stock** | A size with few pieces left, shown in the warning colour in the dashboard ([D-024](decisions.md#d-024--the-palette-is-burgundy-and-bone)). 3 pieces or fewer. | | Design |
+| **Low stock** | A size with few pieces left, shown in the warning colour in the dashboard ([D-032](decisions.md#d-032--the-palette-is-mediterranean-crimson-on-bone)). 3 pieces or fewer. | | Design |
 
 ## Orders and payment
 

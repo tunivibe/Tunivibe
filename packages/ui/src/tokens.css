@@ -2,27 +2,29 @@
  * The TUNIVIBE look, light version (D-017, D-021).
  * Variables are named by role, so the dark version only redefines their values.
  * Sizes and fonts come from the design (docs/features/groundwork.md); the colours are
- * the owner's palette, burgundy and bone (D-024, docs/brand.md).
+ * the owner's palette, Mediterranean crimson on bone (D-032, docs/brand.md).
  */
 :root {
-  /* Colours */
-  --tv-page: #EDE6DA;
-  --tv-text: #342B29;
-  --tv-text-muted: #5F514C;
-  --tv-border: #5F514C;
-  --tv-divider: #AFA598;
-  --tv-photo: #DCD3C3;
-  --tv-action: #722F37;
-  --tv-on-action: #EDE6DA;
-  --tv-accent: #722F37;
-  --tv-error: #B93A32;
-  --tv-warning: #955816;
-  --tv-success: #4E6A41;
-  --tv-info: #426387;
-  --tv-focus: #342B29;
+  /* Colours: Mediterranean crimson on bone */
+  --tv-page: #F1E9DD;
+  --tv-text: #332824;
+  --tv-text-muted: #6B5A52;
+  --tv-border: #8A796D;
+  --tv-divider: #B9AA98;
+  --tv-photo: #DCD0BE;
+  /* The brand's crimson */
+  --tv-action: #9B1B30;
+  --tv-on-action: #F1E9DD;
+  --tv-accent: #9B1B30;
+  /* What a message means; the error a brick red, apart from the crimson */
+  --tv-error: #B4441F;
+  --tv-warning: #8F5A1C;
+  --tv-success: #526747;
+  --tv-info: #496984;
+  --tv-focus: #332824;
   /* The deepest browns, behind photos and the film (home page) */
-  --tv-night: #1E1614;
-  --tv-black: #0D0A09;
+  --tv-night: #211513;
+  --tv-black: #0E0909;
 
   /* Fonts */
   --tv-font-display: 'Sedgwick Ave Display', cursive;
