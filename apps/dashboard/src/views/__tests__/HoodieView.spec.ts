@@ -23,8 +23,8 @@ const detail = (overrides: Partial<ProductDetail> = {}): ProductDetail => ({
   id: ID, name: 'Nuit', slug: 'nuit', priceMillimes: 89500, audience: 'men', status: 'live', line: 'Ma phrase', lineSource: 'La rue',
   summary: 'Court.', description: '', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z', drop: null,
   colours: [
-    { colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } },
-    { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 } },
+    { colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 8 }, toSend: {} },
+    { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} },
   ],
   ...overrides,
 })
@@ -108,6 +108,15 @@ describe('HoodieView', () => {
       expect(option('Brouillon').element.checked).toBe(true)
       expect(wrapper.get('[role="switch"]').attributes('aria-checked')).toBe('false')
       expect(wrapper.text()).not.toContain('Supprimer ce hoodie')
+    })
+
+    it('shows the pieces to send beside the stock', async () => {
+      api[`GET /admin/products/${ID}`] = () =>
+        json(200, detail({ colours: [{ colour: refOf(noir), photos: [photo(1)], stock: { s: 7, m: 8 }, toSend: { m: 3 } }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} }] }))
+      await open()
+      expect(blockOf('Noir').text()).toContain('+ 3 à envoyer')
+      expect(blockOf('Noir').findAll('.pieces__to-send')).toHaveLength(1)
+      expect(blockOf('Blanc').text()).not.toContain('à envoyer')
     })
 
     it('shows an existing hoodie', async () => {
@@ -243,7 +252,7 @@ describe('HoodieView', () => {
     })
 
     it('names the colour without a photo, and the number that cannot be read', async () => {
-      api[`GET /admin/products/${ID}`] = () => json(200, detail({ colours: [{ colour: refOf(noir), photos: [], stock: { s: 1, m: 1 } }] }))
+      api[`GET /admin/products/${ID}`] = () => json(200, detail({ colours: [{ colour: refOf(noir), photos: [], stock: { s: 1, m: 1 }, toSend: {} }] }))
       await open()
       await stock('Noir', 'S').setValue('')
       await save()
@@ -280,6 +289,15 @@ describe('HoodieView', () => {
       await button('Recharger').trigger('click')
       await vi.waitFor(() => expect(field('Nom').element.value).toBe('Son nom'))
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    })
+
+    it('names the colour and size orders still need', async () => {
+      await open()
+      await field('Nom').setValue('Autre nom')
+      api[`PUT /admin/products/${ID}`] = () => json(409, { reason: 'ordersInProgress', colourIds: [blanc.id], sizes: ['m'] })
+      await save()
+      expect(wrapper.text()).toContain('Des commandes en cours ont Blanc · taille M : tu pourras les retirer quand elles seront terminées.')
+      expect(field('Nom').element.value).toBe('Autre nom')
     })
 
     it('marks a photo and a colour that no longer exist', async () => {
@@ -326,7 +344,7 @@ describe('HoodieView', () => {
       await open()
       await field('Nom').setValue('Autre nom')
       api[`PUT /admin/products/${ID}`] = lose((body) => {
-        const sold = [{ colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 6, m: 8 } }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 } }]
+        const sold = [{ colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 6, m: 8 }, toSend: {} }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} }]
         api[`GET /admin/products/${ID}`] = () => json(200, detail({ name: body.name, version: 5, recentSaveIds: [body.saveId], colours: sold }))
       })
       await save()
@@ -377,7 +395,7 @@ describe('HoodieView', () => {
       await open()
       await stock('Noir', 'M').setValue('20')
       api[`PUT /admin/products/${ID}`] = lose((body) => {
-        const sold = [{ colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 15 } }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 } }]
+        const sold = [{ colour: refOf(noir), photos: [photo(1), photo(2)], stock: { s: 7, m: 15 }, toSend: {} }, { colour: refOf(blanc), photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} }]
         api[`GET /admin/products/${ID}`] = () => json(200, detail({ version: 4, recentSaveIds: [body.saveId], colours: sold }))
       })
       await save()
@@ -554,6 +572,16 @@ describe('HoodieView', () => {
       await save()
       expect(puts()[0]!.body.colours).toHaveLength(1)
       expect(puts()[0]!.body.stock).toHaveLength(2)
+    })
+
+    it('says why a hoodie somebody ordered can\'t be deleted', async () => {
+      api[`DELETE /admin/products/${ID}`] = () => json(409, { reason: 'ordered' })
+      await open()
+      await button('Supprimer ce hoodie').trigger('click')
+      await button('Supprimer', question()).trigger('click')
+      await flushPromises()
+      expect(wrapper.text()).toContain('Ce hoodie a été commandé : tu peux le passer en Brouillon, pas le supprimer.')
+      expect(router.currentRoute.value.path).toBe(`/hoodies/${ID}`)
     })
 
     it('before deleting the hoodie', async () => {

@@ -8,6 +8,8 @@ import PhotoStrip from './PhotoStrip.vue'
 
 /** One colour of the hoodie: its photos, and how many pieces are left in each size. */
 const props = defineProps<{
+  /** Pieces ordered but not sent yet, per size (features/orders.md) */
+  toSend?: Partial<Record<Size, number>>
   entry: FormColour
   sizes: Size[]
   position: number
@@ -89,6 +91,7 @@ const photosError = () => props.errors[photosKey(props.entry.colour.id)]
           @input="emit('stock', size, ($event.target as HTMLInputElement).value)"
         />
         <span class="pieces__state">{{ stateOf(size) === 'low' ? 'Stock faible' : stateOf(size) === 'out' ? 'Épuisé' : '' }}</span>
+        <span v-if="toSend?.[size]" class="pieces__to-send">+ {{ toSend[size] }} à envoyer</span>
       </div>
     </div>
     <template v-for="size in sizes" :key="size">
@@ -235,5 +238,9 @@ const photosError = () => props.errors[photosKey(props.entry.colour.id)]
     white-space: normal;
     text-align: center;
   }
+}
+.pieces__to-send {
+  font-size: var(--tv-size-small);
+  color: var(--tv-text-muted);
 }
 </style>

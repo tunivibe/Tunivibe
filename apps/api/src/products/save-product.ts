@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CreateProductInput, ProductDetail, SaveConflict, Size, StockChange, UpdateProductInput } from '@tunivibe/schemas';
+import { IN_PROGRESS, type CreateProductInput, type ProductDetail, type SaveConflict, type Size, type StockChange, type UpdateProductInput } from '@tunivibe/schemas';
 import { remembered, runSave, type Tx } from '../common/saving.js';
 import { searchable, slugify } from '../common/text.js';
 import { noteHoodieAfter, noteReleaseBefore } from '../drops/release.js';
@@ -38,7 +38,7 @@ export class SaveProduct {
   private async run(save: (tx: Tx) => Promise<{ product: WholeProduct; removedPhotos: string[] }>): Promise<ProductDetail> {
     const { product, removedPhotos } = await runSave(this.prisma, save);
     await this.photos.removeFiles(removedPhotos);
-    return this.products.toDetail(product);
+    return this.products.detailOf(product);
   }
 
   private async createIn(tx: Tx, id: string, input: SaveInput) {
@@ -79,6 +79,7 @@ export class SaveProduct {
 
   private async write(tx: Tx, before: WholeProduct, input: SaveInput, version: number) {
     refuseMovedStock(before, input);
+    await refuseRemovingOrdered(tx, before, input);
 
     const { id, dropId } = before;
     const now = new Date();
@@ -181,6 +182,29 @@ function currentStock(product: WholeProduct): Map<string, { colourId: string; si
 }
 
 /** Refuses numbers that moved since the page was opened, and the removal of numbers the page didn't know about. */
+/** A colour or a size an order in progress has can't be removed: cancelling or a return must find it (features/orders.md). */
+async function refuseRemovingOrdered(tx: Tx, before: WholeProduct, { colours, sizes }: SaveInput): Promise<void> {
+  const keptColours = new Set(colours.map((entry) => entry.colourId));
+  const removed = before.colours.flatMap((entry) =>
+    entry.variants
+      .filter((variant) => !keptColours.has(entry.colourId) || !sizes.includes(variant.size))
+      .map((variant) => ({ id: variant.id, colourId: entry.colourId, size: variant.size, wholeColour: !keptColours.has(entry.colourId) })),
+  );
+  if (!removed.length) return;
+  const ordered = new Set(
+    (await tx.orderLine.findMany({ where: { variantId: { in: removed.map((variant) => variant.id) }, order: { status: { in: IN_PROGRESS } } }, select: { variantId: true } })).map(
+      (line) => line.variantId,
+    ),
+  );
+  const blocking = removed.filter((variant) => ordered.has(variant.id));
+  if (!blocking.length) return;
+  throw conflict({
+    reason: 'ordersInProgress',
+    colourIds: [...new Set(blocking.filter((variant) => variant.wholeColour).map((variant) => variant.colourId))],
+    sizes: [...new Set(blocking.filter((variant) => !variant.wholeColour).map((variant) => variant.size))],
+  });
+}
+
 function refuseMovedStock(before: WholeProduct, { colours, sizes, stock }: SaveInput): void {
   const known = currentStock(before);
   const wanted = new Set(colours.flatMap(({ colourId }) => sizes.map((size) => numberKey(colourId, size))));

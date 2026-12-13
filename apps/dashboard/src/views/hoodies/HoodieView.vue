@@ -67,7 +67,16 @@ const saved = useSavedForm({
 })
 const { form, base, isNew, errors, serverErrors, question, askToDelete } = saved
 
-function explain(conflict: SaveConflict): 'stock' | 'missing' | null {
+// The colours and sizes that orders in progress still need (features/orders.md)
+const stillOrdered = ref('')
+
+function explain(conflict: SaveConflict): 'stock' | 'missing' | 'ordersInProgress' | 'ordered' | null {
+  if (conflict.reason === 'ordered') return 'ordered'
+  if (conflict.reason === 'ordersInProgress') {
+    const colours = conflict.colourIds.map((id) => form.value.colours.find((entry) => entry.colour.id === id)?.colour.nameFr ?? '')
+    stillOrdered.value = [...colours, ...conflict.sizes.map((size) => `taille ${sizeLabel(size)}`)].filter(Boolean).join(' · ')
+    return 'ordersInProgress'
+  }
   if (conflict.reason === 'stock') {
     const { base: next, messages } = applyStockConflict(form.value, base.value, conflict.current)
     base.value = next
@@ -89,12 +98,14 @@ const { uploads, sending, send: sendPhotos, dismiss, forget, forgetRefused } = u
 })
 
 const words = { gone: "Ce hoodie n'existe plus.", seeAll: 'Voir les hoodies', failed: "Ce hoodie n'a pas pu être chargé." }
-const notices = {
+const notices = computed(() => ({
+  ordered: 'Ce hoodie a été commandé : tu peux le passer en Brouillon, pas le supprimer.',
+  ordersInProgress: `Des commandes en cours ont ${stillOrdered.value} : tu pourras les retirer quand elles seront terminées.`,
   stock: "Rien n'est enregistré : le stock a changé pendant ce temps.",
   missing: "Rien n'est enregistré : une photo ou une couleur n'existe plus.",
   changed: "Quelqu'un a modifié ce hoodie pendant ce temps. Recharge la page pour voir sa version ; tes changements non enregistrés seront perdus.",
   notDeleted: "Le hoodie n'a pas pu être supprimé. Vérifie ta connexion et réessaie.",
-}
+}))
 
 // ——— What the page shows
 
@@ -227,6 +238,7 @@ function typeStock(colourId: string, size: Size, typed: string) {
             :sizes="form.sizes"
             :position="position"
             :count="form.colours.length"
+            :to-send="base?.colours.find((one) => one.colour.id === entry.colour.id)?.toSend"
             :uploads="uploads.filter((upload) => upload.colourId === entry.colour.id)"
             :missing-photos="missingPhotos"
             :errors="errors"

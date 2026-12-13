@@ -6,7 +6,7 @@ import { signedInPinia } from '@/test-utils/session'
 
 const drop = (overrides: Partial<DropListItem> = {}): DropListItem => ({
   id: 'd2', name: 'Drop 002', introFr: 'La nuit.', releaseAt: '2026-12-18T17:00:00.000Z', outAt: null, announced: false,
-  status: 'planned', hoodies: 4, drafts: 0, ...overrides,
+  status: 'planned', hoodies: 4, drafts: 0, piecesSold: 0, piecesLeft: 40, ...overrides,
 })
 
 describe('DropsView', () => {
@@ -37,6 +37,13 @@ describe('DropsView', () => {
     expect(first!.findAll('a').map((link) => link.attributes('href'))).toEqual(['/drops/d2', '/drops/d2'])
     expect(first!.get('a[aria-label]').attributes('aria-label')).toBe('Modifier Drop 002')
     expect(wrapper.get('a[href="/drops/nouveau"]').text()).toBe('Prévoir un drop')
+  })
+
+  it('shows the pieces sold of each drop, out of all its pieces', async () => {
+    const rows = await open([drop({ id: 'a', piecesSold: 12, piecesLeft: 28 }), drop({ id: 'b', piecesSold: 0, piecesLeft: 0 })])
+    expect(rows[0]!.text()).toContain('12 sur 40 pièces vendues')
+    expect(rows[0]!.get('.sold__bar i').attributes('style')).toContain('width: 30%')
+    expect(rows[1]!.text()).toContain('0 sur 0 pièce vendue')
   })
 
   it('has a word and a mark for each status', async () => {

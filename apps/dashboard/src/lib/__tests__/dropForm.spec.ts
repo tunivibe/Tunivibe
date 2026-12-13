@@ -50,7 +50,7 @@ const out = (overrides: Partial<DropDetail> = {}) =>
   detail({ status: 'live', releaseAt: '2026-12-04T17:00:00.000Z', outAt: '2026-12-04T17:00:00.000Z', hoodies: [onSale(1), onSale(2)], ...overrides })
 const other = (overrides: Partial<DropListItem> = {}): DropListItem => ({
   id: uuid(70), name: 'Drop 001', introFr: '', releaseAt: '2026-12-01T17:00:00.000Z', outAt: '2026-12-01T17:00:00.000Z', announced: false,
-  status: 'live', hoodies: 3, drafts: 0, ...overrides,
+  status: 'live', hoodies: 3, drafts: 0, piecesSold: 0, piecesLeft: 0, ...overrides,
 })
 
 describe('the state of the drop form', () => {

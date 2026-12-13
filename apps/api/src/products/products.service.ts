@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   AUDIENCES,
   SIZES,
@@ -91,7 +91,18 @@ export class ProductsService {
   async get(id: string): Promise<ProductDetail> {
     const product = await this.prisma.product.findUnique({ where: { id }, include: wholeProduct });
     if (!product) throw new NotFoundException();
-    return this.toDetail(product);
+    return this.detailOf(product);
+  }
+
+  /** The hoodie's page, with the pieces ordered but not sent yet beside each stock number (features/orders.md). */
+  async detailOf(product: WholeProduct): Promise<ProductDetail> {
+    const variantIds = product.colours.flatMap((entry) => entry.variants.map((variant) => variant.id));
+    const pending = await this.prisma.orderLine.groupBy({
+      by: ['variantId'],
+      where: { variantId: { in: variantIds }, order: { status: { in: ['toConfirm', 'beingPrepared'] } } },
+      _sum: { quantity: true },
+    });
+    return this.toDetail(product, new Map(pending.map((row) => [row.variantId!, row._sum.quantity ?? 0])));
   }
 
   async list({ search, audience, status, drop, page }: ProductListQuery): Promise<ProductList> {
@@ -119,6 +130,8 @@ export class ProductsService {
     const photoIds = await runSave(this.prisma, async (tx) => {
       // Waits for a colleague's save to finish, as saves do for each other
       const dropId = await lockProduct(tx, id);
+      // A hoodie somebody ordered stays: it can be switched to Brouillon (features/orders.md)
+      if (await tx.orderLine.count({ where: { productId: id } })) throw new ConflictException({ reason: 'ordered' });
       if (dropId) await noteReleaseBefore(tx, dropId, new Date());
       const photos = await tx.photo.findMany({ where: { productColour: { productId: id } }, select: { id: true } });
       const ids = photos.map((photo) => photo.id);
@@ -130,7 +143,7 @@ export class ProductsService {
     await this.photos.removeFiles(photoIds);
   }
 
-  toDetail(product: WholeProduct): ProductDetail {
+  toDetail(product: WholeProduct, toSend: ReadonlyMap<string, number> = new Map()): ProductDetail {
     const now = new Date();
     const { id, name, slug, priceMillimes, audience, status, line, lineSource, summary, description, fit, care, version, recentSaveIds } = product;
     return {
@@ -142,6 +155,7 @@ export class ProductsService {
         colour: toColourRef(entry.colour),
         photos: entry.photos.map((photo) => this.photos.toDto(photo)),
         stock: Object.fromEntries(entry.variants.map((variant) => [variant.size, variant.stock])),
+        toSend: Object.fromEntries(entry.variants.flatMap((variant) => (toSend.get(variant.id) ? [[variant.size, toSend.get(variant.id)!]] : []))),
       })),
     };
   }

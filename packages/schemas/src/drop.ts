@@ -103,6 +103,10 @@ export interface DropListItem {
   /** How many hoodies it has, and how many of them are drafts */
   hoodies: number
   drafts: number
+  /** Pieces of its hoodies in orders neither cancelled nor returned (features/orders.md) */
+  piecesSold: number
+  /** Pieces of its hoodies left to sell */
+  piecesLeft: number
 }
 
 /** A drop as the dashboard's form needs it. */

@@ -31,8 +31,8 @@ const detail = (overrides: Partial<ProductDetail> = {}): ProductDetail => ({
   id: uuid(9), name: 'Nuit', slug: 'nuit', priceMillimes: 89500, audience: 'men', status: 'live', line: 'Ma phrase', lineSource: 'La rue',
   summary: 'Court.', description: 'Coton.', fit: '', care: '', sizes: ['s', 'm'], version: 4, recentSaveIds: [], firstLiveAt: '2026-12-06T10:00:00.000Z', drop: null,
   colours: [
-    { colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } },
-    { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } },
+    { colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 }, toSend: {} },
+    { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} },
   ],
   ...overrides,
 })
@@ -214,7 +214,7 @@ describe('hoodieForm', () => {
       const sent = sentNow()
       form.name = 'Tapé depuis'
       numbers(form, NOIR).m = '20'
-      const saved = detail({ name: 'Envoyé', version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 8 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } }] })
+      const saved = detail({ name: 'Envoyé', version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 8 }, toSend: {} }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} }] })
       const next = afterSave(form, sent, saved)
       expect([next.form.name, numbers(next.form, NOIR).s, numbers(next.form, NOIR).m]).toEqual(['Tapé depuis', '6', '20'])
       // The sale of an S stays: only the M typed since is sent
@@ -234,7 +234,7 @@ describe('hoodieForm', () => {
       // 5 of the 20 were sold before the page heard back; the team, who saw 20, types 25
       numbers(form, NOIR).m = '25'
       numbers(form, NOIR).s = '10'
-      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 15 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 } }] })
+      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 6, m: 15 }, toSend: {} }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 9 }, toSend: {} }] })
       const next = afterSave(form, sent, saved)
       expect(stockChanges(next.form, next.base)).toEqual([change(NOIR, 's', 7, 10), change(NOIR, 'm', 20, 25)])
     })
@@ -242,7 +242,7 @@ describe('hoodieForm', () => {
     it('nor when a colour or a size was removed since', () => {
       const sent = sentNow()
       removeColour(form, BLANC)
-      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 4 } }] })
+      const saved = detail({ version: 4, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 }, toSend: {} }, { colour: blanc, photos: [photo(3)], stock: { s: 0, m: 4 }, toSend: {} }] })
       const next = afterSave(form, sent, saved)
       expect(stockChanges(next.form, next.base)).toEqual([change(BLANC, 's', 0, null), change(BLANC, 'm', 9, null)])
     })
@@ -251,7 +251,7 @@ describe('hoodieForm', () => {
       removeColour(form, BLANC)
       const sent = sentNow()
       form.name = 'Tapé depuis'
-      const next = afterSave(form, sent, detail({ version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 } }] }))
+      const next = afterSave(form, sent, detail({ version: 5, colours: [{ colour: noir, photos: [photo(1), photo(2)], stock: { s: 7, m: 8 }, toSend: {} }] }))
       addColour(next.form, blanc)
       expect(next.form.colours[1]!.photos).toEqual([])
       expect(numbers(next.form, BLANC).m).toBe('0')

@@ -10,6 +10,11 @@ import DropStatus from './DropStatus.vue'
 const drops = ref<DropListItem[] | null>(null)
 const failed = ref(false)
 
+// The pieces sold of a drop, out of all its pieces (features/orders.md, the design's "Sold")
+const allPieces = (drop: DropListItem) => drop.piecesSold + drop.piecesLeft
+const soldText = (drop: DropListItem) => `${drop.piecesSold} sur ${allPieces(drop)} ${allPieces(drop) > 1 ? 'pièces vendues' : 'pièce vendue'}`
+const soldShare = (drop: DropListItem) => (allPieces(drop) ? Math.round((drop.piecesSold / allPieces(drop)) * 100) : 0)
+
 async function load() {
   try {
     drops.value = await listDrops()
@@ -49,6 +54,7 @@ void load()
           <th scope="col">Sortie</th>
           <th scope="col">Hoodies</th>
           <th scope="col">Statut</th>
+          <th scope="col">Vendues</th>
           <th scope="col"><span class="visually-hidden">Modifier</span></th>
         </tr>
       </thead>
@@ -69,6 +75,10 @@ void load()
           <td class="table__status">
             <DropStatus :status="drop.status" />
             <span v-if="drop.announced && drop.status === 'planned'" class="second announced muted">Annoncé</span>
+          </td>
+          <td class="table__sold">
+            <span class="sold muted">{{ soldText(drop) }}</span>
+            <span class="sold__bar" aria-hidden="true"><i :style="{ width: `${soldShare(drop)}%` }" /></span>
           </td>
           <td class="table__edit"><RouterLink class="link" :to="`/drops/${drop.id}`" :aria-label="`Modifier ${drop.name}`">Modifier</RouterLink></td>
         </tr>
@@ -152,5 +162,26 @@ void load()
   .on-phone {
     display: inline;
   }
+}
+.sold {
+  display: block;
+  font-size: var(--tv-size-small);
+}
+
+.sold__bar {
+  display: block;
+  width: 100%;
+  max-width: 160px;
+  height: 4px;
+  margin-top: 6px;
+  background: var(--tv-divider);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sold__bar i {
+  display: block;
+  height: 100%;
+  background: var(--tv-accent);
 }
 </style>

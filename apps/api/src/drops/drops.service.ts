@@ -44,6 +44,7 @@ export class DropsService {
       return { ...drop, hoodies: products.length, drafts: products.length - online, _count: { products: online } };
     });
     const statuses = statusesOf(drops, now);
+    const pieces = await this.piecesOf(drops.map((drop) => drop.id));
     return drops.map((drop) => ({
       id: drop.id,
       name: drop.name,
@@ -54,7 +55,25 @@ export class DropsService {
       status: statuses.get(drop.id)!,
       hoodies: drop.hoodies,
       drafts: drop.drafts,
+      piecesSold: pieces.get(drop.id)?.sold ?? 0,
+      piecesLeft: pieces.get(drop.id)?.left ?? 0,
     }));
+  }
+
+  /** Per drop, the pieces of its hoodies sold (orders neither cancelled nor returned) and left to sell (features/orders.md). */
+  private async piecesOf(dropIds: string[]): Promise<Map<string, { sold: number; left: number }>> {
+    const pieces = new Map(dropIds.map((id) => [id, { sold: 0, left: 0 }]));
+    if (!dropIds.length) return pieces;
+    const [lines, variants] = await Promise.all([
+      this.prisma.orderLine.findMany({
+        where: { product: { dropId: { in: dropIds } }, order: { status: { notIn: ['cancelled', 'returned'] } } },
+        select: { quantity: true, product: { select: { dropId: true } } },
+      }),
+      this.prisma.variant.findMany({ where: { productColour: { product: { dropId: { in: dropIds } } } }, select: { stock: true, productColour: { select: { product: { select: { dropId: true } } } } } }),
+    ]);
+    for (const line of lines) pieces.get(line.product.dropId!)!.sold += line.quantity;
+    for (const variant of variants) pieces.get(variant.productColour.product.dropId!)!.left += variant.stock;
+    return pieces;
   }
 
   get(id: string): Promise<DropDetail> {

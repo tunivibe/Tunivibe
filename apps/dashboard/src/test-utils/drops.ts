@@ -17,5 +17,5 @@ export const dropDetail = (overrides: Partial<DropDetail> = {}): DropDetail => (
 
 export const dropItem = (overrides: Partial<DropListItem> = {}): DropListItem => ({
   id: uuid(901), name: 'Drop 001', introFr: '', releaseAt: '2026-12-01T17:00:00.000Z', outAt: '2026-12-01T17:00:00.000Z', announced: false,
-  status: 'live', hoodies: 3, drafts: 0, ...overrides,
+  status: 'live', hoodies: 3, drafts: 0, piecesSold: 0, piecesLeft: 0, ...overrides,
 })

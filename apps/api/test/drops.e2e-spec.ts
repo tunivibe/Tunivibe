@@ -43,7 +43,7 @@ describe('Drops: reading and deleting (e2e)', () => {
     ]);
     const released = minutes(-30 * DAY).toISOString();
     expect(found.at(-1)).toEqual({
-      id: first, name: 'Drop 001', introFr: 'Le premier.', releaseAt: released, outAt: released, announced: false, status: 'ended', hoodies: 2, drafts: 1,
+      id: first, name: 'Drop 001', introFr: 'Le premier.', releaseAt: released, outAt: released, announced: false, status: 'ended', hoodies: 2, drafts: 1, piecesSold: 0, piecesLeft: 10,
     });
     expect(found[2]).toMatchObject({ announced: true, outAt: null });
   });

@@ -162,6 +162,8 @@ export interface ProductColourDetail {
   colour: ColourRef
   photos: PhotoDto[]
   stock: Partial<Record<Size, number>>
+  /** Pieces in orders to confirm or being prepared: ordered, not sent yet (features/orders.md) */
+  toSend: Partial<Record<Size, number>>
 }
 
 /** The drop a hoodie comes out with. */
@@ -219,3 +221,7 @@ export type SaveConflict =
   | { reason: 'changed' }
   | { reason: 'stock'; current: { colourId: string; size: Size; stock: number | null }[] }
   | { reason: 'missing'; photoIds: string[]; colourIds: string[] }
+  /** A colour or a size removed while an order in progress has it (features/orders.md) */
+  | { reason: 'ordersInProgress'; colourIds: string[]; sizes: Size[] }
+  /** Deleting a hoodie somebody ordered (features/orders.md) */
+  | { reason: 'ordered' }
