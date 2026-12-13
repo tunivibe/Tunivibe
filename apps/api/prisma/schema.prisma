@@ -41,6 +41,8 @@ model TeamMember {
   sessions      TeamSession[]
   /// The member's welcome and reset links
   passwordLinks PasswordLink[]
+  /// The order steps this member did
+  orderEvents   OrderEvent[]
 }
 
 /// One signed-in device of a team member, holding its refresh token (hashed)
@@ -195,6 +197,8 @@ model Product {
   updatedAt     DateTime        @updatedAt
   /// Its colours, each with its photos and stock
   colours       ProductColour[]
+  /// The order lines of this hoodie: a hoodie somebody ordered can't be deleted (features/orders.md)
+  orderLines    OrderLine[]
 
   @@index([createdAt])
   @@index([dropId])
@@ -286,6 +290,8 @@ model Variant {
   stock           Int           @default(0)
   /// The bags it is in (features/bag.md)
   bagLines        BagLine[]
+  /// The order lines of this size (features/orders.md)
+  orderLines      OrderLine[]
 
   @@unique([productColourId, size])
 }
@@ -349,4 +355,215 @@ model BagLine {
 
   @@unique([bagId, variantId])
   @@index([variantId, heldUntil])
+}
+
+/// Where an order stands (features/orders.md, "Statuses and moves")
+enum OrderStatus {
+  /// Paid on delivery and waiting for a team member to call the customer
+  toConfirm
+  /// Confirmed, and being packed
+  beingPrepared
+  /// Handed to the delivery company
+  onItsWay
+  /// The customer has the parcel
+  delivered
+  /// The parcel came back undelivered
+  returned
+  /// The order was cancelled
+  cancelled
+}
+
+/// How an order is paid
+enum Payment {
+  /// In cash, when the parcel arrives
+  cashOnDelivery
+}
+
+/// One step of an order's history
+enum OrderEventType {
+  placed
+  confirmed
+  noAnswer
+  detailsCorrected
+  cancelled
+  shipped
+  trackingCorrected
+  delivered
+  returned
+  emailFailed
+  emailSent
+}
+
+/// An order placed from a bag, without an account (features/orders.md)
+model Order {
+  /// Unique id
+  id                String           @id @default(uuid()) @db.Uuid
+  /// The number customers and the team say, shown as TV-1001; from 1001
+  number            Int              @unique @default(autoincrement())
+  /// Drawn by the store for this try: the same key answers the same order
+  key               String           @unique @db.Uuid
+  /// Where the order stands
+  status            OrderStatus      @default(toConfirm)
+  /// The customer's e-mails: fr or en
+  locale            String
+  /// The customer's e-mail address, trimmed and in lower case
+  email             String
+  /// The customer's phone number, as its 8 digits
+  phone             String
+  /// The delivery address: first name
+  firstName         String
+  /// The delivery address: last name
+  lastName          String
+  /// The delivery address: street and number, building, floor
+  address           String
+  /// The delivery address: city
+  city              String
+  /// The delivery address: one of the 24 governorates' keys
+  governorate       String
+  /// The delivery address: postal code, 4 digits; optional
+  postalCode        String?
+  /// How it is paid
+  payment           Payment          @default(cashOnDelivery)
+  /// The pieces' total, as the customer saw it
+  subtotalMillimes  Int
+  /// The delivery, as the customer saw it (0 when free)
+  deliveryMillimes  Int
+  /// What the customer pays, as they saw it
+  totalMillimes     Int
+  /// A copy of the delivery area used: its name
+  deliveryAreaName  String
+  /// A copy of the delivery area used: working days, from
+  deliveryDaysFrom  Int
+  /// A copy of the delivery area used: working days, to
+  deliveryDaysTo    Int
+  /// The delivery company, recorded at "Expédier"
+  deliveryCompanyId String?          @db.Uuid
+  /// The delivery company; a company used by an order can't be deleted
+  deliveryCompany   DeliveryCompany? @relation(fields: [deliveryCompanyId], references: [id], onDelete: Restrict)
+  /// The tracking number, recorded at "Expédier"
+  trackingNumber    String?
+  /// The team's note, at most 1,000 characters
+  note              String           @default("")
+  /// When it was placed
+  createdAt         DateTime         @default(now())
+  /// When it last changed
+  updatedAt         DateTime         @updatedAt
+  /// Its pieces
+  lines             OrderLine[]
+  /// Its history
+  events            OrderEvent[]
+
+  @@index([status, createdAt])
+  @@index([phone])
+}
+
+/// One piece of an order: a copy of the piece as bought
+model OrderLine {
+  /// Unique id
+  id            String   @id @default(uuid()) @db.Uuid
+  /// The order
+  orderId       String   @db.Uuid
+  /// The order; its lines go with it
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// The size of the colour, for the stock; emptied if the size is removed once its orders are finished
+  variantId     String?  @db.Uuid
+  /// The size of the colour
+  variant       Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  /// The hoodie: a hoodie with orders can't be deleted
+  productId     String   @db.Uuid
+  /// The hoodie
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// A copy: the hoodie's address
+  slug          String
+  /// A copy: the hoodie's name
+  name          String
+  /// A copy: the hoodie's line
+  line          String?
+  /// A copy: the colour's key
+  colourKey     String
+  /// A copy: the colour's French name
+  colourNameFr  String
+  /// A copy: the colour's English name
+  colourNameEn  String
+  /// A copy: the size
+  size          Size
+  /// Pieces
+  quantity      Int
+  /// A copy: the price of one piece, in millimes
+  priceMillimes Int
+
+  @@index([variantId])
+  @@index([productId])
+}
+
+/// One step of an order's history
+model OrderEvent {
+  /// Unique id
+  id           String         @id @default(uuid()) @db.Uuid
+  /// The order
+  orderId      String         @db.Uuid
+  /// The order; its history goes with it
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// What happened
+  type         OrderEventType
+  /// Who did it; empty: the customer or the store
+  teamMemberId String?        @db.Uuid
+  /// Who did it
+  teamMember   TeamMember?    @relation(fields: [teamMemberId], references: [id], onDelete: SetNull)
+  /// What it needs: which e-mail, the company and tracking number, the details before and after a correction
+  detail       Json           @default("{}")
+  /// When it happened
+  createdAt    DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/// A delivery area of Réglages: its governorates share one price and time
+model DeliveryArea {
+  /// Unique id
+  id            String   @id @default(uuid()) @db.Uuid
+  /// Its place in Réglages
+  position      Int
+  /// Its name, shown to customers
+  name          String
+  /// Its governorates' keys; a governorate is in one area at most
+  governorates  String[]
+  /// The delivery time in working days: from
+  daysFrom      Int
+  /// The delivery time in working days: to
+  daysTo        Int
+  /// Its price; empty: not deliverable yet
+  priceMillimes Int?
+}
+
+/// A delivery company of Réglages
+model DeliveryCompany {
+  /// Unique id
+  id          String    @id @default(uuid()) @db.Uuid
+  /// Its place in Réglages
+  position    Int
+  /// Its name
+  name        String
+  /// A tracking link containing {numero}; optional
+  trackingUrl String?
+  /// When it was hidden: a company used by an order is hidden, not deleted
+  hiddenAt    DateTime?
+  /// The orders it carries
+  orders      Order[]
+}
+
+/// The shop's details of Réglages: one row
+model StoreSettings {
+  /// Always 1
+  id                       Int     @id @default(1)
+  /// The shop's contact e-mail
+  contactEmail             String?
+  /// The shop's contact phone, as its 8 digits
+  contactPhone             String?
+  /// The shop's Instagram account, without @
+  instagram                String?
+  /// From this subtotal, delivery is free; empty: never
+  freeDeliveryFromMillimes Int?
+  /// Days to send a hoodie back
+  returnDays               Int?
 }

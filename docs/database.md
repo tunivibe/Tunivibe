@@ -124,6 +124,80 @@ erDiagram
   DateTime firstHeldAt "nullable"
   DateTime createdAt
 }
+"Order" {
+  String id PK
+  Int number UK
+  String key UK
+  OrderStatus status
+  String locale
+  String email
+  String phone
+  String firstName
+  String lastName
+  String address
+  String city
+  String governorate
+  String postalCode "nullable"
+  Payment payment
+  Int subtotalMillimes
+  Int deliveryMillimes
+  Int totalMillimes
+  String deliveryAreaName
+  Int deliveryDaysFrom
+  Int deliveryDaysTo
+  String deliveryCompanyId FK "nullable"
+  String trackingNumber "nullable"
+  String note
+  DateTime createdAt
+  DateTime updatedAt
+}
+"OrderLine" {
+  String id PK
+  String orderId FK
+  String variantId FK "nullable"
+  String productId FK
+  String slug
+  String name
+  String line "nullable"
+  String colourKey
+  String colourNameFr
+  String colourNameEn
+  Size size
+  Int quantity
+  Int priceMillimes
+}
+"OrderEvent" {
+  String id PK
+  String orderId FK
+  OrderEventType type
+  String teamMemberId FK "nullable"
+  Json detail
+  DateTime createdAt
+}
+"DeliveryArea" {
+  String id PK
+  Int position
+  String name
+  String governorates
+  Int daysFrom
+  Int daysTo
+  Int priceMillimes "nullable"
+}
+"DeliveryCompany" {
+  String id PK
+  Int position
+  String name
+  String trackingUrl "nullable"
+  DateTime hiddenAt "nullable"
+}
+"StoreSettings" {
+  Int id PK
+  String contactEmail "nullable"
+  String contactPhone "nullable"
+  String instagram "nullable"
+  Int freeDeliveryFromMillimes "nullable"
+  Int returnDays "nullable"
+}
 "TeamSession" }o--|| "TeamMember" : teamMember
 "PasswordLink" }o--|| "TeamMember" : teamMember
 "Product" }o--o| "Drop" : drop
@@ -133,6 +207,12 @@ erDiagram
 "Photo" }o--o| "ProductColour" : productColour
 "BagLine" }o--|| "Bag" : bag
 "BagLine" }o--|| "Variant" : variant
+"Order" }o--o| "DeliveryCompany" : deliveryCompany
+"OrderLine" }o--|| "Order" : order
+"OrderLine" }o--o| "Variant" : variant
+"OrderLine" }o--|| "Product" : product
+"OrderEvent" }o--|| "Order" : order
+"OrderEvent" }o--o| "TeamMember" : teamMember
 ```
 
 ### `TeamMember`
@@ -311,3 +391,107 @@ Properties as follows:
 - `heldUntil`: When its hold ends; empty or past: not held. The held lines of a bag share the same moment
 - `firstHeldAt`: When it was first held: it can't be held again 30 minutes after
 - `createdAt`: When it was added: the oldest first
+
+### `Order`
+
+An order placed from a bag, without an account (features/orders.md)
+
+Properties as follows:
+
+- `id`: Unique id
+- `number`: The number customers and the team say, shown as TV-1001; from 1001
+- `key`: Drawn by the store for this try: the same key answers the same order
+- `status`: Where the order stands
+- `locale`: The customer's e-mails: fr or en
+- `email`: The customer's e-mail address, trimmed and in lower case
+- `phone`: The customer's phone number, as its 8 digits
+- `firstName`: The delivery address: first name
+- `lastName`: The delivery address: last name
+- `address`: The delivery address: street and number, building, floor
+- `city`: The delivery address: city
+- `governorate`: The delivery address: one of the 24 governorates' keys
+- `postalCode`: The delivery address: postal code, 4 digits; optional
+- `payment`: How it is paid
+- `subtotalMillimes`: The pieces' total, as the customer saw it
+- `deliveryMillimes`: The delivery, as the customer saw it (0 when free)
+- `totalMillimes`: What the customer pays, as they saw it
+- `deliveryAreaName`: A copy of the delivery area used: its name
+- `deliveryDaysFrom`: A copy of the delivery area used: working days, from
+- `deliveryDaysTo`: A copy of the delivery area used: working days, to
+- `deliveryCompanyId`: The delivery company, recorded at "Expédier"
+- `trackingNumber`: The tracking number, recorded at "Expédier"
+- `note`: The team's note, at most 1,000 characters
+- `createdAt`: When it was placed
+- `updatedAt`: When it last changed
+
+### `OrderLine`
+
+One piece of an order: a copy of the piece as bought
+
+Properties as follows:
+
+- `id`: Unique id
+- `orderId`: The order
+- `variantId`: The size of the colour, for the stock; emptied if the size is removed once its orders are finished
+- `productId`: The hoodie: a hoodie with orders can't be deleted
+- `slug`: A copy: the hoodie's address
+- `name`: A copy: the hoodie's name
+- `line`: A copy: the hoodie's line
+- `colourKey`: A copy: the colour's key
+- `colourNameFr`: A copy: the colour's French name
+- `colourNameEn`: A copy: the colour's English name
+- `size`: A copy: the size
+- `quantity`: Pieces
+- `priceMillimes`: A copy: the price of one piece, in millimes
+
+### `OrderEvent`
+
+One step of an order's history
+
+Properties as follows:
+
+- `id`: Unique id
+- `orderId`: The order
+- `type`: What happened
+- `teamMemberId`: Who did it; empty: the customer or the store
+- `detail`: What it needs: which e-mail, the company and tracking number, the details before and after a correction
+- `createdAt`: When it happened
+
+### `DeliveryArea`
+
+A delivery area of Réglages: its governorates share one price and time
+
+Properties as follows:
+
+- `id`: Unique id
+- `position`: Its place in Réglages
+- `name`: Its name, shown to customers
+- `governorates`: Its governorates' keys; a governorate is in one area at most
+- `daysFrom`: The delivery time in working days: from
+- `daysTo`: The delivery time in working days: to
+- `priceMillimes`: Its price; empty: not deliverable yet
+
+### `DeliveryCompany`
+
+A delivery company of Réglages
+
+Properties as follows:
+
+- `id`: Unique id
+- `position`: Its place in Réglages
+- `name`: Its name
+- `trackingUrl`: A tracking link containing {numero}; optional
+- `hiddenAt`: When it was hidden: a company used by an order is hidden, not deleted
+
+### `StoreSettings`
+
+The shop's details of Réglages: one row
+
+Properties as follows:
+
+- `id`: Always 1
+- `contactEmail`: The shop's contact e-mail
+- `contactPhone`: The shop's contact phone, as its 8 digits
+- `instagram`: The shop's Instagram account, without @
+- `freeDeliveryFromMillimes`: From this subtotal, delivery is free; empty: never
+- `returnDays`: Days to send a hoodie back
