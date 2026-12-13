@@ -102,7 +102,6 @@ const contact = computed(() =>
   max-width: 1280px;
   margin: 0 auto;
   padding: 48px var(--tv-gutter) 96px;
-  container-type: inline-size;
 }
 
 .order-received__main {
@@ -260,7 +259,15 @@ const contact = computed(() =>
   color: var(--tv-text-muted);
 }
 
-@container (min-width: 900px) {
+/* The page is as wide as the window: a media query, as the container would be the grid itself */
+/* A phone keeps the hoodie's name on one line */
+@media (max-width: 600px) {
+  .order-received__order {
+    padding: 24px 20px;
+  }
+}
+
+@media (min-width: 960px) {
   .order-received {
     grid-template-columns: minmax(0, 1fr) 440px;
     gap: 72px;

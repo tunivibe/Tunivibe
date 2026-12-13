@@ -266,12 +266,12 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
           <ul class="order__lines">
             <li v-for="(line, index) in order.lines" :key="index" class="order__line">
               <span class="order__photo"><img v-if="line.photo" :src="line.photo.urls.small" alt="" /></span>
-              <span>
+              <span class="order__what">
                 <b>{{ line.name }}</b>
                 <span class="order__second muted">{{ line.line ?? 'Sans phrase' }}</span>
               </span>
-              <span>{{ line.colourNameFr }}, taille {{ line.size.toUpperCase() }}</span>
-              <span>{{ line.quantity }}</span>
+              <span class="order__colour">{{ line.colourNameFr }}, taille {{ line.size.toUpperCase() }}</span>
+              <span class="order__quantity"><span class="order__quantity-word">Quantité </span>{{ line.quantity }}</span>
               <span class="order__money">{{ price(line.priceMillimes * line.quantity) }}</span>
             </li>
           </ul>
@@ -478,6 +478,11 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
   list-style: none;
 }
 
+/* The lines' rules follow the card's width, not the screen's */
+.order__lines {
+  container: order-lines / inline-size;
+}
+
 .order__line {
   display: grid;
   grid-template-columns: 48px minmax(0, 1.5fr) minmax(0, 1fr) 32px auto;
@@ -592,8 +597,62 @@ const mainAction = computed(() => (can('confirm') ? 'confirm' : can('deliver') ?
   }
 }
 
+/* A narrow card (a phone, or beside the customer at 1024): Admin-order-phone's line,
+   the photo, the piece's words stacked, the price */
+@container order-lines (max-width: 560px) {
+  .order__line {
+    grid-template-areas:
+      'photo what money'
+      'photo colour money'
+      'photo quantity money';
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    row-gap: 2px;
+    align-items: start;
+  }
+
+  .order__photo {
+    grid-area: photo;
+  }
+
+  .order__what {
+    grid-area: what;
+  }
+
+  .order__colour,
+  .order__quantity {
+    color: var(--tv-text-muted);
+    font-size: 14px;
+  }
+
+  .order__colour {
+    grid-area: colour;
+    margin-top: 4px;
+  }
+
+  .order__quantity {
+    grid-area: quantity;
+  }
+
+  .order__money {
+    grid-area: money;
+  }
+}
+
+/* Words for screen readers on a wide card, where the column says it */
+@container order-lines (min-width: 561px) {
+  .order__quantity-word {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* On a phone: the design's sticky bar, "Call" and the main action */
 @media (max-width: 719px) {
+
   .order__tools {
     align-items: stretch;
   }

@@ -1,6 +1,6 @@
 # API: E-mail
 
-> **Location:** `apps/api/src/email/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md) · **Last updated:** 2026-12-06
+> **Location:** `apps/api/src/email/` · **Features:** [features/team-sign-in.md](../features/team-sign-in.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -10,7 +10,7 @@
 
 ## Not responsible for
 
-Deciding when to send: the modules that need an e-mail call `send`. The order e-mails come with their own feature.
+Deciding when to send: the modules that need an e-mail call `send`. The order e-mails are written and sent by [Orders](api-orders.md) (`order-emails.ts`, `order-mailer.ts`), with `replyTo` set to the shop's contact e-mail and `escapeHtml` from `templates.ts` for what the customer typed.
 
 ## Depends on
 

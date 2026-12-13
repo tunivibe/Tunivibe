@@ -1,6 +1,6 @@
 # Dashboard: Hoodies
 
-> **Location:** `apps/dashboard/src/views/hoodies/`, `src/lib/hoodies.ts`, `hoodieForm.ts`, `usePhotoUploads.ts`, `useSortable.ts`, `src/components/` · **Features:** [features/hoodies.md](../features/hoodies.md) · **Last updated:** 2026-12-08
+> **Location:** `apps/dashboard/src/views/hoodies/`, `src/lib/hoodies.ts`, `hoodieForm.ts`, `usePhotoUploads.ts`, `useSortable.ts`, `src/components/` · **Features:** [features/hoodies.md](../features/hoodies.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -8,6 +8,7 @@
 - The page to add and edit a hoodie (`/hoodies/nouveau`, `/hoodies/<id>`), with photos and stock per colour.
 - The form parts in `src/components/`, meant for the next features too: text field, text area, choice, switch, message, status, question window, side panel.
 - The drop of each hoodie: a column and a filter in the list, a block on the page. It is chosen on the [drop's page](dashboard-drops.md).
+- What orders change on the page: "+ N à envoyer" beside a size's stock (pieces of orders to confirm or being prepared), and the notices when a save or a delete is refused because of orders (`ordersInProgress`, naming the colours and sizes, and `ordered`).
 
 ## Not responsible for
 

@@ -94,7 +94,8 @@ onBeforeUnmount(() => media?.removeEventListener('change', follow))
   align-items: center;
   justify-content: space-between;
   min-height: 56px;
-  padding: 0 16px;
+  /* Full width on a phone, its words on the page's edges */
+  padding: 0 var(--tv-gutter);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -108,7 +109,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', follow))
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 8px 16px 24px;
+  padding: 8px var(--tv-gutter) 24px;
 }
 
 .checkout-summary__title {

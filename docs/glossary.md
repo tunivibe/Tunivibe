@@ -1,7 +1,7 @@
 # Glossary
 
 > **Status:** Draft. *Decided* terms come from the founder ([vision](vision.md), [decisions](decisions.md)). *Design* terms come from [the design](brand.md#the-design) and hold unless the owner changes them. *Proposed* terms are to confirm.
-> **Last updated:** 2026-12-12
+> **Last updated:** 2026-12-13
 
 The words we use for the TUNIVIBE business, with one fixed meaning each. Use these exact words everywhere: in the docs, in the code (model and module names), and in the store and dashboard screens. If a new word comes up, add it here first.
 
@@ -46,14 +46,18 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 |------|---------|-------------|--------|
 | **Bag** | The pieces a customer has picked but not ordered yet. Replaces the word "cart". | `Bag`, `BagLine` | Design |
 | **Hold** | The pieces in a bag kept for their customer for 15 minutes (30 at most from the first hold): nobody else can take them meanwhile, and they show as sold out to others. The store says "Réservé pour toi". | `heldUntil`, `holds.ts` | Decided ([D-030](decisions.md#d-030--the-pieces-in-a-bag-are-held-15-minutes)) |
-| **Order** | What a customer buys in one checkout: the variants, quantities and prices, the delivery address, and how they pay. Each order has a number and a [status](#order-statuses). | `Order` | Design |
+| **Order** | What a customer buys in one checkout: the variants, quantities and prices, the delivery address, and how they pay. Each order has a number and a [status](#order-statuses). It keeps its own copy of each piece and of the delivery as they were when ordered. | `Order`, `OrderLine` | Decided ([D-031](decisions.md#d-031--the-first-order-pieces-leave-the-stock-when-ordered-the-team-decides)) |
+| **Order number** | What customers and the team say to name an order: "TV-" and a number counting from 1001 (TV-1001, TV-1002…). | `Order.number`, `orderLabel` | Decided |
+| **Suivi** | An order's history in the dashboard: each step, each unanswered call, correction and e-mail, with when and who. | `OrderEvent` | Decided |
 | **Price** | What a variant costs, in Tunisian dinars (TND). Stored as whole millimes: 1 TND = 1,000 millimes, so `25.500 TND` is `25500`. | integer, millimes | Decided (TND), Proposed (storage) |
 | **Cash on delivery** | The customer pays in cash when the parcel arrives. Called "Pay on delivery" in the store. | | Decided |
 | **Card payment** | The customer pays online with a bank card. | | Decided |
-| **Order confirmation** | A team member calls the customer, then confirms the order before it is prepared. Only orders paid on delivery need it; orders paid by card go straight to Being prepared. | | Design |
+| **Order confirmation** | A team member calls the customer, then confirms the order before it is prepared. Only orders paid on delivery need it; orders paid by card go straight to Being prepared. An unanswered call is noted ("Pas de réponse"); the team decides when to cancel. | `confirm`, `no-answer` | Decided |
 | **Refused parcel** | A parcel the customer does not accept at the door. Counted for each customer, so the team can call people who often refuse before confirming. | | Design |
-| **Delivery company** | The courier that carries a parcel. Picked for each order in the dashboard; its tracking number is typed in by hand at handover. Which companies we use is still open. | | Design |
-| **Delivery area** | A part of Tunisia with its own delivery time and price, set in the dashboard. Delivery can be free from a chosen order amount. | | Design |
+| **Delivery company** | The courier that carries a parcel. Picked for each order in the dashboard ("Expédier"); its tracking number is typed in by hand at handover. Set in Réglages, with an optional tracking link. Which companies we use is still open. | `DeliveryCompany` | Decided |
+| **Delivery area** | A group of governorates with its own delivery time and price, set in Réglages. An area without a price can't be ordered to yet. Delivery can be free from a chosen order amount. | `DeliveryArea` | Decided |
+| **Delivery slip** | The page printed for each parcel: the shop's contact details, the recipient, the pieces and the amount the courier collects ("Bon de livraison"). | `OrderSlip` | Decided |
+| **Réglages** | The dashboard's settings: the shop's contact details, the delivery areas and companies, the return period. | `StoreSettings` | Decided |
 | **Discount code** | A code typed at checkout: a percentage off, an amount off in TND, or free delivery. It has a number of uses and start and end dates. | `DiscountCode` | Design |
 
 ### Order statuses
@@ -64,8 +68,8 @@ The words we use for the TUNIVIBE business, with one fixed meaning each. Use the
 | **Being prepared** | Confirmed, or paid by card, and being packed | Being prepared |
 | **On its way** | Handed to the delivery company | On its way |
 | **Delivered** | The customer has the parcel | Delivered |
-| **Returned** | The parcel came back | not designed yet |
-| **Cancelled** | The order was cancelled | not designed yet |
+| **Returned** | The parcel came back undelivered (refused or not collected); its pieces go back in stock | no e-mail |
+| **Cancelled** | The team cancelled the order, to confirm or being prepared; its pieces go back in stock | An e-mail |
 
 ## Reviews, messages and pages
 

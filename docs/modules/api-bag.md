@@ -1,6 +1,6 @@
 # API: Bag
 
-> **Location:** `apps/api/src/bag/` · **Features:** [features/bag.md](../features/bag.md) · **Last updated:** 2026-12-12
+> **Location:** `apps/api/src/bag/` · **Features:** [features/bag.md](../features/bag.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -10,7 +10,7 @@ The customer's bag, under `/api/store/bag`: reading it (`GET`), adding one piece
 
 - Deciding what is on sale: [Drops](api-drops.md) (`onSale(now)`). Only hoodies on sale can be added; a hoodie taken off sale shows as `gone`.
 - Showing held pieces as sold out on the home page, the shop and the hoodie page: the [store's routes](api-store.md) subtract them.
-- The team's stock numbers: holds never change them; orders will (the checkout feature).
+- The team's stock numbers: holds never change them; placing an order does, and empties the bag's lines ([Orders](api-orders.md)). The checkout locks the bag and its sizes as holding does: `lockVariants`, `viewOf` and the `Tx` type are exported for it.
 - Drawing the bag: the [store](web-bag.md).
 - The bag's types, limits and request rules: [data rules](schemas.md) (`bag.ts`, `BAG_LIMITS`).
 

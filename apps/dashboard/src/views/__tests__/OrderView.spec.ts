@@ -88,6 +88,8 @@ describe('OrderView', () => {
     for (const words of ['Hoodie Nuit', 'Noir, taille M', '178 TND', 'Paiement à la livraison : le livreur encaisse 186 TND.', 'Ali Ben Salah', '22 345 678', 'ali@exemple.tn', '12 rue de Marseille', 'Tunis, Tunis', 'Commandes avant celle-ci', 'Colis refusés', 'Commande passée', 'Appelle le client avant de confirmer']) {
       expect(text).toContain(words)
     }
+    // On a phone the quantity sits under the colour, so it says what it is
+    expect(wrapper.get('.order__line').text()).toContain('Quantité 2')
     expect(actions()).toEqual(['Confirmer la commande', 'Pas de réponse', 'Annuler la commande', 'Corriger'])
     expect(wrapper.get('a.order__slip').attributes('href')).toBe('/commandes/bons?numeros=TV-1001')
 

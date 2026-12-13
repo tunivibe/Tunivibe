@@ -1,11 +1,12 @@
 # Dashboard: Drops
 
-> **Location:** `apps/dashboard/src/views/drops/`, `src/lib/drops.ts`, `dropForm.ts`, `useSavedForm.ts`, `src/components/SavedPage.vue` · **Features:** [features/drops.md](../features/drops.md) · **Last updated:** 2026-12-08
+> **Location:** `apps/dashboard/src/views/drops/`, `src/lib/drops.ts`, `dropForm.ts`, `useSavedForm.ts`, `src/components/SavedPage.vue` · **Features:** [features/drops.md](../features/drops.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
 - The list (`/drops`) and the page to prepare a drop (`/drops/nouveau`, `/drops/<id>`), with the panel that adds hoodies.
 - Writing a release in French, in Tunisian time ("vendredi 18 décembre à 18:00, dans 10 jours").
+- The list's "Vendues" column: "[12] sur [40] pièces vendues" with a bar (40 is the pieces sold and those left).
 - What the pages that save one thing have in common, also used by [Hoodies](dashboard-hoodies.md): `useSavedForm` (opening, messages, saving, a lost answer, leaving, questions) and `SavedPage` (the title, "Enregistrer", the two columns).
 
 ## Not responsible for

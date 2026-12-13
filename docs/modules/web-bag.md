@@ -1,6 +1,6 @@
 # Web store: Bag
 
-> **Location:** `apps/web/app/stores/bag.ts`, `app/components/bag/`, `app/pages/sac.vue`, `app/utils/bag.ts`, the bag icon in `app/components/SiteHeader.vue` · **Features:** [features/bag.md](../features/bag.md) · **Last updated:** 2026-12-12
+> **Location:** `apps/web/app/stores/bag.ts`, `app/components/bag/`, `app/pages/sac.vue`, `app/utils/bag.ts`, the bag icon in `app/components/SiteHeader.vue` · **Features:** [features/bag.md](../features/bag.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -10,7 +10,7 @@ The customer's bag in the store: the Pinia store that keeps it (`useBag`), the p
 
 - Holding pieces, the limits and what a bag may show: the [API](api-bag.md).
 - The buttons that add: the [hoodie page](web-hoodie.md) ("Ajouter au sac" and the phone's bar) and the [shared card](web-shop.md) (the quick size buttons). They call `useBag().add` and open the panel.
-- The checkout: until it exists, "Commander" only holds the bag again.
+- The checkout and the "order received" page: [Checkout](web-checkout.md). "Commander" is a link to it (closing the panel); the store's `placeOrder` sends the order with the bag's secret, empties the bag it shows once placed, and turns the API's answers into `OrderProblem`.
 
 ## Depends on
 

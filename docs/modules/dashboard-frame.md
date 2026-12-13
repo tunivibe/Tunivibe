@@ -1,6 +1,6 @@
 # Dashboard: frame
 
-> **Location:** `apps/dashboard/src/layout/`, `src/router/index.ts`, `src/views/EmptySection.vue` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-07
+> **Location:** `apps/dashboard/src/layout/`, `src/router/index.ts`, `src/views/EmptySection.vue` · **Features:** [features/groundwork.md](../features/groundwork.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -8,7 +8,7 @@ The frame of the dashboard, in French ([D-020](../decisions.md#d-020--the-dashbo
 
 ## Not responsible for
 
-The content of each section. [Hoodies](dashboard-hoodies.md) is built; Commandes, Drops and Réglages are empty until their features are. Signing in, the guard and the sign-in pages: [Sign-in](dashboard-sign-in.md).
+The content of each section: [Commandes](dashboard-orders.md), [Hoodies](dashboard-hoodies.md), [Drops](dashboard-drops.md) and [Réglages](dashboard-settings.md). Signing in, the guard and the sign-in pages: [Sign-in](dashboard-sign-in.md).
 
 ## Depends on
 

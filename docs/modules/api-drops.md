@@ -1,6 +1,6 @@
 # API: Drops
 
-> **Location:** `apps/api/src/drops/`, `src/common/saving.ts` · **Features:** [features/drops.md](../features/drops.md) · **Last updated:** 2026-12-08
+> **Location:** `apps/api/src/drops/`, `src/common/saving.ts` · **Features:** [features/drops.md](../features/drops.md), [features/orders.md](../features/orders.md) · **Last updated:** 2026-12-13
 
 ## Responsible for
 
@@ -19,6 +19,7 @@
 ## Watch out for
 
 - **Anything that shows or sells a hoodie to a customer filters with `onSale(now)`,** never with the hoodie's own status: "En ligne" also means "ready, hidden until the release". The checkout checks it again when the order is placed.
+- **The list's `piecesSold` and `piecesLeft`** (`piecesOf`): the pieces of the drop's hoodies in orders not cancelled or returned, and the stock left.
 - **Nothing runs at the release.** Whether a drop is out follows from the clock and its hoodies. Only the moment it really came out is stored (`releasedAt`), by the next change that touches it: an empty `releasedAt` doesn't mean "not out". Use `stateOf`, `outSince` or `isOut`, never the column alone. The same goes for a hoodie's `firstLiveAt`: use `firstSeen`, and when the shop sorts by it, remember that it may still be empty after a release.
 - **Every transaction that changes a drop or one of its hoodies** calls `noteReleaseBefore` before changing anything, and `noteReleaseAfter` (or `noteHoodieAfter`) after. Without them, a drop that loses its last hoodie online would be forgotten as if it had never come out.
 - **Locks: the drop first, then its hoodies by id.** Nothing locks a hoodie and then a drop. `lockProduct` does it for a hoodie, `lockDrop` then `lockHoodies` for a drop.

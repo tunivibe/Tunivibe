@@ -352,9 +352,29 @@ async function exportList() {
   transform: translateY(-50%);
 }
 
+/* As the hoodies list's controls */
+.control {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius);
+  background: var(--tv-page);
+  color: var(--tv-text);
+  font: inherit;
+  caret-color: var(--tv-accent);
+}
+
 .filters__input {
   width: 100%;
   padding-left: 40px;
+}
+
+/* A second line under a cell's main word, as in the drops list */
+.second {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
 }
 
 .orders__selection {
