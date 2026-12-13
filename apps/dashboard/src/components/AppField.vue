@@ -9,6 +9,7 @@ const props = defineProps<{
   error?: string
   maxlength?: number
   inputmode?: 'text' | 'decimal' | 'numeric'
+  placeholder?: string
 }>()
 
 const id = useId()
@@ -28,6 +29,7 @@ const describedBy = computed(
       autocomplete="off"
       :inputmode="inputmode"
       :maxlength="maxlength"
+      :placeholder="placeholder"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="describedBy"
     />

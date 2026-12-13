@@ -24,6 +24,7 @@ export function safeNext(value: unknown): string {
 const views: Partial<Record<SectionName, () => Promise<Component>>> = {
   hoodies: () => import('@/views/hoodies/HoodiesView.vue'),
   drops: () => import('@/views/drops/DropsView.vue'),
+  reglages: () => import('@/views/settings/SettingsView.vue'),
 }
 
 export function createAppRouter(history: RouterHistory): Router {
